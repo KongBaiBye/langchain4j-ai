@@ -1,11 +1,17 @@
 package com.xq.knowledge.common;
 
 public record ApiResponse<T>(
-        /** 是否成功 */
+        /**
+         * 是否成功
+         */
         boolean success,
-        /** 提示信息 */
+        /**
+         * 提示信息
+         */
         String message,
-        /** 响应数据 */
+        /**
+         * 响应数据
+         */
         T data
 ) {
 
