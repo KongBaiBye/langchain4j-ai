@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
 import { consoleOverview } from '../../../api/system'
-import type { ConsoleOverview, MenuNode } from '../../../api/types'
-import { menus, profile } from '../../../auth/session'
+import type { ConsoleDay, ConsoleOverview } from '../../../api/types'
+import { profile } from '../../../auth/session'
 import { errorText, formatSize } from '../../../lib/text'
 
-const route = useRoute()
+interface ChartPoint {
+  key: string
+  label: string
+  text: string
+  title: string
+  value: number
+  ratio: number
+  loaded: boolean
+}
+
 const name = computed(() => profile.value?.nickName || profile.value?.userName || '管理员')
-const entries = computed(() => pages(menus.value).filter((item) => route.path !== `/admin/${item.path}`))
 const overview = ref<ConsoleOverview>()
 const loading = ref(false)
 const loadError = ref('')
@@ -43,18 +50,76 @@ const sessionNote = computed(() => {
   return `累计 ${formatCount(total)} 个，今天有过往来`
 })
 const fileNote = computed(() => (overview.value ? formatSize(overview.value.fileBytes) : '—'))
-
-function pages(nodes: MenuNode[]): MenuNode[] {
-  return nodes.flatMap((node) => {
-    if (node.menuType === 'C' && node.path) {
-      return [node]
-    }
-    return pages(node.children ?? [])
-  })
-}
+const sessionBars = computed(() => chartPoints(overview.value?.recentDays, 'sessions', '个会话'))
+const tokenBars = computed(() => chartPoints(overview.value?.recentDays, 'tokens', 'token'))
+const sessionSummary = computed(() => chartSummary('近 7 日会话', sessionBars.value))
+const tokenSummary = computed(() => chartSummary('近 7 日 Token', tokenBars.value))
 
 function formatCount(value: string | number) {
   return new Intl.NumberFormat('zh-CN').format(Number(value))
+}
+
+function chartPoints(days: ConsoleDay[] | undefined, key: 'sessions' | 'tokens', unit: string): ChartPoint[] {
+  const loaded = Boolean(days && days.length > 0)
+  const rows = loaded && days ? days : emptyWeek()
+  const values = rows.map((row) => {
+    const count = Number(row[key])
+    return Number.isFinite(count) ? count : 0
+  })
+  const max = Math.max(...values, 0)
+  return rows.map((row, index) => {
+    const value = values[index]
+    const spoken = daySpoken(row.day)
+    return {
+      key: `${row.day}-${key}`,
+      label: dayLabel(row.day),
+      text: loaded ? formatCount(value) : '—',
+      title: loaded ? `${spoken} ${formatCount(value)} ${unit}` : spoken,
+      value,
+      ratio: loaded && max > 0 ? value / max : 0,
+      loaded,
+    }
+  })
+}
+
+function chartSummary(title: string, points: ChartPoint[]) {
+  if (!overview.value) {
+    return `${title}，正在读取`
+  }
+  return `${title}。${points.map((point) => point.title).join('，')}`
+}
+
+function emptyWeek(): ConsoleDay[] {
+  const end = now.value
+  const days: ConsoleDay[] = []
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const date = new Date(end.getFullYear(), end.getMonth(), end.getDate() - offset)
+    days.push({ day: isoDay(date), sessions: '0', tokens: '0' })
+  }
+  return days
+}
+
+function isoDay(date: Date) {
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function dayParts(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
+  if (!match) {
+    return null
+  }
+  return { month: Number(match[2]), date: Number(match[3]) }
+}
+
+function dayLabel(value: string) {
+  const parts = dayParts(value)
+  return parts ? `${parts.month}/${parts.date}` : value
+}
+
+function daySpoken(value: string) {
+  const parts = dayParts(value)
+  return parts ? `${parts.month}月${parts.date}日` : value
 }
 
 function figure(value: string | number | undefined) {
@@ -135,6 +200,48 @@ onUnmounted(() => {
           <p>从现在起，每次提问实际消耗的 token</p>
         </article>
       </div>
+      <div class="console-charts">
+        <figure class="console-chart" :aria-label="sessionSummary">
+          <figcaption>
+            <h2>近 7 日会话</h2>
+            <p>按当天有过往来</p>
+          </figcaption>
+          <ol class="console-bars">
+            <li v-for="point in sessionBars" :key="point.key">
+              <span class="console-bar-slot">
+                <span v-if="point.loaded && point.value > 0" class="console-bar-value">{{ point.text }}</span>
+                <span
+                  class="console-bar"
+                  :class="{ empty: point.loaded && point.value === 0 }"
+                  :style="{ '--h': point.ratio }"
+                  :title="point.title"
+                ></span>
+              </span>
+              <span class="console-tick">{{ point.label }}</span>
+            </li>
+          </ol>
+        </figure>
+        <figure class="console-chart tokens" :aria-label="tokenSummary">
+          <figcaption>
+            <h2>近 7 日 Token</h2>
+            <p>当天提问实际消耗</p>
+          </figcaption>
+          <ol class="console-bars">
+            <li v-for="point in tokenBars" :key="point.key">
+              <span class="console-bar-slot">
+                <span v-if="point.loaded && point.value > 0" class="console-bar-value">{{ point.text }}</span>
+                <span
+                  class="console-bar"
+                  :class="{ empty: point.loaded && point.value === 0 }"
+                  :style="{ '--h': point.ratio }"
+                  :title="point.title"
+                ></span>
+              </span>
+              <span class="console-tick">{{ point.label }}</span>
+            </li>
+          </ol>
+        </figure>
+      </div>
       <dl class="console-secondary">
         <div>
           <dt>文档</dt>
@@ -155,15 +262,5 @@ onUnmounted(() => {
         </div>
       </dl>
     </div>
-
-    <p v-if="entries.length === 0">当前账号还没有可打开的菜单。</p>
-    <template v-else>
-      <p>选择要处理的内容。</p>
-      <ul class="console-links">
-        <li v-for="item in entries" :key="item.menuId">
-          <RouterLink :to="`/admin/${item.path}`">{{ item.menuName }}</RouterLink>
-        </li>
-      </ul>
-    </template>
   </section>
 </template>

@@ -131,6 +131,12 @@ export interface KbChunkPage {
   chunks: KbChunk[]
 }
 
+export interface ConsoleDay {
+  day: string
+  sessions: string
+  tokens: string
+}
+
 export interface ConsoleOverview {
   serverTime: string
   chunkCount: string
@@ -142,6 +148,7 @@ export interface ConsoleOverview {
   userCount: string
   sessionCount: string
   questionCount: string
+  recentDays?: ConsoleDay[]
 }
 
 export interface MenuPayload {

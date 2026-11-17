@@ -4,13 +4,16 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xq.knowledge.common.TokenEstimate;
 import com.xq.knowledge.domain.ChatMemory;
 import com.xq.knowledge.domain.ChatSession;
+import com.xq.knowledge.domain.ChatTokenUsage;
 import com.xq.knowledge.domain.KbChunk;
 import com.xq.knowledge.domain.KbDocument;
 import com.xq.knowledge.domain.SysOss;
 import com.xq.knowledge.domain.SysUser;
+import com.xq.knowledge.domain.vo.ConsoleDayVo;
 import com.xq.knowledge.domain.vo.ConsoleOverviewVo;
 import com.xq.knowledge.mapper.ChatMemoryMapper;
 import com.xq.knowledge.mapper.ChatSessionMapper;
+import com.xq.knowledge.mapper.ChatTokenUsageMapper;
 import com.xq.knowledge.mapper.KbChunkMapper;
 import com.xq.knowledge.mapper.KbDocumentMapper;
 import com.xq.knowledge.mapper.SysOssMapper;
@@ -24,6 +27,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +42,7 @@ public class ConsoleServiceImpl implements ConsoleService {
     private final KbDocumentMapper documentMapper;
     private final ChatSessionMapper sessionMapper;
     private final ChatMemoryMapper chatMemoryMapper;
+    private final ChatTokenUsageMapper usageMapper;
     private final SysOssMapper ossMapper;
     private final SysUserMapper userMapper;
     private final RedisChatMemoryStore chatMemoryStore;
@@ -46,19 +52,67 @@ public class ConsoleServiceImpl implements ConsoleService {
     @Override
     public ConsoleOverviewVo overview() {
         LocalDateTime now = LocalDateTime.now();
+        LocalDate today = now.toLocalDate();
         return new ConsoleOverviewVo(
                 now,
                 count(chunkMapper.selectCount(Wrappers.<KbChunk>lambdaQuery())),
                 count(sessionMapper.selectCount(Wrappers.<ChatSession>lambdaQuery()
-                        .ge(ChatSession::getUpdateTime, LocalDate.now().atStartOfDay()))),
+                        .ge(ChatSession::getUpdateTime, today.atStartOfDay()))),
                 chatTokenUsageService.total(),
                 count(documentMapper.selectCount(Wrappers.<KbDocument>lambdaQuery())),
                 count(ossMapper.selectCount(Wrappers.<SysOss>lambdaQuery())),
                 fileBytes(),
                 count(userMapper.selectCount(Wrappers.<SysUser>lambdaQuery())),
                 count(sessionMapper.selectCount(Wrappers.<ChatSession>lambdaQuery())),
-                savedQuestions()
+                savedQuestions(),
+                recentDays(today)
         );
+    }
+
+    /** 最近 7 天的会话往来和 token，没有记录的日期补 0 */
+    private List<ConsoleDayVo> recentDays(LocalDate today) {
+        LocalDateTime start = today.minusDays(6).atStartOfDay();
+        Map<LocalDate, Long> sessions = sessionsByDay(start);
+        Map<LocalDate, Long> tokens = tokensByDay(start);
+        List<ConsoleDayVo> days = new ArrayList<>(7);
+        for (int offset = 6; offset >= 0; offset--) {
+            LocalDate day = today.minusDays(offset);
+            days.add(new ConsoleDayVo(
+                    day,
+                    sessions.getOrDefault(day, 0L),
+                    tokens.getOrDefault(day, 0L)
+            ));
+        }
+        return days;
+    }
+
+    /** 按最后往来的日期统计会话 */
+    private Map<LocalDate, Long> sessionsByDay(LocalDateTime start) {
+        Map<LocalDate, Long> counts = new HashMap<>();
+        for (ChatSession session : sessionMapper.selectList(Wrappers.<ChatSession>lambdaQuery()
+                .select(ChatSession::getUpdateTime)
+                .ge(ChatSession::getUpdateTime, start))) {
+            if (session.getUpdateTime() == null) {
+                continue;
+            }
+            counts.merge(session.getUpdateTime().toLocalDate(), 1L, Long::sum);
+        }
+        return counts;
+    }
+
+    /** 按记录日期合计提问消耗的 token */
+    private Map<LocalDate, Long> tokensByDay(LocalDateTime start) {
+        Map<LocalDate, Long> counts = new HashMap<>();
+        for (ChatTokenUsage usage : usageMapper.selectList(Wrappers.<ChatTokenUsage>lambdaQuery()
+                .select(ChatTokenUsage::getCreateTime, ChatTokenUsage::getTotalTokens)
+                .ge(ChatTokenUsage::getCreateTime, start))) {
+            if (usage.getCreateTime() == null) {
+                continue;
+            }
+            long tokens = usage.getTotalTokens() == null ? 0L : usage.getTotalTokens();
+            counts.merge(usage.getCreateTime().toLocalDate(), tokens, Long::sum);
+        }
+        return counts;
     }
 
     /** 数据库里的对话加上 Redis 中更新的副本，只数提问条数 */

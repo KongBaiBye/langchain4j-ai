@@ -302,17 +302,27 @@ body {
   margin-left: auto;
 }
 
-.account-popper.el-popper {
+.account-popper.el-popper,
+.admin-popper.el-popper {
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 
-.account-popper .el-dropdown-menu {
-  min-width: 200px;
+.account-popper .el-dropdown-menu,
+.admin-popper .el-dropdown-menu {
   padding: 6px;
 }
 
-.account-popper .el-dropdown-menu__item {
+.account-popper .el-dropdown-menu {
+  min-width: 200px;
+}
+
+.admin-popper .el-dropdown-menu {
+  min-width: 132px;
+}
+
+.account-popper .el-dropdown-menu__item,
+.admin-popper .el-dropdown-menu__item {
   border-radius: 8px;
   padding: 8px 12px;
   color: var(--ink);
@@ -321,7 +331,9 @@ body {
 }
 
 .account-popper .el-dropdown-menu__item:not(.is-disabled):focus,
-.account-popper .el-dropdown-menu__item:not(.is-disabled):hover {
+.account-popper .el-dropdown-menu__item:not(.is-disabled):hover,
+.admin-popper .el-dropdown-menu__item:not(.is-disabled):focus,
+.admin-popper .el-dropdown-menu__item:not(.is-disabled):hover {
   background: #eceef2;
   color: var(--ink);
 }
@@ -665,10 +677,31 @@ body {
   min-height: 0;
 }
 
+.admin-account {
+  display: flex;
+}
+
 .admin-user {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-user:hover {
+  background: #eceef2;
+}
+
+.admin-user:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .avatar {
@@ -827,14 +860,92 @@ body {
 }
 
 .console-home .console-primary p,
-.console-home .console-secondary p {
+.console-home .console-secondary p,
+.console-chart figcaption p {
   margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.5;
 }
 
-.console-board + p {
-  margin-top: 28px;
+.console-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.console-chart {
+  min-width: 0;
+  margin: 0;
+  padding: 20px 24px 16px;
+}
+
+.console-chart + .console-chart {
+  border-left: 1px solid var(--line);
+}
+
+.console-chart h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.console-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-bar-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+
+.console-bar-value {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.console-bars li {
+  position: relative;
+  min-width: 0;
+}
+
+.console-bar {
+  width: min(22px, 70%);
+  height: calc(var(--h) * 96px);
+  border-radius: 2px 2px 0 0;
+  background: var(--blue);
+}
+
+.console-chart.tokens .console-bar:not(.empty) {
+  background: var(--ink);
+}
+
+.console-bar.empty {
+  height: 2px;
+  background: var(--line);
+}
+
+.console-tick {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .console-secondary dd {
@@ -845,31 +956,6 @@ body {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1;
-}
-
-.console-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.console-links a {
-  display: inline-block;
-  padding: 8px 0;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.console-links a:hover {
-  color: var(--blue);
-}
-
-.console-links a:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
 }
 
 .tree-label {
@@ -1059,12 +1145,14 @@ body {
   }
 
   .console-primary,
-  .console-secondary {
+  .console-secondary,
+  .console-charts {
     grid-template-columns: 1fr;
   }
 
   .console-primary article + article,
-  .console-secondary div + div {
+  .console-secondary div + div,
+  .console-chart + .console-chart {
     border-left: 0;
     border-top: 1px solid var(--line);
   }

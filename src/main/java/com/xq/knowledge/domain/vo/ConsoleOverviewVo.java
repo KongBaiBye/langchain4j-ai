@@ -1,6 +1,7 @@
 package com.xq.knowledge.domain.vo;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record ConsoleOverviewVo(
         /**
@@ -42,6 +43,10 @@ public record ConsoleOverviewVo(
         /**
          * 已保存的提问条数
          */
-        long questionCount
+        long questionCount,
+        /**
+         * 最近 7 天，含今天，从早到晚
+         */
+        List<ConsoleDayVo> recentDays
 ) {
 }

@@ -1,0 +1,20 @@
+package com.xq.knowledge.domain.vo;
+
+import java.time.LocalDate;
+
+/** 控制台某一天的会话数和 token */
+public record ConsoleDayVo(
+        /**
+         * 日期
+         */
+        LocalDate day,
+        /**
+         * 当天有过往来的会话数
+         */
+        long sessions,
+        /**
+         * 当天提问实际消耗的 token
+         */
+        long tokens
+) {
+}

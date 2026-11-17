@@ -29,6 +29,16 @@ function findTitle(nodes: MenuNode[], path: string): string {
   }
   return ''
 }
+
+function onAccountCommand(command: string) {
+  if (command === 'front') {
+    void router.push('/chat')
+    return
+  }
+  if (command === 'logout') {
+    void logout()
+  }
+}
 </script>
 
 <template>
@@ -48,12 +58,27 @@ function findTitle(nodes: MenuNode[], path: string): string {
           <el-breadcrumb-item>后台</el-breadcrumb-item>
           <el-breadcrumb-item>{{ pageTitle }}</el-breadcrumb-item>
         </el-breadcrumb>
-        <div class="admin-user">
-          <el-button link @click="router.push('/chat')">进入前台</el-button>
-          <span class="avatar">{{ displayName.slice(0, 1) }}</span>
-          <span>{{ displayName }}</span>
-          <el-button link @click="logout">退出</el-button>
-        </div>
+        <el-dropdown
+          class="admin-account"
+          trigger="click"
+          placement="bottom-end"
+          popper-class="admin-popper"
+          @command="onAccountCommand"
+        >
+          <button type="button" class="admin-user">
+            <span class="avatar">{{ displayName.slice(0, 1) }}</span>
+            <span>{{ displayName }}</span>
+            <svg class="side-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 6 8 10l4-4" />
+            </svg>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="front">进入前台</el-dropdown-item>
+              <el-dropdown-item command="logout">退出</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </el-header>
       <el-main class="admin-main">
         <RouterView />
