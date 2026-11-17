@@ -20,6 +20,7 @@ body,
 #app {
   height: 100%;
   margin: 0;
+  overflow: hidden;
 }
 
 body {
@@ -48,6 +49,8 @@ body {
   display: grid;
   grid-template-columns: 280px 1fr;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: var(--paper);
 }
 
@@ -55,6 +58,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
   background: #fff;
   border-right: 1px solid var(--line);
 }
@@ -147,6 +151,15 @@ body {
 .login-page {
   height: 100%;
   min-width: 0;
+  min-height: 0;
+}
+
+.chat-shell .el-container {
+  overflow: hidden;
+}
+
+.chat-shell .el-header {
+  flex-shrink: 0;
 }
 
 .chat-header,
@@ -184,21 +197,27 @@ body {
 }
 
 .chat-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
   background: var(--paper);
-  padding: 0 8vw 28px;
+  padding: 16px 8vw;
   box-sizing: border-box;
 }
 
 .chat-column {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  min-height: 0;
   max-width: 760px;
-  height: 100%;
   margin: 0 auto;
 }
 
 .transcript {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -233,19 +252,31 @@ body {
 
 .turn {
   display: flex;
-  flex-direction: column;
-  max-width: 36rem;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(100%, 42rem);
 }
 
 .turn.user {
   align-self: flex-end;
-  align-items: flex-end;
+  flex-direction: row-reverse;
 }
 
-.who {
-  color: var(--muted);
+.turn-mark {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #fff;
   font-size: 12px;
+  font-weight: 600;
+}
+
+.turn.user .turn-mark {
+  background: var(--ink);
 }
 
 .bubble {
@@ -253,6 +284,28 @@ body {
   padding: 10px 14px;
   line-height: 1.65;
   white-space: pre-wrap;
+}
+
+.caret {
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .turn.user .bubble {
@@ -268,14 +321,35 @@ body {
 
 .composer {
   display: flex;
-  gap: 12px;
+  flex-shrink: 0;
   align-items: flex-end;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 8px 8px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .composer .el-textarea {
   flex: 1;
+}
+
+.composer .el-textarea__inner {
+  padding: 6px 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  line-height: 1.6;
+}
+
+.composer .el-textarea__inner:focus {
+  box-shadow: none;
+}
+
+.composer .el-button {
+  height: 36px;
+  border-radius: 8px;
 }
 
 .login-page {

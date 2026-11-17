@@ -98,19 +98,22 @@ async function send() {
     sessions.value = [current, ...sessions.value.filter((item) => item.memoryId !== current.memoryId)]
   }
   turns.value.push({ role: 'user', text })
-  const answer: Turn = { role: 'assistant', text: '' }
-  turns.value.push(answer)
+  turns.value.push({ role: 'assistant', text: '' })
+  const answerIndex = turns.value.length - 1
   message.value = ''
   pending.value = true
   await scrollToEnd()
   try {
     await streamQuestion(text, activeId.value, (tokenPart) => {
-      answer.text += tokenPart
+      const current = turns.value[answerIndex]
+      if (current) {
+        current.text += tokenPart
+      }
       void scrollToEnd()
     })
   } catch (exception) {
     ElMessage.error(exception instanceof Error ? exception.message : '发送失败')
-    if (!answer.text) {
+    if (!turns.value[answerIndex]?.text) {
       turns.value.pop()
     }
   } finally {
@@ -129,6 +132,12 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     void send()
   }
+}
+
+function shownText(text: string) {
+  const mark = '\n\n请根据以下资料回答：'
+  const cut = text.indexOf(mark)
+  return cut >= 0 ? text.slice(0, cut) : text
 }
 
 function formatTime(value: string) {
@@ -192,17 +201,19 @@ function formatTime(value: string) {
               <p v-else>登录后可以新建会话，并接着上次的内容聊。</p>
             </div>
             <article v-for="(turn, index) in turns" :key="index" class="turn" :class="turn.role">
-              <span class="who">{{ turn.role === 'user' ? '我' : '知识库' }}</span>
-              <p class="bubble">{{ turn.text }}</p>
+              <span class="turn-mark">{{ turn.role === 'user' ? '我' : 'KB' }}</span>
+              <p class="bubble">
+                {{ shownText(turn.text) }}<span v-if="pending && index === turns.length - 1 && turn.role === 'assistant'" class="caret"></span>
+              </p>
             </article>
           </div>
           <div class="composer">
             <el-input
               v-model="message"
               type="textarea"
-              :rows="3"
+              :autosize="{ minRows: 1, maxRows: 4 }"
               resize="none"
-              :placeholder="activeId ? '输入问题，Enter 发送，Shift + Enter 换行' : '先新建一个会话'"
+              :placeholder="activeId ? '输入问题，Enter 发送' : '先新建一个会话'"
               :disabled="!token || !activeId"
               @keydown="onKeydown"
             />

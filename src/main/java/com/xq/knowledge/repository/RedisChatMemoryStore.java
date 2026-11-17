@@ -4,6 +4,7 @@ import com.xq.knowledge.mapper.ChatMemoryMapper;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
 import dev.langchain4j.data.message.ChatMessageSerializer;
+import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
@@ -41,13 +42,13 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
         if (json == null || json.isBlank()) {
             return List.of();
         }
-        return ChatMessageDeserializer.messagesFromJson(json);
+        return questionsOnly(ChatMessageDeserializer.messagesFromJson(json));
     }
 
     /** 把最新对话写入 Redis，并刷新闲置时间 */
     @Override
     public void updateMessages(Object memoryId, List<ChatMessage> messages) {
-        remember(memoryId.toString(), ChatMessageSerializer.messagesToJson(messages));
+        remember(memoryId.toString(), ChatMessageSerializer.messagesToJson(questionsOnly(messages)));
     }
 
     /** 删除 Redis 和数据库中的对话记忆 */
@@ -71,6 +72,19 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
         if (!Boolean.TRUE.equals(redisTemplate.hasKey(ChatMemoryKeys.ttl(memoryId)))) {
             redisTemplate.delete(ChatMemoryKeys.data(memoryId));
         }
+    }
+
+    /** 会话记忆只保留用户原话，不保存检索拼进去的资料 */
+    private List<ChatMessage> questionsOnly(List<ChatMessage> messages) {
+        return messages.stream().map(message -> {
+            if (message instanceof UserMessage userMessage && userMessage.hasSingleText()) {
+                String question = ChatMemoryText.question(userMessage.singleText());
+                if (!question.equals(userMessage.singleText())) {
+                    return UserMessage.from(question);
+                }
+            }
+            return message;
+        }).toList();
     }
 
     /** 写入对话内容并设置 30 分钟闲置标记 */

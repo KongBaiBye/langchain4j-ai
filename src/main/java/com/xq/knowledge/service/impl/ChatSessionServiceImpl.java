@@ -7,6 +7,7 @@ import com.xq.knowledge.domain.ChatSession;
 import com.xq.knowledge.domain.vo.ChatSessionVo;
 import com.xq.knowledge.domain.vo.ChatTurnVo;
 import com.xq.knowledge.mapper.ChatSessionMapper;
+import com.xq.knowledge.repository.ChatMemoryText;
 import com.xq.knowledge.repository.RedisChatMemoryStore;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
@@ -97,7 +98,7 @@ public class ChatSessionServiceImpl implements ChatSessionService {
     /** 把用户或助手消息转成一轮对话 */
     private ChatTurnVo toTurn(ChatMessage message) {
         if (message instanceof UserMessage userMessage && userMessage.hasSingleText()) {
-            return new ChatTurnVo("user", userMessage.singleText());
+            return new ChatTurnVo("user", ChatMemoryText.question(userMessage.singleText()));
         }
         if (message instanceof AiMessage aiMessage && aiMessage.text() != null && !aiMessage.text().isBlank()) {
             return new ChatTurnVo("assistant", aiMessage.text());
