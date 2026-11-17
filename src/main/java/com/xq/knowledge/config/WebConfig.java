@@ -22,11 +22,11 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedHeaders("*");
     }
 
-    /** 除登录外，接口都要校验登录和权限 */
+    /** 除登录和未登录临时聊天外，接口都要校验登录和权限 */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/**")
-                .excludePathPatterns("/api/auth/login");
+                .excludePathPatterns("/api/auth/login", "/api/chat/guest", "/api/chat/guest/**");
     }
 }

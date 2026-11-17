@@ -5,6 +5,7 @@ export async function streamQuestion(
   message: string,
   memoryId: string,
   onToken: (token: string) => void,
+  path = '/api/chat',
 ) {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -13,7 +14,7 @@ export async function streamQuestion(
   if (token.value) {
     headers.Authorization = `Bearer ${token.value}`
   }
-  const response = await fetch('/api/chat', {
+  const response = await fetch(path, {
     method: 'POST',
     headers,
     body: JSON.stringify({ message, memoryId }),

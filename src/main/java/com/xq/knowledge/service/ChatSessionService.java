@@ -16,6 +16,9 @@ public interface ChatSessionService {
     /** 查询会话中的对话记录 */
     List<ChatTurnVo> messages(Long userId, String memoryId);
 
+    /** 查询未登录临时会话的对话记录，不查数据库 */
+    List<ChatTurnVo> guestMessages(String memoryId);
+
     /** 删除会话及其对话记录 */
     void delete(Long userId, String memoryId);
 

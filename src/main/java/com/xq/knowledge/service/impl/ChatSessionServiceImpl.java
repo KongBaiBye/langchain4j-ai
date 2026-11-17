@@ -7,6 +7,7 @@ import com.xq.knowledge.domain.ChatSession;
 import com.xq.knowledge.domain.vo.ChatSessionVo;
 import com.xq.knowledge.domain.vo.ChatTurnVo;
 import com.xq.knowledge.mapper.ChatSessionMapper;
+import com.xq.knowledge.repository.ChatMemoryKeys;
 import com.xq.knowledge.repository.ChatMemoryText;
 import com.xq.knowledge.repository.RedisChatMemoryStore;
 import dev.langchain4j.data.message.AiMessage;
@@ -56,14 +57,15 @@ public class ChatSessionServiceImpl implements ChatSessionService {
     /** 查询会话中的对话记录 */
     public List<ChatTurnVo> messages(Long userId, String memoryId) {
         owned(userId, memoryId);
-        List<ChatTurnVo> turns = new ArrayList<>();
-        for (ChatMessage message : chatMemoryStore.getMessages(memoryId)) {
-            ChatTurnVo turn = toTurn(message);
-            if (turn != null) {
-                turns.add(turn);
-            }
+        return turnsOf(memoryId);
+    }
+
+    /** 查询未登录临时会话的对话记录，不查数据库 */
+    public List<ChatTurnVo> guestMessages(String memoryId) {
+        if (!ChatMemoryKeys.isGuest(memoryId)) {
+            throw new IllegalArgumentException("临时会话无效");
         }
-        return turns;
+        return turnsOf(memoryId);
     }
 
     /** 删除会话及其对话记录 */
@@ -97,6 +99,18 @@ public class ChatSessionServiceImpl implements ChatSessionService {
     /** 转成会话列表项 */
     private ChatSessionVo toVo(ChatSession session) {
         return new ChatSessionVo(session.getMemoryId(), session.getTitle(), session.getUpdateTime());
+    }
+
+    /** 读出一段对话里的用户和助手发言 */
+    private List<ChatTurnVo> turnsOf(String memoryId) {
+        List<ChatTurnVo> turns = new ArrayList<>();
+        for (ChatMessage message : chatMemoryStore.getMessages(memoryId)) {
+            ChatTurnVo turn = toTurn(message);
+            if (turn != null) {
+                turns.add(turn);
+            }
+        }
+        return turns;
     }
 
     /** 把用户或助手消息转成一轮对话 */

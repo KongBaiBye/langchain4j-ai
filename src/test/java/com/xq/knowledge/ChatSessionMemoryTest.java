@@ -16,10 +16,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -110,6 +112,41 @@ class ChatSessionMemoryTest {
             assertEquals(0L, jdbc.queryForObject("select count(*) from chat_session where memory_id = ?", Long.class, memoryId));
         } finally {
             redisTemplate.delete(List.of(ChatMemoryKeys.data(memoryId), ChatMemoryKeys.ttl(memoryId)));
+            jdbc.update("delete from chat_memory where memory_id = ?", memoryId);
+            jdbc.update("delete from chat_session where memory_id = ?", memoryId);
+        }
+    }
+
+    @Test
+    void guestMemoryStaysInRedisForOneHourAndSkipsDatabase() throws Exception {
+        String memoryId = "guest-" + UUID.randomUUID();
+        try {
+            mockMvc.perform(post("/api/chat/guest")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"  \",\"memoryId\":\"" + memoryId + "\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false));
+            mockMvc.perform(get("/api/chat/guest/not-a-guest/messages"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false));
+
+            chatMemoryStore.updateMessages(memoryId, List.of(UserMessage.from("临时"), AiMessage.from("好")));
+            mockMvc.perform(get("/api/chat/guest/" + memoryId + "/messages"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[0].role").value("user"))
+                    .andExpect(jsonPath("$.data[0].text").value("临时"))
+                    .andExpect(jsonPath("$.data[1].text").value("好"));
+
+            Long ttl = redisTemplate.getExpire(ChatMemoryKeys.guest(memoryId));
+            assertNotNull(ttl);
+            assertTrue(ttl > 3500 && ttl <= 3600);
+            assertNull(redisTemplate.opsForValue().get(ChatMemoryKeys.data(memoryId)));
+            chatMemoryStore.persistIfIdle(memoryId);
+            assertEquals(0L, jdbc.queryForObject("select count(*) from chat_memory where memory_id = ?", Long.class, memoryId));
+            assertEquals(0L, jdbc.queryForObject("select count(*) from chat_session where memory_id = ?", Long.class, memoryId));
+            assertNotNull(redisTemplate.opsForValue().get(ChatMemoryKeys.guest(memoryId)));
+        } finally {
+            redisTemplate.delete(ChatMemoryKeys.guest(memoryId));
             jdbc.update("delete from chat_memory where memory_id = ?", memoryId);
             jdbc.update("delete from chat_session where memory_id = ?", memoryId);
         }

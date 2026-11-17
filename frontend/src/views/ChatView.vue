@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { createSession, deleteSession, listMessages, listSessions } from '../api/chat'
+import { createSession, deleteSession, listGuestMessages, listMessages, listSessions } from '../api/chat'
 import { streamQuestion } from '../api/client'
 import type { ChatSession } from '../api/types'
 import { safePath } from '../auth/path'
@@ -14,6 +14,9 @@ interface Turn {
   role: 'user' | 'assistant'
   text: string
 }
+
+const GUEST_KEY = 'guest-chat-id'
+const GUEST_ID = /^guest-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const router = useRouter()
 const route = useRoute()
@@ -29,6 +32,7 @@ const password = ref('')
 const sessions = ref<ChatSession[]>([])
 const turns = ref<Turn[]>([])
 const scroller = ref<HTMLElement | null>(null)
+const historyReady = ref(Boolean(token.value))
 let loadSeq = 0
 let loginRedirect = ''
 
@@ -37,6 +41,8 @@ onMounted(() => {
     loginOpen.value = true
   }
   if (!token.value) {
+    activeId.value = browserGuestId()
+    void loadGuestTurns()
     return
   }
   const next = route.query.login === '1' ? safePath(route.query.redirect, '') : ''
@@ -102,7 +108,42 @@ async function submitLogin() {
   } catch (exception) {
     ElMessage.error(errorText(exception, '用户信息加载失败'))
   }
+  activeId.value = ''
+  turns.value = []
+  loadSeq += 1
+  historyReady.value = true
   await loadSessionList()
+}
+
+function browserGuestId() {
+  const saved = localStorage.getItem(GUEST_KEY)
+  if (saved && GUEST_ID.test(saved)) {
+    return saved
+  }
+  const created = `guest-${crypto.randomUUID()}`
+  localStorage.setItem(GUEST_KEY, created)
+  return created
+}
+
+async function loadGuestTurns() {
+  const memoryId = activeId.value
+  const seq = ++loadSeq
+  try {
+    const history = await listGuestMessages(memoryId)
+    if (seq !== loadSeq) {
+      return
+    }
+    turns.value = history.map((item) => ({ role: item.role, text: item.text }))
+    await scrollToEnd()
+  } catch (exception) {
+    if (seq === loadSeq) {
+      ElMessage.error(errorText(exception, '历史消息加载失败'))
+    }
+  } finally {
+    if (seq === loadSeq) {
+      historyReady.value = true
+    }
+  }
 }
 
 async function loadSessionList() {
@@ -187,7 +228,8 @@ async function send() {
   if (!text || pending.value || !activeId.value) {
     return
   }
-  const current = sessions.value.find((item) => item.memoryId === activeId.value)
+  loadSeq += 1
+  const current = token.value ? sessions.value.find((item) => item.memoryId === activeId.value) : undefined
   if (current) {
     if (current.title === '新会话') {
       current.title = text.replace(/\s+/g, ' ').slice(0, 30)
@@ -207,7 +249,7 @@ async function send() {
         current.text += tokenPart
       }
       void scrollToEnd()
-    })
+    }, token.value ? '/api/chat' : '/api/chat/guest')
   } catch (exception) {
     ElMessage.error(errorText(exception, '发送失败'))
     if (!turns.value[answerIndex]?.text) {
@@ -272,7 +314,7 @@ function onKeydown(event: KeyboardEvent) {
         </div>
       </template>
       <div v-else class="session-guest">
-        <p>登录后可以新建会话，并在这里看到历史记录。</p>
+        <p>未登录也可以临时聊天。记录只留在这个浏览器，1 小时后清除。</p>
       </div>
       <footer class="session-foot">
         <el-dropdown
@@ -320,7 +362,7 @@ function onKeydown(event: KeyboardEvent) {
           <div v-if="turns.length === 0" class="welcome">
             <h1>有什么想问的</h1>
             <p v-if="token">新建会话后提问，这条会话会留在左侧。</p>
-            <p v-else>登录后可以新建会话，并接着上次的内容聊。</p>
+            <p v-else>可以直接提问。这次聊天只留在这个浏览器里，1 小时后会清除。</p>
           </div>
           <article v-for="(turn, index) in turns" :key="index" class="turn" :class="turn.role">
             <span v-if="turn.role === 'assistant'" class="turn-mark">KB</span>
@@ -339,10 +381,10 @@ function onKeydown(event: KeyboardEvent) {
             :autosize="{ minRows: 1, maxRows: 4 }"
             resize="none"
             :placeholder="activeId ? '输入问题，Enter 发送' : '先新建一个会话'"
-            :disabled="!token || !activeId"
+            :disabled="!activeId || !historyReady"
             @keydown="onKeydown"
           />
-          <el-button type="primary" :loading="pending" :disabled="!token || !activeId || !message.trim()" @click="send">发送</el-button>
+          <el-button type="primary" :loading="pending" :disabled="!activeId || !historyReady || !message.trim()" @click="send">发送</el-button>
         </div>
       </div>
     </section>
