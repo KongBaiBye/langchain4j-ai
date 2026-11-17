@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @TableName("sys_oss")
 public class SysOss {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long ossId;
     private String fileName;
     private String originalName;

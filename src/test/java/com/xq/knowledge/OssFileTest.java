@@ -40,7 +40,7 @@ class OssFileTest {
                 .andExpect(jsonPath("$.data.service").value("minio"))
                 .andExpect(jsonPath("$.data.url").value(Matchers.containsString("/langchain4j-ai/")))
                 .andReturn();
-        int ossId = JsonPath.read(uploaded.getResponse().getContentAsString(), "$.data.ossId");
+        String ossId = JsonPath.read(uploaded.getResponse().getContentAsString(), "$.data.ossId");
 
         mockMvc.perform(get("/api/system/oss").param("originalName", "note").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())

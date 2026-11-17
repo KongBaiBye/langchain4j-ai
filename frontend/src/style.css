@@ -424,6 +424,57 @@ body {
   gap: 8px;
 }
 
+.chunk-total,
+.chunk-empty {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chunk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.chunk-card {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chunk-card:hover,
+.chunk-card:focus-visible {
+  border-color: var(--el-color-primary);
+  outline: none;
+}
+
+.chunk-card span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chunk-card p,
+.chunk-full {
+  margin: 8px 0 0;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chunk-card p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
 .oss-config {
   margin-bottom: 16px;
 }

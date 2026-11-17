@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @TableName("sys_role")
 public class SysRole {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long roleId;
     private String roleName;
     private String roleKey;

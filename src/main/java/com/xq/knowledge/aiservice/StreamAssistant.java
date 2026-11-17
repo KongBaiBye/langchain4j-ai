@@ -10,10 +10,11 @@ import reactor.core.publisher.Flux;
 @AiService(
         wiringMode = AiServiceWiringMode.EXPLICIT,
         streamingChatModel = "openAiStreamingChatModel",
-        chatMemoryProvider = "chatMemoryProvider"
+        chatMemoryProvider = "chatMemoryProvider",
+        retrievalAugmentor = "retrievalAugmentor"
 )
 public interface StreamAssistant {
 
-    @SystemMessage("你是企业知识库助手。请根据已有对话回答。")
+    @SystemMessage("你是企业知识库助手。请根据给出的资料和已有对话回答。资料没有写到的内容，直接说明不知道。")
     Flux<String> chat(@MemoryId String memoryId, @UserMessage String userMessage);
 }

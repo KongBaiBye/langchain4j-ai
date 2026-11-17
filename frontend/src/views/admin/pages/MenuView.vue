@@ -8,9 +8,9 @@ import { hasPerm } from '../../../auth/session'
 import { refreshAccess } from '../../../router/guard'
 
 interface MenuForm {
-  menuId: number | null
+  menuId: string | null
   menuName: string
-  parentId: number
+  parentId: string
   orderNum: number
   path: string
   component: string
@@ -30,7 +30,7 @@ const form = ref<MenuForm | null>(null)
 const pending = ref(false)
 const flatMenus = computed(() => flatten(menuTree.value, 0))
 const parentOptions = computed(() => {
-  const excluded = new Set<number>()
+  const excluded = new Set<string>()
   if (form.value?.menuId != null) {
     const current = find(menuTree.value, form.value.menuId)
     if (current) {
@@ -56,7 +56,7 @@ function flatten(nodes: MenuNode[], depth: number): FlatMenu[] {
   })
 }
 
-function find(nodes: MenuNode[], menuId: number): MenuNode | null {
+function find(nodes: MenuNode[], menuId: string): MenuNode | null {
   for (const node of nodes) {
     if (node.menuId === menuId) {
       return node
@@ -69,12 +69,12 @@ function find(nodes: MenuNode[], menuId: number): MenuNode | null {
   return null
 }
 
-function collect(node: MenuNode, into: Set<number>) {
+function collect(node: MenuNode, into: Set<string>) {
   into.add(node.menuId)
   node.children?.forEach((child) => collect(child, into))
 }
 
-function blankForm(parentId = 0): MenuForm {
+function blankForm(parentId = '0'): MenuForm {
   return {
     menuId: null,
     menuName: '',
@@ -116,7 +116,7 @@ async function save() {
   const current = form.value
   const payload = {
     menuName: current.menuName,
-    parentId: Number(current.parentId),
+    parentId: current.parentId,
     orderNum: Number(current.orderNum),
     path: current.path,
     component: current.component,

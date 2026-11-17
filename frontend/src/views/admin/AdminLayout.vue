@@ -9,7 +9,7 @@ const route = useRoute()
 const router = useRouter()
 const opened = computed(() => directoryIds(menus.value))
 const displayName = computed(() => profile.value?.nickName || profile.value?.userName || '管理员')
-const pageTitle = computed(() => findTitle(menus.value, route.path) || '控制台')
+const pageTitle = computed(() => route.meta.title || findTitle(menus.value, route.path) || '控制台')
 
 function directoryIds(nodes: MenuNode[]): string[] {
   return nodes.flatMap((node) =>

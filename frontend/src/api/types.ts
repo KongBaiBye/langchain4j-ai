@@ -5,9 +5,9 @@ export interface ApiResponse<T> {
 }
 
 export interface MenuNode {
-  menuId: number
+  menuId: string
   menuName: string
-  parentId: number
+  parentId: string
   orderNum: number
   path: string
   component: string | null
@@ -19,7 +19,7 @@ export interface MenuNode {
 }
 
 export interface Profile {
-  userId: number
+  userId: string
   userName: string
   nickName: string
   roles: string[]
@@ -33,28 +33,28 @@ export interface LoginResult {
 }
 
 export interface UserItem {
-  userId: number
+  userId: string
   userName: string
   nickName: string
   status: string
   remark: string
-  roleIds: number[]
+  roleIds: string[]
   roleNames: string[]
 }
 
 export interface RoleOption {
-  roleId: number
+  roleId: string
   roleName: string
 }
 
 export interface RoleItem {
-  roleId: number
+  roleId: string
   roleName: string
   roleKey: string
   roleSort: number
   status: string
   remark: string
-  menuIds: number[]
+  menuIds: string[]
 }
 
 export interface UserPayload {
@@ -63,7 +63,7 @@ export interface UserPayload {
   password?: string
   status: string
   remark: string
-  roleIds: number[]
+  roleIds: string[]
 }
 
 export interface RolePayload {
@@ -72,7 +72,7 @@ export interface RolePayload {
   roleSort: number
   status: string
   remark: string
-  menuIds: number[]
+  menuIds: string[]
 }
 
 export interface ChatSession {
@@ -87,7 +87,7 @@ export interface ChatTurn {
 }
 
 export interface OssConfig {
-  ossConfigId: number
+  ossConfigId: string
   configKey: string
   accessKey: string
   secretKey: string
@@ -97,20 +97,43 @@ export interface OssConfig {
 }
 
 export interface OssItem {
-  ossId: number
+  ossId: string
   fileName: string
   originalName: string
   fileSuffix: string
   url: string
-  fileSize: number
+  fileSize: string
   service: string
   createBy: string
   createTime: string
 }
 
+export interface KbDocument {
+  docId: string
+  originalName: string
+  fileSuffix: string
+  fileSize: string
+  chunkCount: number
+  createBy: string
+  createTime: string
+}
+
+export interface KbChunk {
+  chunkId: string
+  chunkIndex: number
+  content: string
+}
+
+export interface KbChunkPage {
+  docId: string
+  originalName: string
+  total: number
+  chunks: KbChunk[]
+}
+
 export interface MenuPayload {
   menuName: string
-  parentId: number
+  parentId: string
   orderNum: number
   path: string
   component: string

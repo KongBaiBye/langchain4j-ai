@@ -1,0 +1,61 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { listChunks } from '../../../api/system'
+import type { KbChunk } from '../../../api/types'
+
+const route = useRoute()
+const router = useRouter()
+const title = ref('')
+const total = ref(0)
+const chunks = ref<KbChunk[]>([])
+const keyword = ref('')
+const current = ref<KbChunk | null>(null)
+const open = ref(false)
+
+async function load() {
+  const docId = String(route.params.docId)
+  const page = await listChunks(docId, keyword.value)
+  title.value = page.originalName
+  total.value = page.total
+  chunks.value = page.chunks
+}
+
+function show(chunk: KbChunk) {
+  current.value = chunk
+  open.value = true
+}
+
+onMounted(() => {
+  void load().catch((exception: unknown) => {
+    ElMessage.error(exception instanceof Error ? exception.message : '加载失败')
+  })
+})
+</script>
+
+<template>
+  <el-card shadow="never">
+    <div class="page-bar">
+      <div>
+        <h1>{{ title || '切片内容' }}</h1>
+        <p class="chunk-total">共 {{ total }} 个切片<span v-if="keyword.trim()">，匹配 {{ chunks.length }} 个</span></p>
+      </div>
+      <div class="page-actions">
+        <el-input v-model="keyword" clearable placeholder="搜索切片内容" style="width: 240px" @clear="load" @keyup.enter="load" />
+        <el-button @click="load">搜索</el-button>
+        <el-button @click="router.push('/admin/rag')">返回</el-button>
+      </div>
+    </div>
+    <p v-if="chunks.length === 0" class="chunk-empty">{{ keyword.trim() ? '没有匹配的切片' : '还没有切片' }}</p>
+    <div v-else class="chunk-grid">
+      <button v-for="chunk in chunks" :key="chunk.chunkId" type="button" class="chunk-card" @click="show(chunk)">
+        <span>第 {{ chunk.chunkIndex + 1 }} 段</span>
+        <p>{{ chunk.content }}</p>
+      </button>
+    </div>
+  </el-card>
+  <el-drawer v-model="open" :title="current ? `第 ${current.chunkIndex + 1} 段` : '切片'" size="480px">
+    <p class="chunk-full">{{ current?.content }}</p>
+  </el-drawer>
+</template>

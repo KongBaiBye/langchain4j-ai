@@ -70,14 +70,15 @@ async function remove(item: OssItem) {
   }
 }
 
-function formatSize(size: number) {
-  if (size < 1024) {
-    return `${size} B`
+function formatSize(size: number | string) {
+  const value = Number(size)
+  if (value < 1024) {
+    return `${value} B`
   }
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`
+  if (value < 1024 * 1024) {
+    return `${(value / 1024).toFixed(1)} KB`
   }
-  return `${(size / 1024 / 1024).toFixed(1)} MB`
+  return `${(value / 1024 / 1024).toFixed(1)} MB`
 }
 
 function formatTime(value: string) {

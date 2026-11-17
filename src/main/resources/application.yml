@@ -25,9 +25,14 @@ mybatis-plus:
     map-underscore-to-camel-case: true
   global-config:
     db-config:
-      id-type: auto
+      id-type: assign_id
 
 langchain4j:
+  community:
+    redis:
+      host: localhost
+      port: 16379
+      dimension: 1024
   open-ai:
     streaming-chat-model:
       api-key: ${DEEP_SEEK_API_KEY}
@@ -35,3 +40,9 @@ langchain4j:
       model-name: deepseek-flash
       log-requests: true
       log-responses: true
+    embedding-model:
+      api-key: ${QW_API_KEY}
+      base-url: https://maas.qianwenaiapi.com/compatible-mode/v1
+      model-name: qwen3.7-text-embedding-flash
+      max-segments-per-batch: 20
+      log-requests: true

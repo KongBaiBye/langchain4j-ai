@@ -6,13 +6,13 @@ import type { MenuNode, RoleItem } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
 
 interface RoleForm {
-  roleId: number | null
+  roleId: string | null
   roleName: string
   roleKey: string
   roleSort: number
   status: string
   remark: string
-  menuIds: number[]
+  menuIds: string[]
 }
 
 interface FlatMenu extends MenuNode {

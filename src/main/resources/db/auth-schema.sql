@@ -1,5 +1,5 @@
 create table if not exists sys_user (
-    user_id bigint not null auto_increment,
+    user_id bigint not null,
     user_name varchar(30) not null,
     nick_name varchar(30) not null,
     password varchar(100) not null,
@@ -12,7 +12,7 @@ create table if not exists sys_user (
 ) engine=innodb;
 
 create table if not exists sys_role (
-    role_id bigint not null auto_increment,
+    role_id bigint not null,
     role_name varchar(30) not null,
     role_key varchar(100) not null,
     role_sort int not null default 0,
@@ -25,7 +25,7 @@ create table if not exists sys_role (
 ) engine=innodb;
 
 create table if not exists sys_menu (
-    menu_id bigint not null auto_increment,
+    menu_id bigint not null,
     menu_name varchar(50) not null,
     parent_id bigint not null default 0,
     order_num int not null default 0,
@@ -82,13 +82,19 @@ insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (19, '文件删除', 16, 3, '', null, 'F', '0', '0', 'system:oss:remove'),
 (20, '存储配置', 16, 4, '', null, 'F', '0', '0', 'system:ossConfig:edit');
 
+insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
+(21, '知识库', 0, 3, 'rag', 'RagView', 'C', '0', '0', 'rag:document:list'),
+(22, '文档上传', 21, 1, '', null, 'F', '0', '0', 'rag:document:upload'),
+(23, '查看切片', 21, 2, '', null, 'F', '0', '0', 'rag:chunk:list');
+
 insert ignore into sys_role_menu (role_id, menu_id) values
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7),
 (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15),
-(1, 16), (1, 17), (1, 18), (1, 19), (1, 20);
+(1, 16), (1, 17), (1, 18), (1, 19), (1, 20),
+(1, 21), (1, 22), (1, 23);
 
 create table if not exists sys_oss (
-    oss_id bigint not null auto_increment,
+    oss_id bigint not null,
     file_name varchar(255) not null,
     original_name varchar(255) not null,
     file_suffix varchar(20) not null default '',
@@ -101,7 +107,7 @@ create table if not exists sys_oss (
 ) engine=innodb;
 
 create table if not exists sys_oss_config (
-    oss_config_id bigint not null auto_increment,
+    oss_config_id bigint not null,
     config_key varchar(20) not null,
     access_key varchar(255) not null default '',
     secret_key varchar(255) not null default '',

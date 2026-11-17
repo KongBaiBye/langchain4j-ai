@@ -1,6 +1,6 @@
 import { request } from './http'
 import { setToken, token } from '../auth/token'
-import type { MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
+import type { KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
 
 export function listUsers() {
   return request<UserItem[]>('/api/system/users')
@@ -17,21 +17,21 @@ export function createUser(payload: UserPayload) {
   })
 }
 
-export function updateUser(userId: number, payload: UserPayload) {
+export function updateUser(userId: string, payload: UserPayload) {
   return request<void>(`/api/system/users/${userId}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   })
 }
 
-export function resetPassword(userId: number, password: string) {
+export function resetPassword(userId: string, password: string) {
   return request<void>(`/api/system/users/${userId}/password`, {
     method: 'PUT',
     body: JSON.stringify({ password }),
   })
 }
 
-export function deleteUser(userId: number) {
+export function deleteUser(userId: string) {
   return request<void>(`/api/system/users/${userId}`, { method: 'DELETE' })
 }
 
@@ -46,14 +46,14 @@ export function createRole(payload: RolePayload) {
   })
 }
 
-export function updateRole(roleId: number, payload: RolePayload) {
+export function updateRole(roleId: string, payload: RolePayload) {
   return request<void>(`/api/system/roles/${roleId}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   })
 }
 
-export function deleteRole(roleId: number) {
+export function deleteRole(roleId: string) {
   return request<void>(`/api/system/roles/${roleId}`, { method: 'DELETE' })
 }
 
@@ -68,14 +68,14 @@ export function createMenu(payload: MenuPayload) {
   })
 }
 
-export function updateMenu(menuId: number, payload: MenuPayload) {
+export function updateMenu(menuId: string, payload: MenuPayload) {
   return request<void>(`/api/system/menus/${menuId}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   })
 }
 
-export function deleteMenu(menuId: number) {
+export function deleteMenu(menuId: string) {
   return request<void>(`/api/system/menus/${menuId}`, { method: 'DELETE' })
 }
 
@@ -132,6 +132,21 @@ export async function downloadOss(item: OssItem) {
   URL.revokeObjectURL(url)
 }
 
-export function deleteOss(ossId: number) {
+export function deleteOss(ossId: string) {
   return request<void>(`/api/system/oss/${ossId}`, { method: 'DELETE' })
+}
+
+export function listDocuments() {
+  return request<KbDocument[]>('/api/rag/documents')
+}
+
+export function uploadDocument(file: File) {
+  const body = new FormData()
+  body.append('file', file)
+  return request<KbDocument>('/api/rag/documents', { method: 'POST', body })
+}
+
+export function listChunks(docId: string, keyword = '') {
+  const query = keyword.trim() ? `?keyword=${encodeURIComponent(keyword.trim())}` : ''
+  return request<KbChunkPage>(`/api/rag/documents/${docId}/chunks${query}`)
 }

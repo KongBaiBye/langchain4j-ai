@@ -6,13 +6,13 @@ import type { RoleOption, UserItem } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
 
 interface UserForm {
-  userId: number | null
+  userId: string | null
   userName: string
   nickName: string
   password: string
   status: string
   remark: string
-  roleIds: number[]
+  roleIds: string[]
 }
 
 const users = ref<UserItem[]>([])
