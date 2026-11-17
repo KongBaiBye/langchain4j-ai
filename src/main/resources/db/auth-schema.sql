@@ -49,3 +49,32 @@ create table if not exists sys_role_menu (
     menu_id bigint not null,
     primary key (role_id, menu_id)
 ) engine=innodb;
+
+insert ignore into sys_user (user_id, user_name, nick_name, password, status, remark, create_time)
+values (1, 'admin', '管理员', '$2a$10$R1yn/74u6WvgAHHGryibUexJzZFq9Ol4Y1FlRTdrPQyAjkrjMdAKm', '0', '管理员', now());
+
+insert ignore into sys_role (role_id, role_name, role_key, role_sort, status, remark, create_time)
+values (1, '管理员', 'admin', 1, '0', '管理员', now());
+
+insert ignore into sys_user_role (user_id, role_id) values (1, 1);
+
+insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
+(1, '控制台', 0, 1, 'console', 'ConsoleView', 'C', '0', '0', null),
+(2, '系统管理', 0, 2, 'system', null, 'M', '0', '0', null),
+(3, '用户管理', 2, 1, 'user', 'UserView', 'C', '0', '0', 'system:user:list'),
+(4, '用户新增', 3, 1, '', null, 'F', '0', '0', 'system:user:add'),
+(5, '用户修改', 3, 2, '', null, 'F', '0', '0', 'system:user:edit'),
+(6, '用户删除', 3, 3, '', null, 'F', '0', '0', 'system:user:remove'),
+(7, '重置密码', 3, 4, '', null, 'F', '0', '0', 'system:user:resetPwd'),
+(8, '角色管理', 2, 2, 'role', 'RoleView', 'C', '0', '0', 'system:role:list'),
+(9, '角色新增', 8, 1, '', null, 'F', '0', '0', 'system:role:add'),
+(10, '角色修改', 8, 2, '', null, 'F', '0', '0', 'system:role:edit'),
+(11, '角色删除', 8, 3, '', null, 'F', '0', '0', 'system:role:remove'),
+(12, '菜单管理', 2, 3, 'menu', 'MenuView', 'C', '0', '0', 'system:menu:list'),
+(13, '菜单新增', 12, 1, '', null, 'F', '0', '0', 'system:menu:add'),
+(14, '菜单修改', 12, 2, '', null, 'F', '0', '0', 'system:menu:edit'),
+(15, '菜单删除', 12, 3, '', null, 'F', '0', '0', 'system:menu:remove');
+
+insert ignore into sys_role_menu (role_id, menu_id) values
+(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7),
+(1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15);

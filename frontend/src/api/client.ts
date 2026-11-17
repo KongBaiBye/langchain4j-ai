@@ -1,18 +1,28 @@
 import type { ApiResponse } from './types'
+import { setToken, token } from '../auth/token'
 
 export async function streamQuestion(
   message: string,
   memoryId: string,
   onToken: (token: string) => void,
 ) {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'text/event-stream',
+  }
+  if (token.value) {
+    headers.Authorization = `Bearer ${token.value}`
+  }
   const response = await fetch('/api/chat', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'text/event-stream',
-    },
+    headers,
     body: JSON.stringify({ message, memoryId }),
   })
+  if (response.status === 401) {
+    setToken('')
+    window.location.assign('/login?redirect=/chat')
+    throw new Error('请先登录')
+  }
   if (!response.ok || !response.body) {
     throw new Error(await readError(response))
   }

@@ -1,5 +1,6 @@
 package com.xq.knowledge.repository;
 
+import com.xq.knowledge.mapper.ChatMemoryMapper;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
 import dev.langchain4j.data.message.ChatMessageSerializer;
@@ -7,35 +8,69 @@ import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.time.Duration;
 import java.util.List;
 
 @Repository
 public class RedisChatMemoryStore implements ChatMemoryStore {
 
     private final StringRedisTemplate redisTemplate;
+    private final ChatMemoryMapper chatMemoryMapper;
 
-    public RedisChatMemoryStore(StringRedisTemplate redisTemplate) {
+    public RedisChatMemoryStore(StringRedisTemplate redisTemplate, ChatMemoryMapper chatMemoryMapper) {
         this.redisTemplate = redisTemplate;
+        this.chatMemoryMapper = chatMemoryMapper;
     }
 
     @Override
     public List<ChatMessage> getMessages(Object memoryId) {
-        String messages = redisTemplate.opsForValue().get(memoryId.toString());
-        return ChatMessageDeserializer.messagesFromJson(messages);
+        String id = memoryId.toString();
+        String json = redisTemplate.opsForValue().get(ChatMemoryKeys.data(id));
+        if (json != null && !Boolean.TRUE.equals(redisTemplate.hasKey(ChatMemoryKeys.ttl(id)))) {
+            persistIfIdle(id);
+            json = null;
+        }
+        if (json == null) {
+            json = chatMemoryMapper.selectJson(id);
+            if (json != null) {
+                remember(id, json);
+            }
+        } else {
+            redisTemplate.expire(ChatMemoryKeys.ttl(id), ChatMemoryKeys.TTL);
+        }
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        return ChatMessageDeserializer.messagesFromJson(json);
     }
 
     @Override
     public void updateMessages(Object memoryId, List<ChatMessage> messages) {
-        redisTemplate.opsForValue().set(
-                memoryId.toString(),
-                ChatMessageSerializer.messagesToJson(messages),
-                Duration.ofDays(1)
-        );
+        remember(memoryId.toString(), ChatMessageSerializer.messagesToJson(messages));
     }
 
     @Override
     public void deleteMessages(Object memoryId) {
-        redisTemplate.delete(memoryId.toString());
+        String id = memoryId.toString();
+        redisTemplate.delete(List.of(ChatMemoryKeys.data(id), ChatMemoryKeys.ttl(id)));
+        chatMemoryMapper.deleteByMemoryId(id);
+    }
+
+    public void persistIfIdle(String memoryId) {
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(ChatMemoryKeys.ttl(memoryId)))) {
+            return;
+        }
+        String json = redisTemplate.opsForValue().get(ChatMemoryKeys.data(memoryId));
+        if (json == null || json.isBlank()) {
+            return;
+        }
+        chatMemoryMapper.upsert(memoryId, json);
+        if (!Boolean.TRUE.equals(redisTemplate.hasKey(ChatMemoryKeys.ttl(memoryId)))) {
+            redisTemplate.delete(ChatMemoryKeys.data(memoryId));
+        }
+    }
+
+    private void remember(String memoryId, String json) {
+        redisTemplate.opsForValue().set(ChatMemoryKeys.data(memoryId), json);
+        redisTemplate.opsForValue().set(ChatMemoryKeys.ttl(memoryId), "1", ChatMemoryKeys.TTL);
     }
 }

@@ -46,17 +46,100 @@ body {
 
 .chat-shell {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 280px 1fr;
   height: 100%;
   background: var(--paper);
 }
 
-.spine {
+.session-pane {
   display: flex;
-  justify-content: center;
-  padding-top: 18px;
+  flex-direction: column;
+  min-height: 0;
   background: #fff;
   border-right: 1px solid var(--line);
+}
+
+.session-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 12px;
+}
+
+.session-head strong {
+  font-weight: 600;
+}
+
+.session-new {
+  width: calc(100% - 32px);
+  margin: 0 16px 12px;
+}
+
+.session-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 16px;
+  overflow: auto;
+  list-style: none;
+}
+
+.session-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.session-item strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-item span,
+.session-empty,
+.session-guest p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.session-item.active {
+  background: var(--el-color-primary-light-9);
+}
+
+.session-item:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.session-empty,
+.session-guest {
+  margin: 4px 16px 0;
+}
+
+.session-guest {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.session-guest p {
+  margin: 0;
+  font-size: 13px;
 }
 
 .chat-shell .el-container,
@@ -350,10 +433,13 @@ body {
 @media (max-width: 800px) {
   .chat-shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .spine {
-    display: none;
+  .session-pane {
+    max-height: 220px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
 
   .login-page {

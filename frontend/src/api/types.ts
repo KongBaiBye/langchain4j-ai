@@ -75,6 +75,17 @@ export interface RolePayload {
   menuIds: number[]
 }
 
+export interface ChatSession {
+  memoryId: string
+  title: string
+  updateTime: string
+}
+
+export interface ChatTurn {
+  role: 'user' | 'assistant'
+  text: string
+}
+
 export interface MenuPayload {
   menuName: string
   parentId: number

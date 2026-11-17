@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { createSession, listMessages, listSessions } from '../api/chat'
 import { streamQuestion } from '../api/client'
+import type { ChatSession } from '../api/types'
 import { token } from '../auth/token'
 
 interface Turn {
@@ -12,19 +14,88 @@ interface Turn {
 
 const router = useRouter()
 const message = ref('')
-const memoryId = crypto.randomUUID()
+const activeId = ref('')
 const pending = ref(false)
+const creating = ref(false)
+const sessions = ref<ChatSession[]>([])
 const turns = ref<Turn[]>([])
 const scroller = ref<HTMLElement | null>(null)
+let loadSeq = 0
+
+onMounted(() => {
+  if (token.value) {
+    void loadSessionList()
+  }
+})
 
 function enterAdmin() {
-  void router.push(token.value ? '/admin/console' : '/login')
+  void router.push(token.value ? '/admin/console' : { path: '/login', query: { redirect: '/chat' } })
+}
+
+function goLogin() {
+  void router.push({ path: '/login', query: { redirect: '/chat' } })
+}
+
+async function loadSessionList() {
+  try {
+    sessions.value = await listSessions()
+    if (!activeId.value && sessions.value.length > 0) {
+      await openSession(sessions.value[0].memoryId)
+    }
+  } catch (exception) {
+    ElMessage.error(exception instanceof Error ? exception.message : '会话加载失败')
+  }
+}
+
+async function startSession() {
+  if (creating.value || pending.value) {
+    return
+  }
+  creating.value = true
+  try {
+    const created = await createSession()
+    sessions.value = [created, ...sessions.value.filter((item) => item.memoryId !== created.memoryId)]
+    activeId.value = created.memoryId
+    turns.value = []
+    loadSeq += 1
+  } catch (exception) {
+    ElMessage.error(exception instanceof Error ? exception.message : '新建会话失败')
+  } finally {
+    creating.value = false
+  }
+}
+
+async function openSession(memoryId: string) {
+  if (pending.value || memoryId === activeId.value) {
+    return
+  }
+  const seq = ++loadSeq
+  activeId.value = memoryId
+  try {
+    const history = await listMessages(memoryId)
+    if (seq !== loadSeq) {
+      return
+    }
+    turns.value = history.map((item) => ({ role: item.role, text: item.text }))
+    await scrollToEnd()
+  } catch (exception) {
+    if (seq === loadSeq) {
+      ElMessage.error(exception instanceof Error ? exception.message : '历史消息加载失败')
+    }
+  }
 }
 
 async function send() {
   const text = message.value.trim()
-  if (!text || pending.value) {
+  if (!text || pending.value || !activeId.value) {
     return
+  }
+  const current = sessions.value.find((item) => item.memoryId === activeId.value)
+  if (current) {
+    if (current.title === '新会话') {
+      current.title = text.replace(/\s+/g, ' ').slice(0, 30)
+    }
+    sessions.value = [current, ...sessions.value.filter((item) => item.memoryId !== current.memoryId)]
   }
   turns.value.push({ role: 'user', text })
   const answer: Turn = { role: 'assistant', text: '' }
@@ -33,7 +104,7 @@ async function send() {
   pending.value = true
   await scrollToEnd()
   try {
-    await streamQuestion(text, memoryId, (tokenPart) => {
+    await streamQuestion(text, activeId.value, (tokenPart) => {
       answer.text += tokenPart
       void scrollToEnd()
     })
@@ -59,46 +130,86 @@ function onKeydown(event: KeyboardEvent) {
     void send()
   }
 }
+
+function formatTime(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) {
+    return ''
+  }
+  const month = `${date.getMonth() + 1}`.padStart(2, '0')
+  const day = `${date.getDate()}`.padStart(2, '0')
+  const hour = `${date.getHours()}`.padStart(2, '0')
+  const minute = `${date.getMinutes()}`.padStart(2, '0')
+  return `${month}-${day} ${hour}:${minute}`
+}
 </script>
 
 <template>
   <div class="chat-shell">
-    <aside class="spine"><span class="mark">KB</span></aside>
-    <el-container>
-    <el-header class="chat-header">
-      <div class="brand-lockup">
-        <div>
-          <strong>AI 知识库</strong>
-          <span>直接提问，这一页会记住上下文</span>
-        </div>
+    <aside class="session-pane">
+      <div class="session-head">
+        <span class="mark">KB</span>
+        <strong>会话</strong>
       </div>
-      <el-button type="primary" @click="enterAdmin">{{ token ? '进入后台' : '登录' }}</el-button>
-    </el-header>
-    <el-main class="chat-main">
-      <section class="chat-column">
-        <div ref="scroller" class="transcript">
-          <div v-if="turns.length === 0" class="welcome">
-            <h1>有什么想问的</h1>
-            <p>回答会逐段返回，这一页会记住上下文。</p>
+      <template v-if="token">
+        <el-button class="session-new" :loading="creating" @click="startSession">新建会话</el-button>
+        <p v-if="sessions.length === 0" class="session-empty">还没有会话。新建一个再开始提问。</p>
+        <ul v-else class="session-list">
+          <li v-for="session in sessions" :key="session.memoryId">
+            <button
+              type="button"
+              class="session-item"
+              :class="{ active: session.memoryId === activeId }"
+              @click="openSession(session.memoryId)"
+            >
+              <strong>{{ session.title }}</strong>
+              <span>{{ formatTime(session.updateTime) }}</span>
+            </button>
+          </li>
+        </ul>
+      </template>
+      <div v-else class="session-guest">
+        <p>登录后可以新建会话，并在这里看到历史记录。</p>
+        <el-button type="primary" @click="goLogin">登录</el-button>
+      </div>
+    </aside>
+    <el-container>
+      <el-header class="chat-header">
+        <div class="brand-lockup">
+          <div>
+            <strong>AI 知识库</strong>
+            <span>左侧是你的会话，点开可以接着聊</span>
           </div>
-          <article v-for="(turn, index) in turns" :key="index" class="turn" :class="turn.role">
-            <span class="who">{{ turn.role === 'user' ? '我' : '知识库' }}</span>
-            <p class="bubble">{{ turn.text }}</p>
-          </article>
         </div>
-        <div class="composer">
-          <el-input
-            v-model="message"
-            type="textarea"
-            :rows="3"
-            resize="none"
-            placeholder="输入问题，Enter 发送，Shift + Enter 换行"
-            @keydown="onKeydown"
-          />
-          <el-button type="primary" :loading="pending" :disabled="!message.trim()" @click="send">发送</el-button>
-        </div>
-      </section>
-    </el-main>
+        <el-button type="primary" @click="enterAdmin">{{ token ? '进入后台' : '登录' }}</el-button>
+      </el-header>
+      <el-main class="chat-main">
+        <section class="chat-column">
+          <div ref="scroller" class="transcript">
+            <div v-if="turns.length === 0" class="welcome">
+              <h1>有什么想问的</h1>
+              <p v-if="token">新建会话后提问，这条会话会留在左侧。</p>
+              <p v-else>登录后可以新建会话，并接着上次的内容聊。</p>
+            </div>
+            <article v-for="(turn, index) in turns" :key="index" class="turn" :class="turn.role">
+              <span class="who">{{ turn.role === 'user' ? '我' : '知识库' }}</span>
+              <p class="bubble">{{ turn.text }}</p>
+            </article>
+          </div>
+          <div class="composer">
+            <el-input
+              v-model="message"
+              type="textarea"
+              :rows="3"
+              resize="none"
+              :placeholder="activeId ? '输入问题，Enter 发送，Shift + Enter 换行' : '先新建一个会话'"
+              :disabled="!token || !activeId"
+              @keydown="onKeydown"
+            />
+            <el-button type="primary" :loading="pending" :disabled="!token || !activeId || !message.trim()" @click="send">发送</el-button>
+          </div>
+        </section>
+      </el-main>
     </el-container>
   </div>
 </template>

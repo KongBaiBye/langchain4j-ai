@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { login } from '../auth/session'
 
 const router = useRouter()
+const route = useRoute()
 const userName = ref('admin')
 const password = ref('')
 const pending = ref(false)
@@ -13,7 +14,10 @@ async function submit() {
   pending.value = true
   try {
     await login(userName.value.trim(), password.value)
-    await router.push('/admin/console')
+    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') && !route.query.redirect.startsWith('//')
+      ? route.query.redirect
+      : '/admin/console'
+    await router.push(redirect)
   } catch (exception) {
     ElMessage.error(exception instanceof Error ? exception.message : '登录失败')
   } finally {
@@ -26,7 +30,7 @@ async function submit() {
   <div class="login-page">
     <section class="login-brand">
       <h1>知识库</h1>
-      <p>登录后进入管理后台。前台对话不需要登录。</p>
+      <p>登录后可以在首页保存自己的会话，也可以进入管理后台。</p>
     </section>
     <section class="login-form">
       <h2>登录后台</h2>

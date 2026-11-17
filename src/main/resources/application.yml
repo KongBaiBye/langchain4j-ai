@@ -12,7 +12,7 @@ spring:
   data:
     redis:
       host: localhost
-      port: 16739
+      port: 16379
       password:
 
 mybatis-plus:
