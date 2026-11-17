@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 28081
 
 spring:
   application:
@@ -12,8 +12,8 @@ spring:
   data:
     redis:
       host: localhost
-      port: 6379
-      password: bestcool123
+      port: 16739
+      password:
 
 mybatis-plus:
   mapper-locations: classpath:/mapper/**/*.xml
