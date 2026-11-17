@@ -1,5 +1,6 @@
 package com.xq.knowledge.repository;
 
+import com.xq.knowledge.domain.ChatMemory;
 import com.xq.knowledge.mapper.ChatMemoryMapper;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
@@ -9,6 +10,7 @@ import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -32,8 +34,9 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
             json = null;
         }
         if (json == null) {
-            json = chatMemoryMapper.selectJson(id);
-            if (json != null) {
+            ChatMemory memory = chatMemoryMapper.selectById(id);
+            if (memory != null) {
+                json = memory.getMessagesJson();
                 remember(id, json);
             }
         } else {
@@ -56,7 +59,7 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
     public void deleteMessages(Object memoryId) {
         String id = memoryId.toString();
         redisTemplate.delete(List.of(ChatMemoryKeys.data(id), ChatMemoryKeys.ttl(id)));
-        chatMemoryMapper.deleteByMemoryId(id);
+        chatMemoryMapper.deleteById(id);
     }
 
     /** 闲置超时后把 Redis 中的对话写入数据库 */
@@ -68,7 +71,11 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
         if (json == null || json.isBlank()) {
             return;
         }
-        chatMemoryMapper.upsert(memoryId, json);
+        ChatMemory memory = new ChatMemory();
+        memory.setMemoryId(memoryId);
+        memory.setMessagesJson(json);
+        memory.setUpdateTime(LocalDateTime.now());
+        chatMemoryMapper.insertOrUpdate(memory);
         if (!Boolean.TRUE.equals(redisTemplate.hasKey(ChatMemoryKeys.ttl(memoryId)))) {
             redisTemplate.delete(ChatMemoryKeys.data(memoryId));
         }
