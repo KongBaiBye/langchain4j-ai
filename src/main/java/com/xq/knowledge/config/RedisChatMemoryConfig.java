@@ -23,10 +23,7 @@ public class RedisChatMemoryConfig {
 
     /** 监听 Redis 过期，把闲置会话记忆写入数据库 */
     @Bean
-    public RedisMessageListenerContainer chatMemoryListenerContainer(
-            RedisConnectionFactory connectionFactory,
-            RedisChatMemoryStore chatMemoryStore
-    ) {
+    public RedisMessageListenerContainer chatMemoryListenerContainer(RedisConnectionFactory connectionFactory, RedisChatMemoryStore chatMemoryStore) {
         enableExpireEvents(connectionFactory);
         RedisMessageListenerContainer container = new RedisMessageListenerContainer() {
             @Override
