@@ -21,6 +21,7 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
         this.chatMemoryMapper = chatMemoryMapper;
     }
 
+    /** 优先读 Redis，过期后回落到数据库 */
     @Override
     public List<ChatMessage> getMessages(Object memoryId) {
         String id = memoryId.toString();
@@ -43,11 +44,13 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
         return ChatMessageDeserializer.messagesFromJson(json);
     }
 
+    /** 把最新对话写入 Redis，并刷新闲置时间 */
     @Override
     public void updateMessages(Object memoryId, List<ChatMessage> messages) {
         remember(memoryId.toString(), ChatMessageSerializer.messagesToJson(messages));
     }
 
+    /** 删除 Redis 和数据库中的对话记忆 */
     @Override
     public void deleteMessages(Object memoryId) {
         String id = memoryId.toString();
@@ -55,6 +58,7 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
         chatMemoryMapper.deleteByMemoryId(id);
     }
 
+    /** 闲置超时后把 Redis 中的对话写入数据库 */
     public void persistIfIdle(String memoryId) {
         if (Boolean.TRUE.equals(redisTemplate.hasKey(ChatMemoryKeys.ttl(memoryId)))) {
             return;
@@ -69,6 +73,7 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
         }
     }
 
+    /** 写入对话内容并设置 30 分钟闲置标记 */
     private void remember(String memoryId, String json) {
         redisTemplate.opsForValue().set(ChatMemoryKeys.data(memoryId), json);
         redisTemplate.opsForValue().set(ChatMemoryKeys.ttl(memoryId), "1", ChatMemoryKeys.TTL);

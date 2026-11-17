@@ -9,5 +9,6 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RequiresPerm {
 
+    /** 访问该方法需要的权限标识 */
     String value();
 }

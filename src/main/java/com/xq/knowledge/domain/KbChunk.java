@@ -1,4 +1,4 @@
-package com.xq.knowledge.domain.entity;
+package com.xq.knowledge.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -9,12 +9,18 @@ import java.time.LocalDateTime;
 @TableName("kb_chunk")
 public class KbChunk {
 
+    /** 切片主键 */
     @TableId(type = IdType.ASSIGN_ID)
     private Long chunkId;
+    /** 所属知识库文档 */
     private Long docId;
+    /** 切片序号，从 0 开始 */
     private Integer chunkIndex;
+    /** 切片正文 */
     private String content;
+    /** Redis 向量记录编号 */
     private String embeddingId;
+    /** 创建时间 */
     private LocalDateTime createTime;
 
     public Long getChunkId() {

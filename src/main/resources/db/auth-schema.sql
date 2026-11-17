@@ -1,54 +1,54 @@
 create table if not exists sys_user (
-    user_id bigint not null,
-    user_name varchar(30) not null,
-    nick_name varchar(30) not null,
-    password varchar(100) not null,
-    status char(1) not null default '0',
-    remark varchar(500) default null,
-    create_time datetime default null,
-    update_time datetime default null,
+    user_id bigint not null comment '用户主键',
+    user_name varchar(30) not null comment '登录账号',
+    nick_name varchar(30) not null comment '显示名称',
+    password varchar(100) not null comment '密码密文',
+    status char(1) not null default '0' comment '状态：0正常 1停用',
+    remark varchar(500) default null comment '备注',
+    create_time datetime default null comment '创建时间',
+    update_time datetime default null comment '更新时间',
     primary key (user_id),
     unique key uk_sys_user_name (user_name)
-) engine=innodb;
+) engine=innodb comment='用户';
 
 create table if not exists sys_role (
-    role_id bigint not null,
-    role_name varchar(30) not null,
-    role_key varchar(100) not null,
-    role_sort int not null default 0,
-    status char(1) not null default '0',
-    remark varchar(500) default null,
-    create_time datetime default null,
-    update_time datetime default null,
+    role_id bigint not null comment '角色主键',
+    role_name varchar(30) not null comment '角色名称',
+    role_key varchar(100) not null comment '角色标识',
+    role_sort int not null default 0 comment '显示顺序',
+    status char(1) not null default '0' comment '状态：0正常 1停用',
+    remark varchar(500) default null comment '备注',
+    create_time datetime default null comment '创建时间',
+    update_time datetime default null comment '更新时间',
     primary key (role_id),
     unique key uk_sys_role_key (role_key)
-) engine=innodb;
+) engine=innodb comment='角色';
 
 create table if not exists sys_menu (
-    menu_id bigint not null,
-    menu_name varchar(50) not null,
-    parent_id bigint not null default 0,
-    order_num int not null default 0,
-    path varchar(200) not null default '',
-    component varchar(255) default null,
-    menu_type char(1) not null,
-    visible char(1) not null default '0',
-    status char(1) not null default '0',
-    perms varchar(100) default null,
+    menu_id bigint not null comment '菜单主键',
+    menu_name varchar(50) not null comment '菜单名称',
+    parent_id bigint not null default 0 comment '上级菜单，0表示顶级',
+    order_num int not null default 0 comment '显示顺序',
+    path varchar(200) not null default '' comment '路由地址',
+    component varchar(255) default null comment '前端组件名',
+    menu_type char(1) not null comment '类型：M目录 C菜单 F按钮',
+    visible char(1) not null default '0' comment '是否显示：0显示 1隐藏',
+    status char(1) not null default '0' comment '状态：0正常 1停用',
+    perms varchar(100) default null comment '权限标识',
     primary key (menu_id)
-) engine=innodb;
+) engine=innodb comment='菜单';
 
 create table if not exists sys_user_role (
-    user_id bigint not null,
-    role_id bigint not null,
+    user_id bigint not null comment '用户主键',
+    role_id bigint not null comment '角色主键',
     primary key (user_id, role_id)
-) engine=innodb;
+) engine=innodb comment='用户角色';
 
 create table if not exists sys_role_menu (
-    role_id bigint not null,
-    menu_id bigint not null,
+    role_id bigint not null comment '角色主键',
+    menu_id bigint not null comment '菜单主键',
     primary key (role_id, menu_id)
-) engine=innodb;
+) engine=innodb comment='角色菜单';
 
 insert ignore into sys_user (user_id, user_name, nick_name, password, status, remark, create_time)
 values (1, 'admin', '管理员', '$2a$10$R1yn/74u6WvgAHHGryibUexJzZFq9Ol4Y1FlRTdrPQyAjkrjMdAKm', '0', '管理员', now());
@@ -94,30 +94,30 @@ insert ignore into sys_role_menu (role_id, menu_id) values
 (1, 21), (1, 22), (1, 23);
 
 create table if not exists sys_oss (
-    oss_id bigint not null,
-    file_name varchar(255) not null,
-    original_name varchar(255) not null,
-    file_suffix varchar(20) not null default '',
-    url varchar(500) not null,
-    file_size bigint not null default 0,
-    service varchar(20) not null default 'local',
-    create_by varchar(64) default null,
-    create_time datetime default null,
+    oss_id bigint not null comment '文件主键',
+    file_name varchar(255) not null comment '桶中的对象名',
+    original_name varchar(255) not null comment '原始文件名',
+    file_suffix varchar(20) not null default '' comment '文件后缀，含点',
+    url varchar(500) not null comment '对象访问地址',
+    file_size bigint not null default 0 comment '文件大小，单位字节',
+    service varchar(20) not null default 'local' comment '存储服务标识',
+    create_by varchar(64) default null comment '上传人账号',
+    create_time datetime default null comment '上传时间',
     primary key (oss_id)
-) engine=innodb;
+) engine=innodb comment='对象存储文件';
 
 create table if not exists sys_oss_config (
-    oss_config_id bigint not null,
-    config_key varchar(20) not null,
-    access_key varchar(255) not null default '',
-    secret_key varchar(255) not null default '',
-    bucket_name varchar(255) not null default '',
-    endpoint varchar(255) not null default '',
-    is_https char(1) not null default 'N',
-    status char(1) not null default 'Y',
+    oss_config_id bigint not null comment '配置主键',
+    config_key varchar(20) not null comment '配置标识',
+    access_key varchar(255) not null default '' comment '访问密钥',
+    secret_key varchar(255) not null default '' comment '私有密钥',
+    bucket_name varchar(255) not null default '' comment '桶名称',
+    endpoint varchar(255) not null default '' comment '访问站点',
+    is_https char(1) not null default 'N' comment '是否HTTPS：Y是 N否',
+    status char(1) not null default 'Y' comment '是否启用：Y启用 N停用',
     primary key (oss_config_id),
     unique key uk_sys_oss_config_key (config_key)
-) engine=innodb;
+) engine=innodb comment='对象存储配置';
 
 insert ignore into sys_oss_config (oss_config_id, config_key, access_key, secret_key, bucket_name, endpoint, is_https, status)
 values (1, 'minio', 'Rf7ZW78xFRO37iznXrrR', 'N2IJVi9ZCHLBcWwAGXgB5dhS0TOc0txt0L3rgo8D', 'langchain4j-ai', '127.0.0.1:9000', 'N', 'Y');

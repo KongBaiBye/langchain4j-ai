@@ -27,18 +27,21 @@ public class RagController {
         this.ragService = ragService;
     }
 
+    /** 知识库文档列表 */
     @GetMapping
     @RequiresPerm("rag:document:list")
     public ApiResponse<List<KbDocumentVo>> list() {
         return ApiResponse.ok(ragService.list());
     }
 
+    /** 上传并向量化文档 */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequiresPerm("rag:document:upload")
     public ApiResponse<KbDocumentVo> upload(@RequestPart("file") MultipartFile file) {
         return ApiResponse.ok(ragService.upload(file));
     }
 
+    /** 查询文档切片 */
     @GetMapping("/{docId}/chunks")
     @RequiresPerm("rag:chunk:list")
     public ApiResponse<KbChunkPageVo> chunks(

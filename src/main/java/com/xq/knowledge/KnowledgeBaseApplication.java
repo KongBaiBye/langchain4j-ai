@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class KnowledgeBaseApplication {
 
+    /** 启动应用 */
     public static void main(String[] args) {
         SpringApplication.run(KnowledgeBaseApplication.class, args);
     }

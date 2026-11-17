@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class AiServiceConfig {
 
+    /** 按会话保留最近 20 条对话 */
     @Bean
     public ChatMemoryProvider chatMemoryProvider(ChatMemoryStore chatMemoryStore) {
         return memoryId -> MessageWindowChatMemory.builder()

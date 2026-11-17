@@ -24,6 +24,7 @@ public class ChatController {
         this.chatSessionService = chatSessionService;
     }
 
+    /** 带知识库检索的流式对话 */
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> chat(@Valid @RequestBody ChatBo request) {
         chatSessionService.touch(AuthContext.get().userId(), request.memoryId(), request.message());

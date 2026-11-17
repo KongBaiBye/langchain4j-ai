@@ -1,26 +1,26 @@
 create table if not exists kb_document (
-    doc_id bigint not null,
-    oss_id bigint not null,
-    original_name varchar(255) not null,
-    file_suffix varchar(20) not null default '',
-    file_size bigint not null default 0,
-    chunk_count int not null default 0,
-    create_by varchar(64) default null,
-    create_time datetime default null,
+    doc_id bigint not null comment '知识库文档主键',
+    oss_id bigint not null comment '对象存储文件主键',
+    original_name varchar(255) not null comment '原始文件名',
+    file_suffix varchar(20) not null default '' comment '文件后缀，含点',
+    file_size bigint not null default 0 comment '文件大小，单位字节',
+    chunk_count int not null default 0 comment '切片数量',
+    create_by varchar(64) default null comment '上传人账号',
+    create_time datetime default null comment '上传时间',
     primary key (doc_id),
     key idx_kb_document_oss (oss_id)
-) engine=innodb;
+) engine=innodb comment='知识库文档';
 
 create table if not exists kb_chunk (
-    chunk_id bigint not null,
-    doc_id bigint not null,
-    chunk_index int not null,
-    content mediumtext not null,
-    embedding_id varchar(64) not null,
-    create_time datetime default null,
+    chunk_id bigint not null comment '切片主键',
+    doc_id bigint not null comment '知识库文档主键',
+    chunk_index int not null comment '切片序号，从0开始',
+    content mediumtext not null comment '切片正文',
+    embedding_id varchar(64) not null comment 'Redis向量记录编号',
+    create_time datetime default null comment '创建时间',
     primary key (chunk_id),
     key idx_kb_chunk_doc (doc_id, chunk_index)
-) engine=innodb;
+) engine=innodb comment='知识库切片';
 
 insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
 (21, '知识库', 0, 3, 'rag', 'RagView', 'C', '0', '0', 'rag:document:list'),

@@ -9,6 +9,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
 @Configuration
 public class JacksonConfig {
 
+    /** 长整型按字符串输出，避免雪花主键丢失精度 */
     @Bean
     public JsonMapperBuilderCustomizer longAsString() {
         SimpleModule module = new SimpleModule();

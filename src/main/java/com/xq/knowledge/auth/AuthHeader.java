@@ -7,6 +7,7 @@ public final class AuthHeader {
     private AuthHeader() {
     }
 
+    /** 从 Authorization 头取出 Bearer 令牌 */
     public static String token(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {

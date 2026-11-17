@@ -27,22 +27,26 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /** 登录 */
     @PostMapping("/login")
     public ApiResponse<LoginVo> login(@Valid @RequestBody LoginBo request) {
         return ApiResponse.ok(authService.login(request));
     }
 
+    /** 退出登录 */
     @PostMapping("/logout")
     public ApiResponse<Void> logout(HttpServletRequest request) {
         authService.logout(AuthHeader.token(request));
         return ApiResponse.ok(null);
     }
 
+    /** 当前登录用户 */
     @GetMapping("/me")
     public ApiResponse<ProfileVo> me() {
         return ApiResponse.ok(authService.profile());
     }
 
+    /** 当前用户菜单 */
     @GetMapping("/menus")
     public ApiResponse<List<MenuVo>> menus() {
         return ApiResponse.ok(authService.menus());

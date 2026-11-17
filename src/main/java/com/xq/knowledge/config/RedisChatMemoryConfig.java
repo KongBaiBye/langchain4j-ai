@@ -21,6 +21,7 @@ public class RedisChatMemoryConfig {
 
     private static final Logger log = LoggerFactory.getLogger(RedisChatMemoryConfig.class);
 
+    /** 监听 Redis 过期，把闲置会话记忆写入数据库 */
     @Bean
     public RedisMessageListenerContainer chatMemoryListenerContainer(
             RedisConnectionFactory connectionFactory,
@@ -29,6 +30,7 @@ public class RedisChatMemoryConfig {
         enableExpireEvents(connectionFactory);
         RedisMessageListenerContainer container = new RedisMessageListenerContainer() {
             @Override
+            /** Redis 暂时不可用时不阻断应用启动 */
             public void start() {
                 try {
                     super.start();
@@ -43,6 +45,7 @@ public class RedisChatMemoryConfig {
         return container;
     }
 
+    /** 打开键过期事件，已开启时不重复设置 */
     private void enableExpireEvents(RedisConnectionFactory connectionFactory) {
         try (RedisConnection connection = connectionFactory.getConnection()) {
             Properties config = connection.serverCommands().getConfig("notify-keyspace-events");
@@ -65,6 +68,7 @@ public class RedisChatMemoryConfig {
         }
 
         @Override
+        /** 过期键属于会话记忆时，把内容落库 */
         public void onMessage(Message message, byte[] pattern) {
             String memoryId = ChatMemoryKeys.memoryIdOfTtlKey(new String(message.getBody(), StandardCharsets.UTF_8));
             if (memoryId != null) {

@@ -23,16 +23,19 @@ public class ChatSessionController {
         this.chatSessionService = chatSessionService;
     }
 
+    /** 新建会话 */
     @PostMapping
     public ApiResponse<ChatSessionVo> create() {
         return ApiResponse.ok(chatSessionService.create(AuthContext.get().userId()));
     }
 
+    /** 会话列表 */
     @GetMapping
     public ApiResponse<List<ChatSessionVo>> list() {
         return ApiResponse.ok(chatSessionService.list(AuthContext.get().userId()));
     }
 
+    /** 会话消息 */
     @GetMapping("/{memoryId}/messages")
     public ApiResponse<List<ChatTurnVo>> messages(@PathVariable String memoryId) {
         return ApiResponse.ok(chatSessionService.messages(AuthContext.get().userId(), memoryId));

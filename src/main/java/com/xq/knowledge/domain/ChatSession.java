@@ -1,4 +1,4 @@
-package com.xq.knowledge.domain.entity;
+package com.xq.knowledge.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -9,11 +9,16 @@ import java.time.LocalDateTime;
 @TableName("chat_session")
 public class ChatSession {
 
+    /** 会话编号，同时作为对话记忆编号 */
     @TableId(type = IdType.INPUT)
     private String memoryId;
+    /** 所属用户 */
     private Long userId;
+    /** 会话标题 */
     private String title;
+    /** 创建时间 */
     private LocalDateTime createTime;
+    /** 最后活动时间 */
     private LocalDateTime updateTime;
 
     public String getMemoryId() {

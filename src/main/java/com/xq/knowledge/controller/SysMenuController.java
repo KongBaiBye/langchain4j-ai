@@ -29,6 +29,7 @@ public class SysMenuController {
         this.menuService = menuService;
     }
 
+    /** 菜单树 */
     @GetMapping
     public ApiResponse<List<MenuVo>> list() {
         if (!AuthContext.has("system:menu:list") && !AuthContext.has("system:role:list")) {
@@ -37,6 +38,7 @@ public class SysMenuController {
         return ApiResponse.ok(menuService.tree());
     }
 
+    /** 新增菜单 */
     @PostMapping
     @RequiresPerm("system:menu:add")
     public ApiResponse<Void> create(@Valid @RequestBody MenuSaveBo request) {
@@ -44,6 +46,7 @@ public class SysMenuController {
         return ApiResponse.ok(null);
     }
 
+    /** 修改菜单 */
     @PutMapping("/{menuId}")
     @RequiresPerm("system:menu:edit")
     public ApiResponse<Void> update(@PathVariable Long menuId, @Valid @RequestBody MenuSaveBo request) {
@@ -51,6 +54,7 @@ public class SysMenuController {
         return ApiResponse.ok(null);
     }
 
+    /** 删除菜单 */
     @DeleteMapping("/{menuId}")
     @RequiresPerm("system:menu:remove")
     public ApiResponse<Void> delete(@PathVariable Long menuId) {

@@ -27,12 +27,14 @@ public class SysRoleController {
         this.roleService = roleService;
     }
 
+    /** 角色列表 */
     @GetMapping
     @RequiresPerm("system:role:list")
     public ApiResponse<List<RoleVo>> list() {
         return ApiResponse.ok(roleService.list());
     }
 
+    /** 新增角色 */
     @PostMapping
     @RequiresPerm("system:role:add")
     public ApiResponse<Void> create(@Valid @RequestBody RoleSaveBo request) {
@@ -40,6 +42,7 @@ public class SysRoleController {
         return ApiResponse.ok(null);
     }
 
+    /** 修改角色 */
     @PutMapping("/{roleId}")
     @RequiresPerm("system:role:edit")
     public ApiResponse<Void> update(@PathVariable Long roleId, @Valid @RequestBody RoleSaveBo request) {
@@ -47,6 +50,7 @@ public class SysRoleController {
         return ApiResponse.ok(null);
     }
 
+    /** 删除角色 */
     @DeleteMapping("/{roleId}")
     @RequiresPerm("system:role:remove")
     public ApiResponse<Void> delete(@PathVariable Long roleId) {

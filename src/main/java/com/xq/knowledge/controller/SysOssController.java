@@ -37,12 +37,14 @@ public class SysOssController {
         this.configService = configService;
     }
 
+    /** 查询存储配置 */
     @GetMapping("/config")
     @RequiresPerm("system:oss:list")
     public ApiResponse<OssConfigVo> config() {
         return ApiResponse.ok(configService.current());
     }
 
+    /** 保存存储配置 */
     @PutMapping("/config")
     @RequiresPerm("system:ossConfig:edit")
     public ApiResponse<Void> saveConfig(@Valid @RequestBody OssConfigSaveBo request) {
@@ -50,24 +52,28 @@ public class SysOssController {
         return ApiResponse.ok(null);
     }
 
+    /** 文件列表 */
     @GetMapping
     @RequiresPerm("system:oss:list")
     public ApiResponse<List<OssVo>> list(@RequestParam(required = false) String originalName) {
         return ApiResponse.ok(ossService.list(originalName));
     }
 
+    /** 上传文件 */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequiresPerm("system:oss:upload")
     public ApiResponse<OssVo> upload(@RequestPart("file") MultipartFile file) {
         return ApiResponse.ok(ossService.upload(file));
     }
 
+    /** 下载文件 */
     @GetMapping("/{ossId}/download")
     @RequiresPerm("system:oss:download")
     public ResponseEntity<Resource> download(@PathVariable Long ossId) {
         return ossService.download(ossId);
     }
 
+    /** 删除文件 */
     @DeleteMapping("/{ossId}")
     @RequiresPerm("system:oss:remove")
     public ApiResponse<Void> delete(@PathVariable Long ossId) {

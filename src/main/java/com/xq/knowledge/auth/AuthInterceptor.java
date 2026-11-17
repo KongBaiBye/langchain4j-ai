@@ -16,6 +16,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         this.authService = authService;
     }
 
+    /** 校验登录，并按方法上的权限注解拦截 */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         AuthContext.clear();
@@ -37,6 +38,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         return true;
     }
 
+    /** 请求结束后清掉当前用户 */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception exception) {
         AuthContext.clear();

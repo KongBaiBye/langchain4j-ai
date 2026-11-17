@@ -1,7 +1,7 @@
 package com.xq.knowledge.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.xq.knowledge.domain.entity.SysOssConfig;
+import com.xq.knowledge.domain.SysOssConfig;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

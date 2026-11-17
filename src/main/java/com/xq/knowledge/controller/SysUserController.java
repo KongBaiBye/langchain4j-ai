@@ -29,18 +29,21 @@ public class SysUserController {
         this.userService = userService;
     }
 
+    /** 用户列表 */
     @GetMapping
     @RequiresPerm("system:user:list")
     public ApiResponse<List<UserVo>> list() {
         return ApiResponse.ok(userService.list());
     }
 
+    /** 可分配角色 */
     @GetMapping("/role-options")
     @RequiresPerm("system:user:list")
     public ApiResponse<List<RoleOptionVo>> roleOptions() {
         return ApiResponse.ok(userService.roleOptions());
     }
 
+    /** 新增用户 */
     @PostMapping
     @RequiresPerm("system:user:add")
     public ApiResponse<Void> create(@Valid @RequestBody UserSaveBo request) {
@@ -48,6 +51,7 @@ public class SysUserController {
         return ApiResponse.ok(null);
     }
 
+    /** 修改用户 */
     @PutMapping("/{userId}")
     @RequiresPerm("system:user:edit")
     public ApiResponse<Void> update(@PathVariable Long userId, @Valid @RequestBody UserSaveBo request) {
@@ -55,6 +59,7 @@ public class SysUserController {
         return ApiResponse.ok(null);
     }
 
+    /** 重置密码 */
     @PutMapping("/{userId}/password")
     @RequiresPerm("system:user:resetPwd")
     public ApiResponse<Void> resetPassword(@PathVariable Long userId, @Valid @RequestBody PasswordBo request) {
@@ -62,6 +67,7 @@ public class SysUserController {
         return ApiResponse.ok(null);
     }
 
+    /** 删除用户 */
     @DeleteMapping("/{userId}")
     @RequiresPerm("system:user:remove")
     public ApiResponse<Void> delete(@PathVariable Long userId) {

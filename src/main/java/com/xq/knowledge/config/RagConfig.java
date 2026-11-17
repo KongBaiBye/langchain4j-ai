@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RagConfig {
 
+    /** 从 Redis 向量库取最接近的 5 段资料 */
     @Bean
     public ContentRetriever contentRetriever(EmbeddingStore<TextSegment> embeddingStore, EmbeddingModel embeddingModel) {
         return EmbeddingStoreContentRetriever.builder()
@@ -24,6 +25,7 @@ public class RagConfig {
                 .build();
     }
 
+    /** 把检索到的资料拼进用户消息 */
     @Bean
     public RetrievalAugmentor retrievalAugmentor(ContentRetriever contentRetriever) {
         return DefaultRetrievalAugmentor.builder()
