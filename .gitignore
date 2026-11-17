@@ -1,0 +1,15 @@
+target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+*.log
+.DS_Store
+data/

@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: langchain4j-ai
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/langchain4j-ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: bestcool123
+
+mybatis-plus:
+  mapper-locations: classpath:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+langchain4j:
+  open-ai:
+    streaming-chat-model:
+      api-key: ${DEEP_SEEK_API_KEY}
+      base-url: https://api.deepseek.com
+      model-name: deepseek-flash
+      log-requests: true
+      log-responses: true
