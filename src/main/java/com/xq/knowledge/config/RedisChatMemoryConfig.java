@@ -2,8 +2,7 @@ package com.xq.knowledge.config;
 
 import com.xq.knowledge.repository.ChatMemoryKeys;
 import com.xq.knowledge.repository.RedisChatMemoryStore;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.data.redis.connection.RedisConnection;
@@ -16,10 +15,9 @@ import org.springframework.context.annotation.Configuration;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
+@Slf4j
 @Configuration
 public class RedisChatMemoryConfig {
-
-    private static final Logger log = LoggerFactory.getLogger(RedisChatMemoryConfig.class);
 
     /** 监听 Redis 过期，把闲置会话记忆写入数据库 */
     @Bean

@@ -5,6 +5,7 @@ import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.domain.vo.ChatSessionVo;
 import com.xq.knowledge.domain.vo.ChatTurnVo;
 import com.xq.knowledge.service.ChatSessionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,13 +16,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/chat/sessions")
+@RequiredArgsConstructor
 public class ChatSessionController {
 
     private final ChatSessionService chatSessionService;
-
-    public ChatSessionController(ChatSessionService chatSessionService) {
-        this.chatSessionService = chatSessionService;
-    }
 
     /** 新建会话 */
     @PostMapping

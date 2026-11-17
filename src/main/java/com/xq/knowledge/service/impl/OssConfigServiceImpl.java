@@ -7,16 +7,14 @@ import com.xq.knowledge.domain.bo.OssConfigSaveBo;
 import com.xq.knowledge.domain.SysOssConfig;
 import com.xq.knowledge.domain.vo.OssConfigVo;
 import com.xq.knowledge.mapper.SysOssConfigMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class OssConfigServiceImpl implements OssConfigService {
 
     private final SysOssConfigMapper configMapper;
-
-    public OssConfigServiceImpl(SysOssConfigMapper configMapper) {
-        this.configMapper = configMapper;
-    }
 
     /** 查询当前对象存储配置 */
     public OssConfigVo current() {

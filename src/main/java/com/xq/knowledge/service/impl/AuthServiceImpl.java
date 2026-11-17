@@ -12,6 +12,7 @@ import com.xq.knowledge.domain.vo.LoginVo;
 import com.xq.knowledge.domain.vo.MenuVo;
 import com.xq.knowledge.domain.vo.ProfileVo;
 import com.xq.knowledge.mapper.SysUserMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
+@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
     private static final Duration TOKEN_TTL = Duration.ofHours(12);
@@ -33,17 +35,6 @@ public class AuthServiceImpl implements AuthService {
     private final MenuService menuService;
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
-    public AuthServiceImpl(
-            SysUserMapper userMapper,
-            PasswordEncoder passwordEncoder,
-            JdbcTemplate jdbc,
-            MenuService menuService
-    ) {
-        this.userMapper = userMapper;
-        this.passwordEncoder = passwordEncoder;
-        this.jdbc = jdbc;
-        this.menuService = menuService;
-    }
 
     /** 校验账号密码并签发登录令牌 */
     public LoginVo login(LoginBo request) {

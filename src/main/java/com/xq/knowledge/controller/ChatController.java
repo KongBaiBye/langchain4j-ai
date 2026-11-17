@@ -5,6 +5,7 @@ import com.xq.knowledge.auth.AuthContext;
 import com.xq.knowledge.domain.bo.ChatBo;
 import com.xq.knowledge.service.ChatSessionService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,15 +15,11 @@ import reactor.core.publisher.Flux;
 
 @RestController
 @RequestMapping("/api/chat")
+@RequiredArgsConstructor
 public class ChatController {
 
     private final StreamAssistant streamAssistant;
     private final ChatSessionService chatSessionService;
-
-    public ChatController(StreamAssistant streamAssistant, ChatSessionService chatSessionService) {
-        this.streamAssistant = streamAssistant;
-        this.chatSessionService = chatSessionService;
-    }
 
     /** 带知识库检索的流式对话 */
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)

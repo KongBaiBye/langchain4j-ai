@@ -12,6 +12,7 @@ import com.xq.knowledge.repository.RedisChatMemoryStore;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.UserMessage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -20,17 +21,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class ChatSessionServiceImpl implements ChatSessionService {
 
     private static final String NEW_TITLE = "新会话";
 
     private final ChatSessionMapper sessionMapper;
     private final RedisChatMemoryStore chatMemoryStore;
-
-    public ChatSessionServiceImpl(ChatSessionMapper sessionMapper, RedisChatMemoryStore chatMemoryStore) {
-        this.sessionMapper = sessionMapper;
-        this.chatMemoryStore = chatMemoryStore;
-    }
 
     /** 为用户新建会话 */
     public ChatSessionVo create(Long userId) {

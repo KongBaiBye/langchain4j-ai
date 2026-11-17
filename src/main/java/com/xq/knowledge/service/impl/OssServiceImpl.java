@@ -16,6 +16,7 @@ import io.minio.RemoveObjectArgs;
 import io.minio.StatObjectArgs;
 import io.minio.StatObjectResponse;
 import io.minio.errors.ErrorResponseException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -32,17 +33,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class OssServiceImpl implements OssService {
 
     private final SysOssMapper ossMapper;
     private final OssConfigService configService;
     private volatile MinioClient client;
     private volatile String clientKey = "";
-
-    public OssServiceImpl(SysOssMapper ossMapper, OssConfigService configService) {
-        this.ossMapper = ossMapper;
-        this.configService = configService;
-    }
 
     /** 按原始文件名查询已上传文件 */
     public List<OssVo> list(String originalName) {

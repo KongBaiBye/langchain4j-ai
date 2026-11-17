@@ -8,6 +8,7 @@ import com.xq.knowledge.domain.vo.OssVo;
 import com.xq.knowledge.service.OssConfigService;
 import com.xq.knowledge.service.OssService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,15 +28,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/system/oss")
+@RequiredArgsConstructor
 public class SysOssController {
 
     private final OssService ossService;
     private final OssConfigService configService;
 
-    public SysOssController(OssService ossService, OssConfigService configService) {
-        this.ossService = ossService;
-        this.configService = configService;
-    }
 
     /** 查询存储配置 */
     @GetMapping("/config")

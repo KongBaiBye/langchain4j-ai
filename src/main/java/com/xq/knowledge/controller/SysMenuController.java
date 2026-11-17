@@ -8,6 +8,7 @@ import com.xq.knowledge.domain.bo.MenuSaveBo;
 import com.xq.knowledge.domain.vo.MenuVo;
 import com.xq.knowledge.service.MenuService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,13 +22,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/system/menus")
+@RequiredArgsConstructor
 public class SysMenuController {
 
     private final MenuService menuService;
 
-    public SysMenuController(MenuService menuService) {
-        this.menuService = menuService;
-    }
+
 
     /** 菜单树 */
     @GetMapping

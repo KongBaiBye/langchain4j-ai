@@ -9,6 +9,7 @@ import com.xq.knowledge.domain.bo.MenuSaveBo;
 import com.xq.knowledge.domain.SysMenu;
 import com.xq.knowledge.domain.vo.MenuVo;
 import com.xq.knowledge.mapper.SysMenuMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,15 +23,11 @@ import java.util.Map;
 import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class MenuServiceImpl implements MenuService {
 
     private final SysMenuMapper menuMapper;
     private final JdbcTemplate jdbc;
-
-    public MenuServiceImpl(SysMenuMapper menuMapper, JdbcTemplate jdbc) {
-        this.menuMapper = menuMapper;
-        this.jdbc = jdbc;
-    }
 
     /** 查询全部菜单树 */
     public List<MenuVo> tree() {

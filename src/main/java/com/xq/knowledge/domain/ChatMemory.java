@@ -3,9 +3,13 @@ package com.xq.knowledge.domain;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
 @TableName("chat_memory")
 public class ChatMemory {
 
@@ -16,28 +20,4 @@ public class ChatMemory {
     private String messagesJson;
     /** 落库时间 */
     private LocalDateTime updateTime;
-
-    public String getMemoryId() {
-        return memoryId;
-    }
-
-    public void setMemoryId(String memoryId) {
-        this.memoryId = memoryId;
-    }
-
-    public String getMessagesJson() {
-        return messagesJson;
-    }
-
-    public void setMessagesJson(String messagesJson) {
-        this.messagesJson = messagesJson;
-    }
-
-    public LocalDateTime getUpdateTime() {
-        return updateTime;
-    }
-
-    public void setUpdateTime(LocalDateTime updateTime) {
-        this.updateTime = updateTime;
-    }
 }

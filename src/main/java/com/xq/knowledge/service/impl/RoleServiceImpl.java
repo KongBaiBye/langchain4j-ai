@@ -9,6 +9,7 @@ import com.xq.knowledge.domain.bo.RoleSaveBo;
 import com.xq.knowledge.domain.SysRole;
 import com.xq.knowledge.domain.vo.RoleVo;
 import com.xq.knowledge.mapper.SysRoleMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,17 +21,12 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class RoleServiceImpl implements RoleService {
 
     private final SysRoleMapper roleMapper;
     private final JdbcTemplate jdbc;
     private final MenuService menuService;
-
-    public RoleServiceImpl(SysRoleMapper roleMapper, JdbcTemplate jdbc, MenuService menuService) {
-        this.roleMapper = roleMapper;
-        this.jdbc = jdbc;
-        this.menuService = menuService;
-    }
 
     /** 查询角色及其菜单 */
     public List<RoleVo> list() {

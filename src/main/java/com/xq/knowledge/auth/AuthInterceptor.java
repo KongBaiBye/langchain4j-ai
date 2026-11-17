@@ -2,19 +2,17 @@ package com.xq.knowledge.auth;
 
 import com.xq.knowledge.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
+@RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
 
     private final AuthService authService;
-
-    public AuthInterceptor(AuthService authService) {
-        this.authService = authService;
-    }
 
     /** 校验登录，并按方法上的权限注解拦截 */
     @Override

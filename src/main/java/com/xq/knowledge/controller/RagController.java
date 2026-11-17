@@ -5,6 +5,7 @@ import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.domain.vo.KbChunkPageVo;
 import com.xq.knowledge.domain.vo.KbDocumentVo;
 import com.xq.knowledge.service.RagService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,13 +20,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/rag/documents")
+@RequiredArgsConstructor
 public class RagController {
 
     private final RagService ragService;
 
-    public RagController(RagService ragService) {
-        this.ragService = ragService;
-    }
 
     /** 知识库文档列表 */
     @GetMapping

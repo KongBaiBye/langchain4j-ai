@@ -21,6 +21,7 @@ import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class RagServiceImpl implements RagService {
 
     private static final Set<String> SUFFIXES = Set.of(".txt", ".md", ".markdown", ".pdf", ".doc", ".docx", ".html", ".htm");
@@ -44,20 +46,6 @@ public class RagServiceImpl implements RagService {
     private final ObjectProvider<EmbeddingStore<TextSegment>> embeddingStores;
     private final ApacheTikaDocumentParser parser = new ApacheTikaDocumentParser();
     private final DocumentSplitter splitter = DocumentSplitters.recursive(CHUNK_SIZE, CHUNK_OVERLAP);
-
-    public RagServiceImpl(
-            KbDocumentMapper documentMapper,
-            KbChunkMapper chunkMapper,
-            OssService ossService,
-            ObjectProvider<EmbeddingModel> embeddingModels,
-            ObjectProvider<EmbeddingStore<TextSegment>> embeddingStores
-    ) {
-        this.documentMapper = documentMapper;
-        this.chunkMapper = chunkMapper;
-        this.ossService = ossService;
-        this.embeddingModels = embeddingModels;
-        this.embeddingStores = embeddingStores;
-    }
 
     /** 查询知识库文档 */
     public List<KbDocumentVo> list() {

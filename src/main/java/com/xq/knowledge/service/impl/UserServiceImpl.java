@@ -12,6 +12,7 @@ import com.xq.knowledge.domain.vo.RoleOptionVo;
 import com.xq.knowledge.domain.vo.UserVo;
 import com.xq.knowledge.mapper.SysRoleMapper;
 import com.xq.knowledge.mapper.SysUserMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,24 +25,13 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final SysUserMapper userMapper;
     private final SysRoleMapper roleMapper;
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
-
-    public UserServiceImpl(
-            SysUserMapper userMapper,
-            SysRoleMapper roleMapper,
-            JdbcTemplate jdbc,
-            PasswordEncoder passwordEncoder
-    ) {
-        this.userMapper = userMapper;
-        this.roleMapper = roleMapper;
-        this.jdbc = jdbc;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     /** 查询用户及其角色 */
     public List<UserVo> list() {

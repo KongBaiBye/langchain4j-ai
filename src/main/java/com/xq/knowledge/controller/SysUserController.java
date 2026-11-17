@@ -8,6 +8,7 @@ import com.xq.knowledge.domain.vo.RoleOptionVo;
 import com.xq.knowledge.domain.vo.UserVo;
 import com.xq.knowledge.service.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,13 +22,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/system/users")
+@RequiredArgsConstructor
 public class SysUserController {
 
     private final UserService userService;
-
-    public SysUserController(UserService userService) {
-        this.userService = userService;
-    }
 
     /** 用户列表 */
     @GetMapping

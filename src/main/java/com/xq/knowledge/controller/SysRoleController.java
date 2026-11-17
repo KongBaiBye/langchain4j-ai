@@ -6,6 +6,7 @@ import com.xq.knowledge.domain.bo.RoleSaveBo;
 import com.xq.knowledge.domain.vo.RoleVo;
 import com.xq.knowledge.service.RoleService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,13 +20,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/system/roles")
+@RequiredArgsConstructor
 public class SysRoleController {
 
     private final RoleService roleService;
 
-    public SysRoleController(RoleService roleService) {
-        this.roleService = roleService;
-    }
 
     /** 角色列表 */
     @GetMapping

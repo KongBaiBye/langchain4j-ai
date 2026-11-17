@@ -7,6 +7,7 @@ import dev.langchain4j.data.message.ChatMessageDeserializer;
 import dev.langchain4j.data.message.ChatMessageSerializer;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -14,15 +15,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
+@RequiredArgsConstructor
 public class RedisChatMemoryStore implements ChatMemoryStore {
 
     private final StringRedisTemplate redisTemplate;
     private final ChatMemoryMapper chatMemoryMapper;
-
-    public RedisChatMemoryStore(StringRedisTemplate redisTemplate, ChatMemoryMapper chatMemoryMapper) {
-        this.redisTemplate = redisTemplate;
-        this.chatMemoryMapper = chatMemoryMapper;
-    }
 
     /** 优先读 Redis，过期后回落到数据库 */
     @Override
