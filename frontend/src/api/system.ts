@@ -1,6 +1,6 @@
 import { failureMessage, request } from './http'
 import { expireLogin, token } from '../auth/token'
-import type { KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
+import type { ConsoleOverview, KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
 
 export function listUsers() {
   return request<UserItem[]>('/api/system/users')
@@ -130,6 +130,10 @@ export async function downloadOss(item: OssItem) {
 
 export function deleteOss(ossId: string) {
   return request<void>(`/api/system/oss/${ossId}`, { method: 'DELETE' })
+}
+
+export function consoleOverview() {
+  return request<ConsoleOverview>('/api/console/overview')
 }
 
 export function listDocuments() {

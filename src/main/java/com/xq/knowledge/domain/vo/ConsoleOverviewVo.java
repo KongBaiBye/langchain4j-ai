@@ -1,0 +1,47 @@
+package com.xq.knowledge.domain.vo;
+
+import java.time.LocalDateTime;
+
+public record ConsoleOverviewVo(
+        /**
+         * 服务器当前时间
+         */
+        LocalDateTime serverTime,
+        /**
+         * 知识库切片数
+         */
+        long chunkCount,
+        /**
+         * 今天有过往来的会话数
+         */
+        long todaySessionCount,
+        /**
+         * 之后每次提问累计的实际 token
+         */
+        long tokenCount,
+        /**
+         * 知识库文档数
+         */
+        long documentCount,
+        /**
+         * 对象存储文件数
+         */
+        long fileCount,
+        /**
+         * 对象存储占用字节
+         */
+        long fileBytes,
+        /**
+         * 用户数
+         */
+        long userCount,
+        /**
+         * 累计会话数
+         */
+        long sessionCount,
+        /**
+         * 已保存的提问条数
+         */
+        long questionCount
+) {
+}

@@ -8,11 +8,16 @@ import dev.langchain4j.data.message.ChatMessageSerializer;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 @RequiredArgsConstructor
@@ -114,6 +119,46 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
             }
             return message;
         }).toList();
+    }
+
+    /** 读出还在 Redis 里的对话，后写入的内容覆盖同一次扫描里的旧值 */
+    public Map<String, String> liveTranscripts() {
+        Map<String, String> transcripts = new LinkedHashMap<>();
+        collect(ChatMemoryKeys.data("") + "*", ChatMemoryKeys.data(""), ChatMemoryKeys.ttl(""), transcripts);
+        collect(ChatMemoryKeys.guest("") + "*", ChatMemoryKeys.guest(""), null, transcripts);
+        return transcripts;
+    }
+
+    /** 按键前缀扫描对话 JSON。skipPrefix 用来跳过闲置标记 */
+    private void collect(String pattern, String prefix, String skipPrefix, Map<String, String> transcripts) {
+        List<String> keys = new ArrayList<>();
+        ScanOptions options = ScanOptions.scanOptions().match(pattern).count(200).build();
+        try (Cursor<String> cursor = redisTemplate.scan(options)) {
+            while (cursor.hasNext()) {
+                String key = cursor.next();
+                if (skipPrefix != null && key.startsWith(skipPrefix)) {
+                    continue;
+                }
+                if (key.length() <= prefix.length()) {
+                    continue;
+                }
+                keys.add(key);
+            }
+        }
+        if (keys.isEmpty()) {
+            return;
+        }
+        List<String> values = redisTemplate.opsForValue().multiGet(keys);
+        if (values == null) {
+            return;
+        }
+        for (int i = 0; i < keys.size() && i < values.size(); i++) {
+            String json = values.get(i);
+            if (json == null || json.isBlank()) {
+                continue;
+            }
+            transcripts.put(keys.get(i).substring(prefix.length()), json);
+        }
     }
 
     /** 写入对话内容并设置 30 分钟闲置标记 */

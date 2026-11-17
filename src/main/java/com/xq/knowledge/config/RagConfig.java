@@ -22,6 +22,7 @@ public class RagConfig {
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
                 .maxResults(5)
+                .minScore(0.6)
                 .build();
     }
 

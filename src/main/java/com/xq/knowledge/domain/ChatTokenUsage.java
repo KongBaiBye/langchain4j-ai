@@ -1,0 +1,27 @@
+package com.xq.knowledge.domain;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@TableName("chat_token_usage")
+public class ChatTokenUsage {
+
+    /** 用量主键 */
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long usageId;
+    /** 输入 token */
+    private Integer inputTokens;
+    /** 输出 token */
+    private Integer outputTokens;
+    /** 本次合计 token */
+    private Integer totalTokens;
+    /** 记录时间 */
+    private LocalDateTime createTime;
+}

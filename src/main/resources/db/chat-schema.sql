@@ -14,3 +14,12 @@ create table if not exists chat_memory (
     update_time datetime not null comment '落库时间',
     primary key (memory_id)
 ) engine=innodb comment='对话记忆';
+
+create table if not exists chat_token_usage (
+    usage_id bigint not null comment '用量主键',
+    input_tokens int not null comment '输入 token',
+    output_tokens int not null comment '输出 token',
+    total_tokens int not null comment '本次合计 token',
+    create_time datetime not null comment '记录时间',
+    primary key (usage_id)
+) engine=innodb comment='提问 token 用量';

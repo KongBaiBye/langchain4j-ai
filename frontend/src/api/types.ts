@@ -131,6 +131,19 @@ export interface KbChunkPage {
   chunks: KbChunk[]
 }
 
+export interface ConsoleOverview {
+  serverTime: string
+  chunkCount: string
+  todaySessionCount: string
+  tokenCount: string
+  documentCount: string
+  fileCount: string
+  fileBytes: string
+  userCount: string
+  sessionCount: string
+  questionCount: string
+}
+
 export interface MenuPayload {
   menuName: string
   parentId: string
