@@ -17,6 +17,7 @@ create table if not exists kb_chunk (
     chunk_index int not null comment '切片序号，从0开始',
     content mediumtext not null comment '切片正文',
     embedding_id varchar(64) not null comment 'Redis向量记录编号',
+    embedding mediumtext null comment '向量，JSON数组',
     create_time datetime default null comment '创建时间',
     primary key (chunk_id),
     key idx_kb_chunk_doc (doc_id, chunk_index)

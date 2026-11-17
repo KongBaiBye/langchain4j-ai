@@ -13,14 +13,15 @@ import com.xq.knowledge.domain.vo.KbDocumentVo;
 import com.xq.knowledge.domain.vo.OssVo;
 import com.xq.knowledge.mapper.KbChunkMapper;
 import com.xq.knowledge.mapper.KbDocumentMapper;
+import com.xq.knowledge.config.EmbeddingVectors;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.parser.apache.tika.ApacheTikaDocumentParser;
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
+import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
-import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -28,8 +29,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -88,17 +91,7 @@ public class RagServiceImpl implements RagService {
         document.setCreateTime(LocalDateTime.now());
         documentMapper.insert(document);
         try {
-            ingest(model, parsed);
-            LocalDateTime now = LocalDateTime.now();
-            for (int i = 0; i < texts.size(); i++) {
-                KbChunk chunk = new KbChunk();
-                chunk.setDocId(document.getDocId());
-                chunk.setChunkIndex(i);
-                chunk.setContent(texts.get(i));
-                chunk.setEmbeddingId("");
-                chunk.setCreateTime(now);
-                chunkMapper.insert(chunk);
-            }
+            ingest(model, document.getDocId(), texts);
         } catch (RuntimeException exception) {
             rollback(document.getDocId(), stored.ossId());
             if (exception instanceof IllegalStateException illegalStateException) {
@@ -123,14 +116,30 @@ public class RagServiceImpl implements RagService {
         return new KbChunkPageVo(document.getDocId(), document.getOriginalName(), document.getChunkCount(), chunks);
     }
 
-    /** 切段并写入 Redis 向量库 */
-    private void ingest(EmbeddingModel model, Document document) {
-        EmbeddingStoreIngestor.builder()
-                .embeddingStore(embeddingStores.getObject())
-                .embeddingModel(model)
-                .documentSplitter(splitter)
-                .build()
-                .ingest(document);
+    /** 切段、向量化，并同时写入 Redis 和数据库 */
+    private void ingest(EmbeddingModel model, Long docId, List<String> texts) {
+        EmbeddingStore<TextSegment> store = embeddingStores.getObject();
+        List<TextSegment> segments = texts.stream().map(TextSegment::from).toList();
+        List<Embedding> vectors = model.embedAll(segments).content();
+        if (vectors == null || vectors.size() != segments.size()) {
+            throw new IllegalStateException("向量数量和切片数量不一致");
+        }
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < segments.size(); i++) {
+            ids.add(UUID.randomUUID().toString());
+        }
+        store.addAll(ids, vectors, segments);
+        LocalDateTime now = LocalDateTime.now();
+        for (int i = 0; i < texts.size(); i++) {
+            KbChunk chunk = new KbChunk();
+            chunk.setDocId(docId);
+            chunk.setChunkIndex(i);
+            chunk.setContent(texts.get(i));
+            chunk.setEmbeddingId(ids.get(i));
+            chunk.setEmbedding(EmbeddingVectors.encode(vectors.get(i)));
+            chunk.setCreateTime(now);
+            chunkMapper.insert(chunk);
+        }
     }
 
     /** 向量化失败时删掉文档记录和桶中的文件 */

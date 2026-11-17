@@ -1,6 +1,7 @@
 package com.xq.knowledge.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
@@ -24,6 +25,9 @@ public class KbChunk {
     private String content;
     /** Redis 向量记录编号 */
     private String embeddingId;
+    /** 向量，JSON 数组。列表查询不读取 */
+    @TableField(select = false)
+    private String embedding;
     /** 创建时间 */
     private LocalDateTime createTime;
 }
