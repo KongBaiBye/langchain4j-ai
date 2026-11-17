@@ -1,8 +1,4 @@
-export interface ApiResponse<T> {
-  success: boolean
-  message: string
-  data: T
-}
+import type { ApiResponse } from './types'
 
 export async function streamQuestion(
   message: string,

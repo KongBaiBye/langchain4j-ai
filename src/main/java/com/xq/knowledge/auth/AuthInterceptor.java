@@ -1,0 +1,44 @@
+package com.xq.knowledge.auth;
+
+import com.xq.knowledge.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+@Component
+public class AuthInterceptor implements HandlerInterceptor {
+
+    private final AuthService authService;
+
+    public AuthInterceptor(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        AuthContext.clear();
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+        Long userId = authService.userIdOf(AuthHeader.token(request));
+        if (userId == null) {
+            throw new UnauthorizedException("请先登录");
+        }
+        AuthContext.set(authService.loadUser(userId));
+        if (handler instanceof HandlerMethod method) {
+            RequiresPerm permission = method.getMethodAnnotation(RequiresPerm.class);
+            if (permission != null && !AuthContext.has(permission.value())) {
+                AuthContext.clear();
+                throw new ForbiddenException("没有权限");
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception exception) {
+        AuthContext.clear();
+    }
+}
