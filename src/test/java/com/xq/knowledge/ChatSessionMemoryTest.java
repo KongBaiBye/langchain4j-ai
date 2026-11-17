@@ -20,6 +20,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -81,6 +82,32 @@ class ChatSessionMemoryTest {
                     .andExpect(jsonPath("$.data[0].text").value("你好"));
             assertEquals("1", redisTemplate.opsForValue().get(ChatMemoryKeys.ttl(memoryId)));
             assertNotNull(redisTemplate.opsForValue().get(ChatMemoryKeys.data(memoryId)));
+        } finally {
+            redisTemplate.delete(List.of(ChatMemoryKeys.data(memoryId), ChatMemoryKeys.ttl(memoryId)));
+            jdbc.update("delete from chat_memory where memory_id = ?", memoryId);
+            jdbc.update("delete from chat_session where memory_id = ?", memoryId);
+        }
+    }
+
+    @Test
+    void deleteSessionRemovesItsMemory() throws Exception {
+        String token = login();
+        MvcResult created = mockMvc.perform(post("/api/chat/sessions")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn();
+        String memoryId = JsonPath.read(created.getResponse().getContentAsString(), "$.data.memoryId");
+        try {
+            chatMemoryStore.updateMessages(memoryId, List.of(UserMessage.from("待删除"), AiMessage.from("好")));
+            mockMvc.perform(delete("/api/chat/sessions/" + memoryId)
+                            .header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+            mockMvc.perform(get("/api/chat/sessions").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[?(@.memoryId == '" + memoryId + "')]").isEmpty());
+            assertNull(redisTemplate.opsForValue().get(ChatMemoryKeys.data(memoryId)));
+            assertEquals(0L, jdbc.queryForObject("select count(*) from chat_session where memory_id = ?", Long.class, memoryId));
         } finally {
             redisTemplate.delete(List.of(ChatMemoryKeys.data(memoryId), ChatMemoryKeys.ttl(memoryId)));
             jdbc.update("delete from chat_memory where memory_id = ?", memoryId);

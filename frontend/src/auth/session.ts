@@ -36,7 +36,7 @@ export async function logout() {
   setToken('')
   profile.value = null
   menus.value = []
-  window.location.assign('/login')
+  window.location.assign('/chat')
 }
 
 export function hasPerm(permission: string) {

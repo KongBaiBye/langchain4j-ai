@@ -131,11 +131,19 @@ body {
 }
 
 .session-item {
+  position: relative;
   display: flex;
-  flex-direction: row;
+  align-items: center;
+  border-radius: 8px;
+}
+
+.session-open {
+  display: flex;
+  flex: 1;
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 8px 10px;
   border: 0;
@@ -170,7 +178,9 @@ body {
   line-height: 1.5;
 }
 
-.session-item:hover {
+.session-item:hover,
+.session-item.active,
+.session-item.active:hover {
   background: #f3f5f8;
 }
 
@@ -179,9 +189,55 @@ body {
   background: var(--el-color-primary-light-9);
 }
 
-.session-item:focus-visible {
+.session-open:focus-visible,
+.session-delete:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
+}
+
+.session-delete {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.session-item:hover .session-delete,
+.session-item:focus-within .session-delete,
+.session-item.active .session-delete {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.session-item:hover .session-copy,
+.session-item:focus-within .session-copy,
+.session-item.active .session-copy {
+  padding-right: 22px;
+}
+
+.session-item:hover .session-delete {
+  background: #f3f5f8;
+}
+
+.session-item.active .session-delete {
+  background: var(--el-color-primary-light-9);
+}
+
+.session-delete:hover {
+  color: var(--ink);
 }
 
 .session-empty,
@@ -210,13 +266,64 @@ body {
   width: calc(100% - 16px);
 }
 
+.session-account {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 0 8px;
+}
+
+.session-account .el-tooltip__trigger {
+  display: flex;
+  width: 100%;
+}
+
 .session-user {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   min-width: 0;
-  margin: 0 8px;
+  margin: 0;
   padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.session-user:hover {
+  background: #eceef2;
+}
+
+.account-caret {
+  margin-left: auto;
+}
+
+.account-popper.el-popper {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.account-popper .el-dropdown-menu {
+  min-width: 200px;
+  padding: 6px;
+}
+
+.account-popper .el-dropdown-menu__item {
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.account-popper .el-dropdown-menu__item:not(.is-disabled):focus,
+.account-popper .el-dropdown-menu__item:not(.is-disabled):hover {
+  background: #eceef2;
+  color: var(--ink);
 }
 
 .session-user strong {
@@ -442,6 +549,11 @@ body {
 
 .login-submit {
   width: 100%;
+}
+
+.login-box .login-hint {
+  margin-top: 12px;
+  font-size: 13px;
 }
 
 .login-page {

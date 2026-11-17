@@ -16,6 +16,9 @@ public interface ChatSessionService {
     /** 查询会话中的对话记录 */
     List<ChatTurnVo> messages(Long userId, String memoryId);
 
+    /** 删除会话及其对话记录 */
+    void delete(Long userId, String memoryId);
+
     /** 更新会话活动时间，首句消息作为标题 */
     void touch(Long userId, String memoryId, String message);
 }

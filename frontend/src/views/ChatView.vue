@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { createSession, listMessages, listSessions } from '../api/chat'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { createSession, deleteSession, listMessages, listSessions } from '../api/chat'
 import { streamQuestion } from '../api/client'
 import type { ChatSession } from '../api/types'
-import { loadProfile, profile } from '../auth/session'
+import { safePath } from '../auth/path'
+import { loadProfile, login, logout, profile } from '../auth/session'
 import { token } from '../auth/token'
 import { errorText, formatShortTime } from '../lib/text'
 
@@ -15,19 +16,32 @@ interface Turn {
 }
 
 const router = useRouter()
+const route = useRoute()
 const displayName = computed(() => profile.value?.nickName || profile.value?.userName || '')
 const message = ref('')
 const activeId = ref('')
 const pending = ref(false)
 const creating = ref(false)
+const loginOpen = ref(false)
+const loggingIn = ref(false)
+const userName = ref('admin')
+const password = ref('')
 const sessions = ref<ChatSession[]>([])
 const turns = ref<Turn[]>([])
 const scroller = ref<HTMLElement | null>(null)
 let loadSeq = 0
+let loginRedirect = ''
 
 onMounted(() => {
+  if (route.query.login === '1' && !token.value) {
+    loginOpen.value = true
+  }
   if (!token.value) {
     return
+  }
+  const next = route.query.login === '1' ? safePath(route.query.redirect, '') : ''
+  if (route.query.login === '1') {
+    void router.replace(next.startsWith('/admin') ? next : { path: '/chat' })
   }
   void loadSessionList()
   if (!profile.value) {
@@ -38,11 +52,57 @@ onMounted(() => {
 })
 
 function enterAdmin() {
-  void router.push(token.value ? '/admin/console' : { path: '/login', query: { redirect: '/admin/console' } })
+  void router.push('/admin/console')
+}
+
+function onAccountCommand(command: string) {
+  if (command === 'admin') {
+    enterAdmin()
+    return
+  }
+  if (command === 'logout') {
+    void logout()
+  }
 }
 
 function goLogin() {
-  void router.push({ path: '/login', query: { redirect: '/chat' } })
+  loginOpen.value = true
+}
+
+function onLoginClosed() {
+  password.value = ''
+  const next = loginRedirect
+  loginRedirect = ''
+  if (next.startsWith('/admin')) {
+    void router.push(next)
+    return
+  }
+  if (route.query.login === '1') {
+    void router.replace({ path: '/chat' })
+  }
+}
+
+async function submitLogin() {
+  if (loggingIn.value || !userName.value.trim() || !password.value) {
+    return
+  }
+  loggingIn.value = true
+  try {
+    await login(userName.value.trim(), password.value)
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '登录失败'))
+    return
+  } finally {
+    loggingIn.value = false
+  }
+  loginRedirect = safePath(route.query.redirect, '')
+  loginOpen.value = false
+  try {
+    await loadProfile()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '用户信息加载失败'))
+  }
+  await loadSessionList()
 }
 
 async function loadSessionList() {
@@ -71,6 +131,34 @@ async function startSession() {
     ElMessage.error(errorText(exception, '新建会话失败'))
   } finally {
     creating.value = false
+  }
+}
+
+async function removeSession(session: ChatSession) {
+  if (pending.value && session.memoryId === activeId.value) {
+    ElMessage.warning('这条会话还在回答，稍后再删')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(`删除会话「${session.title}」？`, '提示', { type: 'warning' })
+  } catch {
+    return
+  }
+  try {
+    await deleteSession(session.memoryId)
+    const wasActive = session.memoryId === activeId.value
+    sessions.value = sessions.value.filter((item) => item.memoryId !== session.memoryId)
+    if (!wasActive) {
+      return
+    }
+    loadSeq += 1
+    activeId.value = ''
+    turns.value = []
+    if (sessions.value.length > 0) {
+      await openSession(sessions.value[0].memoryId)
+    }
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '删除失败'))
   }
 }
 
@@ -163,20 +251,22 @@ function onKeydown(event: KeyboardEvent) {
           <p v-if="sessions.length === 0" class="session-empty">还没有会话。新建一个再开始提问。</p>
           <ul v-else class="session-list">
             <li v-for="session in sessions" :key="session.memoryId">
-              <button
-                type="button"
-                class="session-item"
-                :class="{ active: session.memoryId === activeId }"
-                @click="openSession(session.memoryId)"
-              >
-                <svg class="side-icon" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3 3.5h10v7H6.2L3 12.8z" />
-                </svg>
-                <span class="session-copy">
-                  <strong>{{ session.title }}</strong>
-                  <span>{{ formatShortTime(session.updateTime) }}</span>
-                </span>
-              </button>
+              <div class="session-item" :class="{ active: session.memoryId === activeId }">
+                <button type="button" class="session-open" @click="openSession(session.memoryId)">
+                  <svg class="side-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3 3.5h10v7H6.2L3 12.8z" />
+                  </svg>
+                  <span class="session-copy">
+                    <strong>{{ session.title }}</strong>
+                    <span>{{ formatShortTime(session.updateTime) }}</span>
+                  </span>
+                </button>
+                <button type="button" class="session-delete" :aria-label="`删除${session.title}`" @click="removeSession(session)">
+                  <svg class="side-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" />
+                  </svg>
+                </button>
+              </div>
             </li>
           </ul>
         </div>
@@ -185,13 +275,44 @@ function onKeydown(event: KeyboardEvent) {
         <p>登录后可以新建会话，并在这里看到历史记录。</p>
       </div>
       <footer class="session-foot">
-        <button type="button" class="side-link" @click="enterAdmin">进入后台</button>
-        <div v-if="token && displayName" class="session-user">
-          <span class="avatar">{{ displayName.slice(0, 1) }}</span>
-          <strong>{{ displayName }}</strong>
-        </div>
+        <el-dropdown
+          v-if="token && displayName"
+          class="session-account"
+          trigger="click"
+          placement="top-start"
+          popper-class="account-popper"
+          @command="onAccountCommand"
+        >
+          <button type="button" class="session-user">
+            <span class="avatar">{{ displayName.slice(0, 1) }}</span>
+            <strong>{{ displayName }}</strong>
+            <svg class="side-icon account-caret" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 10 8 6l4 4" />
+            </svg>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="admin">进入后台</el-dropdown-item>
+              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <button v-else-if="!token" type="button" class="side-link" @click="goLogin">登录</button>
       </footer>
+      <el-dialog v-model="loginOpen" class="login-dialog" title="登录" width="400px" align-center append-to-body @closed="onLoginClosed">
+        <el-form class="login-box" label-position="top" @submit.prevent="submitLogin">
+          <el-form-item label="账号">
+            <el-input v-model="userName" size="large" autocomplete="username" />
+          </el-form-item>
+          <el-form-item label="密码">
+            <el-input v-model="password" size="large" type="password" show-password autocomplete="current-password" />
+          </el-form-item>
+          <el-button class="login-submit" type="primary" size="large" native-type="submit" :loading="loggingIn" :disabled="!userName.trim() || !password">
+            登录
+          </el-button>
+          <p class="login-hint">默认账号 admin，密码 admin123</p>
+        </el-form>
+      </el-dialog>
     </aside>
     <section class="chat-stage">
       <div ref="scroller" class="transcript">

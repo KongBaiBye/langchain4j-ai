@@ -12,15 +12,19 @@ export function installGuard(router: Router) {
   router.beforeEach(async (to) => {
     if (to.path === '/login') {
       if (token.value) {
-        return safePath(to.query.redirect, '/admin/console')
+        return safePath(to.query.redirect, '/chat')
       }
-      return true
+      const query: Record<string, string> = { login: '1' }
+      if (typeof to.query.redirect === 'string') {
+        query.redirect = to.query.redirect
+      }
+      return { path: '/chat', query }
     }
     if (!to.path.startsWith('/admin')) {
       return true
     }
     if (!token.value) {
-      return { path: '/login', query: { redirect: to.fullPath } }
+      return { path: '/chat', query: { login: '1', redirect: to.fullPath } }
     }
     if (!ready) {
       try {
@@ -29,7 +33,7 @@ export function installGuard(router: Router) {
         ready = true
       } catch {
         setToken('')
-        return { path: '/login', query: { redirect: to.fullPath } }
+        return { path: '/chat', query: { login: '1', redirect: to.fullPath } }
       }
       return to.fullPath
     }

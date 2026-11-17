@@ -14,9 +14,10 @@ export function setToken(value: string) {
 
 export function expireLogin(message = '请先登录'): never {
   setToken('')
-  if (!window.location.pathname.startsWith('/login')) {
+  const params = new URLSearchParams(window.location.search)
+  if (!(window.location.pathname === '/chat' && params.get('login') === '1')) {
     const next = safePath(`${window.location.pathname}${window.location.search}`, '/chat')
-    window.location.assign(`/login?redirect=${encodeURIComponent(next)}`)
+    window.location.assign(`/chat?login=1&redirect=${encodeURIComponent(next)}`)
   }
   throw new Error(message)
 }

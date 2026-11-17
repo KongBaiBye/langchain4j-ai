@@ -6,6 +6,7 @@ import com.xq.knowledge.domain.vo.ChatSessionVo;
 import com.xq.knowledge.domain.vo.ChatTurnVo;
 import com.xq.knowledge.service.ChatSessionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +32,13 @@ public class ChatSessionController {
     @GetMapping
     public ApiResponse<List<ChatSessionVo>> list() {
         return ApiResponse.ok(chatSessionService.list(AuthContext.get().userId()));
+    }
+
+    /** 删除会话 */
+    @DeleteMapping("/{memoryId}")
+    public ApiResponse<Void> delete(@PathVariable String memoryId) {
+        chatSessionService.delete(AuthContext.get().userId(), memoryId);
+        return ApiResponse.ok(null);
     }
 
     /** 会话消息 */

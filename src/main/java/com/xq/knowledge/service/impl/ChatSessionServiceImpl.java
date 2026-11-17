@@ -66,6 +66,13 @@ public class ChatSessionServiceImpl implements ChatSessionService {
         return turns;
     }
 
+    /** 删除会话及其对话记录 */
+    public void delete(Long userId, String memoryId) {
+        owned(userId, memoryId);
+        sessionMapper.deleteById(memoryId);
+        chatMemoryStore.deleteMessages(memoryId);
+    }
+
     /** 更新会话活动时间，首句消息作为标题 */
     public void touch(Long userId, String memoryId, String message) {
         ChatSession session = owned(userId, memoryId);
