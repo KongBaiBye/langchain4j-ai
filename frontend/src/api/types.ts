@@ -86,6 +86,28 @@ export interface ChatTurn {
   text: string
 }
 
+export interface OssConfig {
+  ossConfigId: number
+  configKey: string
+  accessKey: string
+  secretKey: string
+  bucketName: string
+  endpoint: string
+  https: string
+}
+
+export interface OssItem {
+  ossId: number
+  fileName: string
+  originalName: string
+  fileSuffix: string
+  url: string
+  fileSize: number
+  service: string
+  createBy: string
+  createTime: string
+}
+
 export interface MenuPayload {
   menuName: string
   parentId: number

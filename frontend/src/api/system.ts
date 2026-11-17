@@ -1,5 +1,6 @@
 import { request } from './http'
-import type { MenuNode, MenuPayload, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
+import { setToken, token } from '../auth/token'
+import type { MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
 
 export function listUsers() {
   return request<UserItem[]>('/api/system/users')
@@ -76,4 +77,61 @@ export function updateMenu(menuId: number, payload: MenuPayload) {
 
 export function deleteMenu(menuId: number) {
   return request<void>(`/api/system/menus/${menuId}`, { method: 'DELETE' })
+}
+
+export function getOssConfig() {
+  return request<OssConfig>('/api/system/oss/config')
+}
+
+export function saveOssConfig(payload: OssConfig) {
+  return request<void>('/api/system/oss/config', {
+    method: 'PUT',
+    body: JSON.stringify({
+      endpoint: payload.endpoint,
+      accessKey: payload.accessKey,
+      secretKey: payload.secretKey,
+      bucketName: payload.bucketName,
+      https: payload.https,
+    }),
+  })
+}
+
+export function listOss(originalName = '') {
+  const query = originalName.trim() ? `?originalName=${encodeURIComponent(originalName.trim())}` : ''
+  return request<OssItem[]>(`/api/system/oss${query}`)
+}
+
+export function uploadOss(file: File) {
+  const body = new FormData()
+  body.append('file', file)
+  return request<OssItem>('/api/system/oss', { method: 'POST', body })
+}
+
+export async function downloadOss(item: OssItem) {
+  const headers = new Headers()
+  if (token.value) {
+    headers.set('Authorization', `Bearer ${token.value}`)
+  }
+  const response = await fetch(`/api/system/oss/${item.ossId}/download`, { headers })
+  if (response.status === 401) {
+    setToken('')
+    if (!window.location.pathname.startsWith('/login')) {
+      window.location.assign('/login')
+    }
+    throw new Error('请先登录')
+  }
+  if (!response.ok) {
+    throw new Error('下载失败')
+  }
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = item.originalName
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export function deleteOss(ossId: number) {
+  return request<void>(`/api/system/oss/${ossId}`, { method: 'DELETE' })
 }

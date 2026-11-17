@@ -418,6 +418,20 @@ body {
   font-weight: 600;
 }
 
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oss-config {
+  margin-bottom: 16px;
+}
+
+.oss-config .el-form {
+  max-width: 640px;
+}
+
 .menu-checks {
   width: 100%;
   max-height: 280px;

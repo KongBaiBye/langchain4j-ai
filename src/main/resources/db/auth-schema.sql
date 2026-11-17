@@ -75,6 +75,43 @@ insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (14, '菜单修改', 12, 2, '', null, 'F', '0', '0', 'system:menu:edit'),
 (15, '菜单删除', 12, 3, '', null, 'F', '0', '0', 'system:menu:remove');
 
+insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
+(16, '文件管理', 2, 4, 'oss', 'OssView', 'C', '0', '0', 'system:oss:list'),
+(17, '文件上传', 16, 1, '', null, 'F', '0', '0', 'system:oss:upload'),
+(18, '文件下载', 16, 2, '', null, 'F', '0', '0', 'system:oss:download'),
+(19, '文件删除', 16, 3, '', null, 'F', '0', '0', 'system:oss:remove'),
+(20, '存储配置', 16, 4, '', null, 'F', '0', '0', 'system:ossConfig:edit');
+
 insert ignore into sys_role_menu (role_id, menu_id) values
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7),
-(1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15);
+(1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15),
+(1, 16), (1, 17), (1, 18), (1, 19), (1, 20);
+
+create table if not exists sys_oss (
+    oss_id bigint not null auto_increment,
+    file_name varchar(255) not null,
+    original_name varchar(255) not null,
+    file_suffix varchar(20) not null default '',
+    url varchar(500) not null,
+    file_size bigint not null default 0,
+    service varchar(20) not null default 'local',
+    create_by varchar(64) default null,
+    create_time datetime default null,
+    primary key (oss_id)
+) engine=innodb;
+
+create table if not exists sys_oss_config (
+    oss_config_id bigint not null auto_increment,
+    config_key varchar(20) not null,
+    access_key varchar(255) not null default '',
+    secret_key varchar(255) not null default '',
+    bucket_name varchar(255) not null default '',
+    endpoint varchar(255) not null default '',
+    is_https char(1) not null default 'N',
+    status char(1) not null default 'Y',
+    primary key (oss_config_id),
+    unique key uk_sys_oss_config_key (config_key)
+) engine=innodb;
+
+insert ignore into sys_oss_config (oss_config_id, config_key, access_key, secret_key, bucket_name, endpoint, is_https, status)
+values (1, 'minio', 'Rf7ZW78xFRO37iznXrrR', 'N2IJVi9ZCHLBcWwAGXgB5dhS0TOc0txt0L3rgo8D', 'langchain4j-ai', '127.0.0.1:9000', 'N', 'Y');
