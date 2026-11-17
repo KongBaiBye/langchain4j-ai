@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { createMenu, deleteMenu, listMenus, updateMenu } from '../../../api/system'
 import type { MenuNode } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
+import { errorText, menuTypeName } from '../../../lib/text'
 import { refreshAccess } from '../../../router/guard'
 
 interface MenuForm {
@@ -136,7 +137,7 @@ async function save() {
     await load()
     await refreshAccess(router)
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '保存失败')
+    ElMessage.error(errorText(exception, '保存失败'))
   } finally {
     pending.value = false
   }
@@ -154,23 +155,28 @@ async function remove(menu: MenuNode) {
     await load()
     await refreshAccess(router)
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '删除失败')
+    ElMessage.error(errorText(exception, '删除失败'))
   }
 }
 
-function typeName(menuType: string) {
-  if (menuType === 'M') {
-    return '目录'
+function keepParent() {
+  const current = form.value
+  if (!current) {
+    return
   }
-  if (menuType === 'C') {
-    return '菜单'
+  const options = parentOptions.value
+  if (options.some((menu) => menu.menuId === current.parentId)) {
+    return
   }
-  return '按钮'
+  if (current.menuType !== 'F' && current.parentId === '0') {
+    return
+  }
+  current.parentId = options[0]?.menuId ?? '0'
 }
 
 onMounted(() => {
   void load().catch((exception: unknown) => {
-    ElMessage.error(exception instanceof Error ? exception.message : '加载失败')
+    ElMessage.error(errorText(exception, '加载失败'))
   })
 })
 </script>
@@ -181,14 +187,14 @@ onMounted(() => {
       <h1>菜单管理</h1>
       <el-button v-if="hasPerm('system:menu:add')" type="primary" @click="form = blankForm()">新增</el-button>
     </div>
-    <el-table :data="flatMenus" row-key="menuId">
+    <el-table :data="flatMenus" row-key="menuId" empty-text="还没有菜单">
       <el-table-column label="名称" min-width="180">
         <template #default="{ row }">
-          <span :style="{ paddingLeft: `${row.depth * 16}px` }">{{ row.menuName }}</span>
+          <span class="tree-label" :style="{ '--depth': row.depth }">{{ row.menuName }}</span>
         </template>
       </el-table-column>
       <el-table-column label="类型" width="90">
-        <template #default="{ row }">{{ typeName(row.menuType) }}</template>
+        <template #default="{ row }">{{ menuTypeName(row.menuType) }}</template>
       </el-table-column>
       <el-table-column prop="path" label="路由" />
       <el-table-column prop="perms" label="权限" />
@@ -204,12 +210,12 @@ onMounted(() => {
       <el-form v-if="form" label-width="88px">
         <el-form-item label="上级菜单">
           <el-select v-model="form.parentId">
-            <el-option v-if="form.menuType !== 'F'" label="根目录" :value="0" />
+            <el-option v-if="form.menuType !== 'F'" label="根目录" value="0" />
             <el-option v-for="menu in parentOptions" :key="menu.menuId" :label="menu.menuName" :value="menu.menuId" />
           </el-select>
         </el-form-item>
         <el-form-item label="菜单类型">
-          <el-select v-model="form.menuType">
+          <el-select v-model="form.menuType" @change="keepParent">
             <el-option label="目录" value="M" />
             <el-option label="菜单" value="C" />
             <el-option label="按钮" value="F" />

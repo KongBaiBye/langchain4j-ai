@@ -1,5 +1,5 @@
-import { request } from './http'
-import { setToken, token } from '../auth/token'
+import { failureMessage, request } from './http'
+import { expireLogin, token } from '../auth/token'
 import type { KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
 
 export function listUsers() {
@@ -114,14 +114,10 @@ export async function downloadOss(item: OssItem) {
   }
   const response = await fetch(`/api/system/oss/${item.ossId}/download`, { headers })
   if (response.status === 401) {
-    setToken('')
-    if (!window.location.pathname.startsWith('/login')) {
-      window.location.assign('/login')
-    }
-    throw new Error('请先登录')
+    expireLogin(await failureMessage(response, '请先登录'))
   }
   if (!response.ok) {
-    throw new Error('下载失败')
+    throw new Error(await failureMessage(response, '下载失败'))
   }
   const blob = await response.blob()
   const url = URL.createObjectURL(blob)

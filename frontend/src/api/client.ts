@@ -1,5 +1,5 @@
-import type { ApiResponse } from './types'
-import { setToken, token } from '../auth/token'
+import { failureMessage } from './http'
+import { expireLogin, token } from '../auth/token'
 
 export async function streamQuestion(
   message: string,
@@ -19,12 +19,10 @@ export async function streamQuestion(
     body: JSON.stringify({ message, memoryId }),
   })
   if (response.status === 401) {
-    setToken('')
-    window.location.assign('/login?redirect=/chat')
-    throw new Error('请先登录')
+    expireLogin(await failureMessage(response, '请先登录'))
   }
   if (!response.ok || !response.body) {
-    throw new Error(await readError(response))
+    throw new Error(await failureMessage(response, '请求失败'))
   }
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -38,9 +36,9 @@ export async function streamQuestion(
     const chunks = buffer.split('\n\n')
     buffer = chunks.pop() ?? ''
     for (const chunk of chunks) {
-      const token = readEventData(chunk)
-      if (token) {
-        onToken(token)
+      const tokenPart = readEventData(chunk)
+      if (tokenPart) {
+        onToken(tokenPart)
       }
     }
   }
@@ -57,13 +55,4 @@ function readEventData(chunk: string) {
     .map((line) => line.slice(5).replace(/^ /, ''))
     .join('\n')
   return data === '[DONE]' ? '' : data
-}
-
-async function readError(response: Response) {
-  try {
-    const body = (await response.json()) as ApiResponse<unknown>
-    return body.message || '请求失败'
-  } catch {
-    return '请求失败'
-  }
 }

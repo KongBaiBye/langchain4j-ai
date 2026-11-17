@@ -4,6 +4,7 @@ import com.xq.knowledge.service.MenuService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xq.knowledge.auth.LoginUser;
+import com.xq.knowledge.common.Text;
 import com.xq.knowledge.domain.bo.MenuSaveBo;
 import com.xq.knowledge.domain.SysMenu;
 import com.xq.knowledge.domain.vo.MenuVo;
@@ -125,12 +126,12 @@ public class MenuServiceImpl implements MenuService {
     /** 按菜单类型校验并写入字段 */
     private void fill(SysMenu menu, MenuSaveBo request) {
         String menuType = request.menuType().trim();
-        String path = blankToEmpty(request.path());
-        String component = blankToNull(request.component());
-        String perms = blankToNull(request.perms());
+        String path = Text.blankToEmpty(request.path());
+        String component = Text.blankToNull(request.component());
+        String perms = Text.blankToNull(request.perms());
         assertType(menuType);
-        assertFlag(request.visible(), "显示状态不正确");
-        assertFlag(request.status(), "菜单状态不正确");
+        Text.requireFlag(request.visible(), "显示状态不正确");
+        Text.requireFlag(request.status(), "菜单状态不正确");
         assertParent(menu.getMenuId(), request.parentId(), menuType);
         if (!"F".equals(menuType) && path.isBlank()) {
             throw new IllegalArgumentException("请填写路由地址");
@@ -255,23 +256,4 @@ public class MenuServiceImpl implements MenuService {
         }
     }
 
-    /** 校验显示或状态标记 */
-    private void assertFlag(String value, String message) {
-        if (!"0".equals(value) && !"1".equals(value)) {
-            throw new IllegalArgumentException(message);
-        }
-    }
-
-    /** 空白转成空字符串 */
-    private String blankToEmpty(String value) {
-        return value == null ? "" : value.trim();
-    }
-
-    /** 空白转成空 */
-    private String blankToNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return value.trim();
-    }
 }

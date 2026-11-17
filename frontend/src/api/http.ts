@@ -1,5 +1,5 @@
 import type { ApiResponse } from './types'
-import { setToken, token } from '../auth/token'
+import { expireLogin, token } from '../auth/token'
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
@@ -10,16 +10,25 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     headers.set('Authorization', `Bearer ${token.value}`)
   }
   const response = await fetch(path, { ...init, headers })
-  const body = (await response.json()) as ApiResponse<T>
   if (response.status === 401) {
-    setToken('')
-    if (!window.location.pathname.startsWith('/login')) {
-      window.location.assign('/login')
-    }
-    throw new Error(body.message || '请先登录')
+    expireLogin(await failureMessage(response, '请先登录'))
   }
-  if (!response.ok || !body.success) {
-    throw new Error(body.message || '请求失败')
+  const body = await readBody<T>(response)
+  if (!response.ok || !body?.success) {
+    throw new Error(body?.message || '请求失败')
   }
   return body.data
+}
+
+export async function failureMessage(response: Response, fallback: string) {
+  const body = await readBody<unknown>(response)
+  return body?.message || fallback
+}
+
+async function readBody<T>(response: Response): Promise<ApiResponse<T> | null> {
+  try {
+    return (await response.json()) as ApiResponse<T>
+  } catch {
+    return null
+  }
 }

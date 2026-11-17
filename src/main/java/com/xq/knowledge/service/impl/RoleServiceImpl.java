@@ -4,6 +4,7 @@ import com.xq.knowledge.service.MenuService;
 import com.xq.knowledge.service.RoleService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.xq.knowledge.common.Text;
 import com.xq.knowledge.domain.bo.RoleSaveBo;
 import com.xq.knowledge.domain.SysRole;
 import com.xq.knowledge.domain.vo.RoleVo;
@@ -56,14 +57,14 @@ public class RoleServiceImpl implements RoleService {
     @Transactional
     public void create(RoleSaveBo request) {
         String roleKey = normalizeKey(request.roleKey());
-        assertStatus(request.status());
+        Text.requireFlag(request.status(), "状态不正确");
         assertKeyAvailable(roleKey, null);
         SysRole role = new SysRole();
         role.setRoleName(request.roleName().trim());
         role.setRoleKey(roleKey);
         role.setRoleSort(request.roleSort());
         role.setStatus(request.status());
-        role.setRemark(blankToEmpty(request.remark()));
+        role.setRemark(Text.blankToEmpty(request.remark()));
         role.setCreateTime(LocalDateTime.now());
         roleMapper.insert(role);
         replaceMenus(role.getRoleId(), request.menuIds());
@@ -74,7 +75,7 @@ public class RoleServiceImpl implements RoleService {
     public void update(Long roleId, RoleSaveBo request) {
         SysRole role = required(roleId);
         String roleKey = normalizeKey(request.roleKey());
-        assertStatus(request.status());
+        Text.requireFlag(request.status(), "状态不正确");
         if (roleId == 1 && !"admin".equals(roleKey)) {
             throw new IllegalArgumentException("不能修改管理员角色标识");
         }
@@ -86,7 +87,7 @@ public class RoleServiceImpl implements RoleService {
         role.setRoleKey(roleKey);
         role.setRoleSort(request.roleSort());
         role.setStatus(request.status());
-        role.setRemark(blankToEmpty(request.remark()));
+        role.setRemark(Text.blankToEmpty(request.remark()));
         role.setUpdateTime(LocalDateTime.now());
         roleMapper.updateById(role);
         replaceMenus(roleId, request.menuIds());
@@ -139,20 +140,5 @@ public class RoleServiceImpl implements RoleService {
             throw new IllegalArgumentException("角色标识不能包含空格");
         }
         return value;
-    }
-
-    /** 校验状态只能是正常或停用 */
-    private void assertStatus(String status) {
-        if (!"0".equals(status) && !"1".equals(status)) {
-            throw new IllegalArgumentException("状态不正确");
-        }
-    }
-
-    /** 空白备注转成空字符串 */
-    private String blankToEmpty(String value) {
-        if (value == null || value.isBlank()) {
-            return "";
-        }
-        return value.trim();
     }
 }

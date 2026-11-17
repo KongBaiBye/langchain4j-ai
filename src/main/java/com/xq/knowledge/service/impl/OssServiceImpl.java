@@ -15,6 +15,7 @@ import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.StatObjectArgs;
 import io.minio.StatObjectResponse;
+import io.minio.errors.ErrorResponseException;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -112,8 +113,14 @@ public class OssServiceImpl implements OssService {
                     .contentType(mediaType)
                     .contentLength(stat.size())
                     .body(new InputStreamResource(stream));
+        } catch (ErrorResponseException exception) {
+            String code = exception.errorResponse() == null ? "" : exception.errorResponse().code();
+            if ("NoSuchKey".equals(code) || "NoSuchBucket".equals(code)) {
+                throw new IllegalArgumentException("文件不存在");
+            }
+            throw new IllegalStateException(storageMessage(exception));
         } catch (Exception exception) {
-            throw new IllegalArgumentException("文件不存在");
+            throw new IllegalStateException(storageMessage(exception));
         }
     }
 

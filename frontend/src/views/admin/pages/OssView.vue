@@ -5,6 +5,7 @@ import type { UploadRequestOptions } from 'element-plus'
 import { deleteOss, downloadOss, getOssConfig, listOss, saveOssConfig, uploadOss } from '../../../api/system'
 import type { OssConfig, OssItem } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
+import { errorText, formatDateTime, formatSize } from '../../../lib/text'
 
 const files = ref<OssItem[]>([])
 const config = ref<OssConfig | null>(null)
@@ -18,6 +19,14 @@ async function load() {
   config.value = current
 }
 
+async function reload() {
+  try {
+    await load()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '加载失败'))
+  }
+}
+
 async function saveConfig() {
   if (!config.value) {
     return
@@ -26,12 +35,13 @@ async function saveConfig() {
   try {
     await saveOssConfig(config.value)
     ElMessage.success('配置已保存')
-    await load()
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '保存失败')
+    ElMessage.error(errorText(exception, '保存失败'))
+    return
   } finally {
     saving.value = false
   }
+  await reload()
 }
 
 async function upload(options: UploadRequestOptions) {
@@ -39,19 +49,20 @@ async function upload(options: UploadRequestOptions) {
   try {
     await uploadOss(options.file)
     ElMessage.success('已上传')
-    await load()
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '上传失败')
+    ElMessage.error(errorText(exception, '上传失败'))
+    return
   } finally {
     pending.value = false
   }
+  await reload()
 }
 
 async function download(item: OssItem) {
   try {
     await downloadOss(item)
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '下载失败')
+    ElMessage.error(errorText(exception, '下载失败'))
   }
 }
 
@@ -64,31 +75,15 @@ async function remove(item: OssItem) {
   try {
     await deleteOss(item.ossId)
     ElMessage.success('已删除')
-    await load()
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '删除失败')
+    ElMessage.error(errorText(exception, '删除失败'))
+    return
   }
-}
-
-function formatSize(size: number | string) {
-  const value = Number(size)
-  if (value < 1024) {
-    return `${value} B`
-  }
-  if (value < 1024 * 1024) {
-    return `${(value / 1024).toFixed(1)} KB`
-  }
-  return `${(value / 1024 / 1024).toFixed(1)} MB`
-}
-
-function formatTime(value: string) {
-  return value ? value.replace('T', ' ').slice(0, 19) : ''
+  await reload()
 }
 
 onMounted(() => {
-  void load().catch((exception: unknown) => {
-    ElMessage.error(exception instanceof Error ? exception.message : '加载失败')
-  })
+  void reload()
 })
 </script>
 
@@ -126,14 +121,14 @@ onMounted(() => {
     <div class="page-bar">
       <h1>文件管理</h1>
       <div class="page-actions">
-        <el-input v-model="keyword" clearable placeholder="文件名" style="width: 220px" @clear="load" @keyup.enter="load" />
-        <el-button @click="load">查询</el-button>
+        <el-input v-model="keyword" class="query-input" clearable placeholder="文件名" @clear="reload" @keyup.enter="reload" />
+        <el-button @click="reload">查询</el-button>
         <el-upload v-if="hasPerm('system:oss:upload')" :show-file-list="false" :http-request="upload" :disabled="pending">
           <el-button type="primary" :loading="pending">上传</el-button>
         </el-upload>
       </div>
     </div>
-    <el-table :data="files" row-key="ossId">
+    <el-table :data="files" row-key="ossId" empty-text="还没有文件">
       <el-table-column prop="originalName" label="文件名" min-width="180" />
       <el-table-column prop="fileSuffix" label="后缀" width="90" />
       <el-table-column label="大小" width="110">
@@ -141,7 +136,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column prop="createBy" label="上传人" width="120" />
       <el-table-column label="上传时间" width="180">
-        <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.createTime) }}</template>
       </el-table-column>
       <el-table-column label="操作" width="140">
         <template #default="{ row }">

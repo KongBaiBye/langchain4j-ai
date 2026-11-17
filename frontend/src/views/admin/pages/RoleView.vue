@@ -4,6 +4,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { createRole, deleteRole, listMenus, listRoles, updateRole } from '../../../api/system'
 import type { MenuNode, RoleItem } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
+import { errorText, menuTypeName, statusName } from '../../../lib/text'
 
 interface RoleForm {
   roleId: string | null
@@ -75,7 +76,7 @@ async function save() {
     ElMessage.success('已保存')
     await load()
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '保存失败')
+    ElMessage.error(errorText(exception, '保存失败'))
   } finally {
     pending.value = false
   }
@@ -92,23 +93,13 @@ async function remove(role: RoleItem) {
     ElMessage.success('已删除')
     await load()
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '删除失败')
+    ElMessage.error(errorText(exception, '删除失败'))
   }
-}
-
-function typeName(menuType: string) {
-  if (menuType === 'M') {
-    return '目录'
-  }
-  if (menuType === 'C') {
-    return '菜单'
-  }
-  return '按钮'
 }
 
 onMounted(() => {
   void load().catch((exception: unknown) => {
-    ElMessage.error(exception instanceof Error ? exception.message : '加载失败')
+    ElMessage.error(errorText(exception, '加载失败'))
   })
 })
 </script>
@@ -119,13 +110,13 @@ onMounted(() => {
       <h1>角色管理</h1>
       <el-button v-if="hasPerm('system:role:add')" type="primary" @click="form = blankForm()">新增</el-button>
     </div>
-    <el-table :data="roles" row-key="roleId">
+    <el-table :data="roles" row-key="roleId" empty-text="还没有角色">
       <el-table-column prop="roleName" label="名称" />
       <el-table-column prop="roleKey" label="标识" />
       <el-table-column prop="roleSort" label="排序" width="80" />
       <el-table-column label="状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="row.status === '0' ? 'success' : 'info'">{{ row.status === '0' ? '正常' : '停用' }}</el-tag>
+          <el-tag :type="row.status === '0' ? 'success' : 'info'">{{ statusName(row.status) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="160">
@@ -161,10 +152,11 @@ onMounted(() => {
               v-for="menu in flatMenus"
               :key="menu.menuId"
               :value="menu.menuId"
-              :style="{ paddingLeft: `${menu.depth * 16}px` }"
+              class="menu-check"
+              :style="{ '--depth': menu.depth }"
             >
               {{ menu.menuName }}
-              <el-text type="info" size="small">{{ typeName(menu.menuType) }}</el-text>
+              <el-text type="info" size="small">{{ menuTypeName(menu.menuType) }}</el-text>
             </el-checkbox>
           </el-checkbox-group>
         </el-form-item>

@@ -1,5 +1,6 @@
 import type { RouteComponent, Router } from 'vue-router'
 import type { MenuNode } from '../api/types'
+import { safePath } from '../auth/path'
 import { loadSession, menus } from '../auth/session'
 import { setToken, token } from '../auth/token'
 
@@ -11,7 +12,7 @@ export function installGuard(router: Router) {
   router.beforeEach(async (to) => {
     if (to.path === '/login') {
       if (token.value) {
-        return '/admin/console'
+        return safePath(to.query.redirect, '/admin/console')
       }
       return true
     }
@@ -19,7 +20,7 @@ export function installGuard(router: Router) {
       return true
     }
     if (!token.value) {
-      return '/login'
+      return { path: '/login', query: { redirect: to.fullPath } }
     }
     if (!ready) {
       try {
@@ -28,7 +29,7 @@ export function installGuard(router: Router) {
         ready = true
       } catch {
         setToken('')
-        return '/login'
+        return { path: '/login', query: { redirect: to.fullPath } }
       }
       return to.fullPath
     }

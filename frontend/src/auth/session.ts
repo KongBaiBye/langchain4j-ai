@@ -14,6 +14,10 @@ export async function login(userName: string, password: string) {
   setToken(data.token)
 }
 
+export async function loadProfile() {
+  profile.value = await request<Profile>('/api/auth/me')
+}
+
 export async function loadSession() {
   const [me, menuTree] = await Promise.all([
     request<Profile>('/api/auth/me'),

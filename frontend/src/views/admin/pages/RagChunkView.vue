@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { listChunks } from '../../../api/system'
 import type { KbChunk } from '../../../api/types'
+import { errorText } from '../../../lib/text'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,15 +23,21 @@ async function load() {
   chunks.value = page.chunks
 }
 
+async function reload() {
+  try {
+    await load()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '加载失败'))
+  }
+}
+
 function show(chunk: KbChunk) {
   current.value = chunk
   open.value = true
 }
 
 onMounted(() => {
-  void load().catch((exception: unknown) => {
-    ElMessage.error(exception instanceof Error ? exception.message : '加载失败')
-  })
+  void reload()
 })
 </script>
 
@@ -42,8 +49,8 @@ onMounted(() => {
         <p class="chunk-total">共 {{ total }} 个切片<span v-if="keyword.trim()">，匹配 {{ chunks.length }} 个</span></p>
       </div>
       <div class="page-actions">
-        <el-input v-model="keyword" clearable placeholder="搜索切片内容" style="width: 240px" @clear="load" @keyup.enter="load" />
-        <el-button @click="load">搜索</el-button>
+        <el-input v-model="keyword" class="query-input" clearable placeholder="搜索切片内容" @clear="reload" @keyup.enter="reload" />
+        <el-button @click="reload">搜索</el-button>
         <el-button @click="router.push('/admin/rag')">返回</el-button>
       </div>
     </div>

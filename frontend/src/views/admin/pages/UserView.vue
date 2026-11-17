@@ -4,6 +4,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { createUser, deleteUser, listRoleOptions, listUsers, resetPassword, updateUser } from '../../../api/system'
 import type { RoleOption, UserItem } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
+import { errorText, statusName } from '../../../lib/text'
 
 interface UserForm {
   userId: string | null
@@ -68,7 +69,7 @@ async function save() {
     ElMessage.success('已保存')
     await load()
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '保存失败')
+    ElMessage.error(errorText(exception, '保存失败'))
   } finally {
     pending.value = false
   }
@@ -85,13 +86,13 @@ async function remove(user: UserItem) {
     ElMessage.success('已删除')
     await load()
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '删除失败')
+    ElMessage.error(errorText(exception, '删除失败'))
   }
 }
 
 onMounted(() => {
   void load().catch((exception: unknown) => {
-    ElMessage.error(exception instanceof Error ? exception.message : '加载失败')
+    ElMessage.error(errorText(exception, '加载失败'))
   })
 })
 </script>
@@ -102,7 +103,7 @@ onMounted(() => {
       <h1>用户管理</h1>
       <el-button v-if="hasPerm('system:user:add')" type="primary" @click="form = blankForm()">新增</el-button>
     </div>
-    <el-table :data="users" row-key="userId">
+    <el-table :data="users" row-key="userId" empty-text="还没有用户">
       <el-table-column prop="userName" label="账号" />
       <el-table-column prop="nickName" label="昵称" />
       <el-table-column label="角色">
@@ -110,7 +111,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="row.status === '0' ? 'success' : 'info'">{{ row.status === '0' ? '正常' : '停用' }}</el-tag>
+          <el-tag :type="row.status === '0' ? 'success' : 'info'">{{ statusName(row.status) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="160">

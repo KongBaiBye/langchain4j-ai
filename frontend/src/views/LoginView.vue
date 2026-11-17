@@ -2,7 +2,9 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { safePath } from '../auth/path'
 import { login } from '../auth/session'
+import { errorText } from '../lib/text'
 
 const router = useRouter()
 const route = useRoute()
@@ -14,12 +16,9 @@ async function submit() {
   pending.value = true
   try {
     await login(userName.value.trim(), password.value)
-    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') && !route.query.redirect.startsWith('//')
-      ? route.query.redirect
-      : '/admin/console'
-    await router.push(redirect)
+    await router.push(safePath(route.query.redirect, '/admin/console'))
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : '登录失败')
+    ElMessage.error(errorText(exception, '登录失败'))
   } finally {
     pending.value = false
   }
@@ -41,7 +40,7 @@ async function submit() {
         <el-form-item label="密码">
           <el-input v-model="password" size="large" type="password" show-password autocomplete="current-password" />
         </el-form-item>
-        <el-button type="primary" size="large" native-type="submit" style="width: 100%" :loading="pending" :disabled="!userName.trim() || !password">
+        <el-button class="login-submit" type="primary" size="large" native-type="submit" :loading="pending" :disabled="!userName.trim() || !password">
           登录
         </el-button>
       </el-form>

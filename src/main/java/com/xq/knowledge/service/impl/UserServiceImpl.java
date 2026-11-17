@@ -4,6 +4,7 @@ import com.xq.knowledge.service.UserService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xq.knowledge.auth.AuthContext;
+import com.xq.knowledge.common.Text;
 import com.xq.knowledge.domain.bo.UserSaveBo;
 import com.xq.knowledge.domain.SysRole;
 import com.xq.knowledge.domain.SysUser;
@@ -84,7 +85,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void create(UserSaveBo request) {
         String userName = normalizeName(request.userName());
-        assertStatus(request.status());
+        Text.requireFlag(request.status(), "状态不正确");
         if (request.password() == null || request.password().isBlank()) {
             throw new IllegalArgumentException("请填写密码");
         }
@@ -98,7 +99,7 @@ public class UserServiceImpl implements UserService {
         user.setNickName(request.nickName().trim());
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setStatus(request.status());
-        user.setRemark(blankToEmpty(request.remark()));
+        user.setRemark(Text.blankToEmpty(request.remark()));
         user.setCreateTime(LocalDateTime.now());
         userMapper.insert(user);
         replaceRoles(user.getUserId(), roleIds);
@@ -109,7 +110,7 @@ public class UserServiceImpl implements UserService {
     public void update(Long userId, UserSaveBo request) {
         required(userId);
         String userName = normalizeName(request.userName());
-        assertStatus(request.status());
+        Text.requireFlag(request.status(), "状态不正确");
         if (userId == 1 && !"admin".equals(userName)) {
             throw new IllegalArgumentException("不能修改管理员账号");
         }
@@ -125,7 +126,7 @@ public class UserServiceImpl implements UserService {
                 .set(SysUser::getUserName, userName)
                 .set(SysUser::getNickName, request.nickName().trim())
                 .set(SysUser::getStatus, request.status())
-                .set(SysUser::getRemark, blankToEmpty(request.remark()))
+                .set(SysUser::getRemark, Text.blankToEmpty(request.remark()))
                 .set(SysUser::getUpdateTime, LocalDateTime.now()));
         replaceRoles(userId, normalizeRoles(userId, request.roleIds()));
     }
@@ -202,20 +203,5 @@ public class UserServiceImpl implements UserService {
         if (password.length() < 6) {
             throw new IllegalArgumentException("密码至少 6 位");
         }
-    }
-
-    /** 校验状态只能是正常或停用 */
-    private void assertStatus(String status) {
-        if (!"0".equals(status) && !"1".equals(status)) {
-            throw new IllegalArgumentException("状态不正确");
-        }
-    }
-
-    /** 空白备注转成空字符串 */
-    private String blankToEmpty(String value) {
-        if (value == null || value.isBlank()) {
-            return "";
-        }
-        return value.trim();
     }
 }
