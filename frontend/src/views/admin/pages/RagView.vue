@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import type { UploadRequestOptions } from 'element-plus'
-import { listDocuments, uploadDocument } from '../../../api/system'
+import { deleteDocument, listDocuments, uploadDocument } from '../../../api/system'
 import type { KbDocument } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
 import { errorText, formatDateTime, formatSize } from '../../../lib/text'
@@ -11,6 +11,7 @@ import { errorText, formatDateTime, formatSize } from '../../../lib/text'
 const router = useRouter()
 const files = ref<KbDocument[]>([])
 const pending = ref(false)
+const removingId = ref('')
 
 async function load() {
   files.value = await listDocuments()
@@ -26,6 +27,28 @@ async function upload(options: UploadRequestOptions) {
     ElMessage.error(errorText(exception, '上传失败'))
   } finally {
     pending.value = false
+  }
+}
+
+async function remove(row: KbDocument) {
+  try {
+    await ElMessageBox.confirm(`删除文档「${row.originalName}」？将同时清除切片和向量。`, '删除确认', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+    })
+  } catch {
+    return
+  }
+  removingId.value = row.docId
+  try {
+    await deleteDocument(row.docId)
+    ElMessage.success('已删除')
+    await load()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '删除失败'))
+  } finally {
+    removingId.value = ''
   }
 }
 
@@ -45,7 +68,7 @@ onMounted(() => {
         :show-file-list="false"
         :http-request="upload"
         :disabled="pending"
-        accept=".txt,.md,.markdown,.pdf,.doc,.docx,.html,.htm"
+        accept=".txt,.md,.markdown,.pdf,.doc,.docx,.ppt,.pptx,.html,.htm"
       >
         <el-button type="primary" :loading="pending">上传文件</el-button>
       </el-upload>
@@ -61,10 +84,19 @@ onMounted(() => {
       <el-table-column label="上传时间" width="180">
         <template #default="{ row }">{{ formatDateTime(row.createTime) }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="120">
+      <el-table-column label="操作" width="180">
         <template #default="{ row }">
           <el-button v-if="hasPerm('rag:chunk:list')" link type="primary" @click="router.push(`/admin/rag/chunks/${row.docId}`)">
             查看切片
+          </el-button>
+          <el-button
+            v-if="hasPerm('rag:document:remove')"
+            link
+            type="danger"
+            :loading="removingId === row.docId"
+            @click="remove(row)"
+          >
+            删除
           </el-button>
         </template>
       </el-table-column>

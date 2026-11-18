@@ -26,7 +26,8 @@ create table if not exists kb_chunk (
 insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
 (21, '知识库', 0, 3, 'rag', 'RagView', 'C', '0', '0', 'rag:document:list'),
 (22, '文档上传', 21, 1, '', null, 'F', '0', '0', 'rag:document:upload'),
-(23, '查看切片', 21, 2, '', null, 'F', '0', '0', 'rag:chunk:list');
+(23, '查看切片', 21, 2, '', null, 'F', '0', '0', 'rag:chunk:list'),
+(25, '文档删除', 21, 3, '', null, 'F', '0', '0', 'rag:document:remove');
 
 insert ignore into sys_role_menu (role_id, menu_id) values
-(1, 21), (1, 22), (1, 23);
+(1, 21), (1, 22), (1, 23), (1, 25);

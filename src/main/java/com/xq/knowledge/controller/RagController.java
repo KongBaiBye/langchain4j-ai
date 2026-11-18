@@ -7,6 +7,7 @@ import com.xq.knowledge.domain.vo.KbDocumentVo;
 import com.xq.knowledge.service.RagService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +39,14 @@ public class RagController {
     @RequiresPerm("rag:document:upload")
     public ApiResponse<KbDocumentVo> upload(@RequestPart("file") MultipartFile file) {
         return ApiResponse.ok(ragService.upload(file));
+    }
+
+    /** 删除文档及向量 */
+    @DeleteMapping("/{docId}")
+    @RequiresPerm("rag:document:remove")
+    public ApiResponse<Void> delete(@PathVariable Long docId) {
+        ragService.delete(docId);
+        return ApiResponse.ok(null);
     }
 
     /** 查询文档切片 */

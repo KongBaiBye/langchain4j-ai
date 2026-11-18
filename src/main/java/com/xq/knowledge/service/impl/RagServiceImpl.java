@@ -22,8 +22,10 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -38,17 +40,32 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RagServiceImpl implements RagService {
 
-    private static final Set<String> SUFFIXES = Set.of(".txt", ".md", ".markdown", ".pdf", ".doc", ".docx", ".html", ".htm");
+    private static final Set<String> SUFFIXES = Set.of(
+            ".txt", ".md", ".markdown", ".pdf", ".doc", ".docx", ".ppt", ".pptx", ".html", ".htm");
     private static final int CHUNK_SIZE = 300;
     private static final int CHUNK_OVERLAP = 50;
+    private static final long REMOVE_MENU_ID = 25L;
+    private static final long ADMIN_ROLE_ID = 1L;
 
     private final KbDocumentMapper documentMapper;
     private final KbChunkMapper chunkMapper;
     private final OssService ossService;
     private final ObjectProvider<EmbeddingModel> embeddingModels;
     private final ObjectProvider<EmbeddingStore<TextSegment>> embeddingStores;
+    private final JdbcTemplate jdbc;
     private final ApacheTikaDocumentParser parser = new ApacheTikaDocumentParser();
     private final DocumentSplitter splitter = DocumentSplitters.recursive(CHUNK_SIZE, CHUNK_OVERLAP);
+
+    /** 补上文档删除菜单权限 */
+    @PostConstruct
+    void ensureRemoveMenu() {
+        jdbc.update("""
+                insert ignore into sys_menu
+                (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms)
+                values (?, '文档删除', 21, 3, '', null, 'F', '0', '0', 'rag:document:remove')
+                """, REMOVE_MENU_ID);
+        jdbc.update("insert ignore into sys_role_menu (role_id, menu_id) values (?, ?)", ADMIN_ROLE_ID, REMOVE_MENU_ID);
+    }
 
     /** 查询知识库文档 */
     public List<KbDocumentVo> list() {
@@ -66,7 +83,7 @@ public class RagServiceImpl implements RagService {
         String originalName = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
         String suffix = suffix(originalName);
         if (!SUFFIXES.contains(suffix)) {
-            throw new IllegalArgumentException("只支持 txt、md、pdf、doc、docx、html");
+            throw new IllegalArgumentException("只支持 txt、md、pdf、doc、docx、ppt、pptx、html");
         }
         byte[] bytes;
         try {
@@ -100,6 +117,30 @@ public class RagServiceImpl implements RagService {
             throw new IllegalStateException(failureMessage(exception));
         }
         return toVo(document);
+    }
+
+    /** 删除文档、切片、向量库记录和对象存储文件 */
+    @Override
+    public void delete(Long docId) {
+        KbDocument document = required(docId);
+        List<KbChunk> chunks = chunkMapper.selectList(Wrappers.<KbChunk>lambdaQuery()
+                .select(KbChunk::getEmbeddingId)
+                .eq(KbChunk::getDocId, docId));
+        List<String> embeddingIds = chunks.stream()
+                .map(KbChunk::getEmbeddingId)
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
+        if (!embeddingIds.isEmpty()) {
+            embeddingStores.getObject().removeAll(embeddingIds);
+        }
+        chunkMapper.delete(Wrappers.<KbChunk>lambdaQuery().eq(KbChunk::getDocId, docId));
+        documentMapper.deleteById(docId);
+        try {
+            ossService.delete(document.getOssId());
+        } catch (RuntimeException ignored) {
+            // 桶文件删失败不回滚已清掉的向量和库记录。
+        }
     }
 
     /** 查询文档切片，可按正文搜索 */

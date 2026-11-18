@@ -157,6 +157,10 @@ export function uploadDocument(file: File) {
   return request<KbDocument>('/api/rag/documents', { method: 'POST', body })
 }
 
+export function deleteDocument(docId: string) {
+  return request<void>(`/api/rag/documents/${docId}`, { method: 'DELETE' })
+}
+
 export function listChunks(docId: string, keyword = '') {
   const query = keyword.trim() ? `?keyword=${encodeURIComponent(keyword.trim())}` : ''
   return request<KbChunkPage>(`/api/rag/documents/${docId}/chunks${query}`)
