@@ -8,6 +8,7 @@ import type { ChatSession } from '../api/types'
 import { safePath } from '../auth/path'
 import { loadProfile, login, logout, profile } from '../auth/session'
 import { token } from '../auth/token'
+import { renderMarkdown } from '../lib/markdown'
 import { errorText, formatShortTime } from '../lib/text'
 
 interface Turn {
@@ -366,9 +367,22 @@ function onKeydown(event: KeyboardEvent) {
           </div>
           <article v-for="(turn, index) in turns" :key="index" class="turn" :class="turn.role">
             <span v-if="turn.role === 'assistant'" class="turn-mark">KB</span>
-            <p class="bubble">
-              {{ turn.text }}<span v-if="pending && index === turns.length - 1 && turn.role === 'assistant'" class="caret"></span>
-            </p>
+            <div v-if="turn.role === 'assistant'" class="bubble markdown">
+              <div
+                v-if="pending && index === turns.length - 1 && !turn.text"
+                class="reply-wait"
+                aria-live="polite"
+              >
+                <span class="reply-wait-bars" aria-hidden="true">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
+                <span>正在查阅资料</span>
+              </div>
+              <div v-else class="markdown-body" v-html="renderMarkdown(turn.text)"></div>
+            </div>
+            <p v-else class="bubble">{{ turn.text }}</p>
             <span v-if="turn.role === 'user'" class="turn-mark">{{ displayName.slice(0, 1) || '我' }}</span>
           </article>
         </div>
