@@ -508,10 +508,12 @@ textarea {
   flex-direction: column;
   gap: 28px;
   box-sizing: border-box;
-  width: min(800px, 100%);
+  width: min(920px, 100%);
+  min-width: 0;
   min-height: 100%;
   margin: 0 auto;
   padding: 48px 32px 24px;
+  overflow-x: hidden;
 }
 
 .welcome {
@@ -569,16 +571,24 @@ textarea {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  max-width: min(100%, 44rem);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   animation: turn-in 220ms ease-out both;
 }
 
 .turn.user {
   align-self: flex-end;
+  width: fit-content;
+  max-width: min(82%, 44rem);
 }
 
 .turn.assistant {
   align-self: flex-start;
+  width: auto;
+  /* 给右侧用户头像留空，避免助手回复顶到头像同一竖线 */
+  max-width: calc(100% - 46px);
 }
 
 .turn-mark {
@@ -595,10 +605,6 @@ textarea {
   font-weight: 600;
 }
 
-.turn.user {
-  max-width: min(82%, 44rem);
-}
-
 .turn.user .turn-mark {
   background: #eaecf0;
   box-shadow: none;
@@ -609,11 +615,15 @@ textarea {
 
 .bubble {
   margin: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   padding: 12px 16px;
   font-size: 15px;
   line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 @keyframes turn-in {
@@ -710,13 +720,33 @@ textarea {
 }
 
 .turn.assistant .bubble {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
   padding: 3px 0;
+  overflow: hidden;
   background: transparent;
   color: #273449;
 }
 
 .bubble.markdown {
   white-space: normal;
+}
+
+.markdown-body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.markdown-body p,
+.markdown-body li,
+.markdown-body td,
+.markdown-body th {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .markdown-body > :first-child {
@@ -806,7 +836,7 @@ textarea {
 
 .markdown-body table {
   display: block;
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
@@ -819,13 +849,14 @@ textarea {
   border: 1px solid #dfe3eb;
   text-align: left;
   vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .markdown-body th {
   background: #f4f6fa;
   color: #344054;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .markdown-body tr:nth-child(even) td {
@@ -851,7 +882,7 @@ textarea {
   align-items: flex-end;
   gap: 12px;
   box-sizing: border-box;
-  width: min(800px, 100%);
+  width: min(920px, 100%);
   margin: 0 auto;
   padding: 10px 10px 10px 16px;
   background: rgba(255, 255, 255, 0.96);
