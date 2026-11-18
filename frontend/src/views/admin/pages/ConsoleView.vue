@@ -35,7 +35,7 @@ type TokenPeriodKey = 'day' | 'week' | 'month' | 'total'
 
 const PLOT_LEFT = 58
 const PLOT_RIGHT = 660
-const PLOT_TOP = 24
+const PLOT_TOP = 34
 const PLOT_BOTTOM = 180
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * 52
 const TYPE_COLORS = ['#5b55e7', '#16a3b6', '#e9a23b', '#e66f8d', '#58a67c', '#98a2b3']
@@ -112,13 +112,15 @@ const tokenAxis = computed(() => [1, 0.75, 0.5, 0.25, 0].map((ratio) => ({
 })))
 const hasTokenValues = computed(() => tokenBars.value.some((point) => point.value > 0))
 const tokenSegments = computed(() => {
-  const input = numberValue(overview.value?.inputTokenCount)
-  const output = numberValue(overview.value?.outputTokenCount)
-  const unclassified = Math.max(numberValue(overview.value?.tokenCount) - input - output, 0)
+  const counts = tokenCounts(
+    overview.value?.inputTokenCount,
+    overview.value?.outputTokenCount,
+    overview.value?.cacheHitTokenCount,
+  )
   return donutSegments([
-    { key: 'input', label: '输入 Token', value: input, color: '#5b55e7' },
-    { key: 'output', label: '输出 Token', value: output, color: '#16a3b6' },
-    { key: 'other', label: '未拆分 Token', value: unclassified, color: '#c5cad3' },
+    { key: 'input', label: '输入 Token', value: counts.input - counts.cache, color: '#5b55e7' },
+    { key: 'output', label: '输出 Token', value: counts.output, color: '#16a3b6' },
+    { key: 'cache', label: '缓存命中', value: counts.cache, color: '#e9a23b' },
   ])
 })
 const tokenPeriods = computed<Array<{ key: TokenPeriodKey; label: string }>>(() => [
@@ -141,20 +143,28 @@ const activeTokenFigure = computed(() => {
   }
   return figure(data?.tokenCount)
 })
+const activeTokenParts = computed(() => {
+  const data = overview.value
+  if (!data) {
+    return tokenCounts()
+  }
+  if (activeTokenPeriod.value === 'day') {
+    return tokenCounts(data.todayInputTokenCount, data.todayOutputTokenCount, data.todayCacheHitTokenCount)
+  }
+  if (activeTokenPeriod.value === 'week') {
+    return tokenCounts(data.weekInputTokenCount, data.weekOutputTokenCount, data.weekCacheHitTokenCount)
+  }
+  if (activeTokenPeriod.value === 'month') {
+    return tokenCounts(data.monthInputTokenCount, data.monthOutputTokenCount, data.monthCacheHitTokenCount)
+  }
+  return tokenCounts(data.inputTokenCount, data.outputTokenCount, data.cacheHitTokenCount)
+})
 const activeTokenNote = computed(() => {
   if (!overview.value) {
     return '已记录的模型实际用量'
   }
-  if (activeTokenPeriod.value === 'day') {
-    return '今日已记录的模型实际用量'
-  }
-  if (activeTokenPeriod.value === 'week') {
-    return '本周（周一起）已记录的模型实际用量'
-  }
-  if (activeTokenPeriod.value === 'month') {
-    return '本月（1 日起）已记录的模型实际用量'
-  }
-  return '累计已记录的模型实际用量'
+  const parts = activeTokenParts.value
+  return `输入 ${formatCount(parts.input)} · 输出 ${formatCount(parts.output)} · 缓存命中 ${formatCount(parts.cache)}`
 })
 function selectTokenPeriod(period: TokenPeriodKey) {
   activeTokenPeriod.value = period
@@ -188,6 +198,15 @@ const documentRows = computed(() => {
   const max = Math.max(...rows.map((document) => document.count), 0)
   return rows.map((document) => ({ ...document, ratio: max > 0 ? document.count / max : 0 }))
 })
+
+function tokenCounts(inputValue?: string | number | null, outputValue?: string | number | null, cacheValue?: string | number | null) {
+  const input = numberValue(inputValue)
+  return {
+    input,
+    output: numberValue(outputValue),
+    cache: Math.min(numberValue(cacheValue), input),
+  }
+}
 
 function numberValue(value: string | number | null | undefined) {
   const count = Number(value ?? 0)
@@ -460,6 +479,7 @@ onUnmounted(() => {
               <g v-for="point in tokenLinePoints" :key="point.key" class="token-point">
                 <circle :cx="point.x" :cy="point.y" r="9" class="token-point-hit" />
                 <circle :cx="point.x" :cy="point.y" :r="point.value > 0 ? 4 : 3" class="token-point-dot" />
+                <text v-if="point.value > 0" class="token-point-value" :x="point.x" :y="point.y - 12" text-anchor="middle">{{ point.text }}</text>
                 <title>{{ point.title }}</title>
               </g>
               <text v-if="overview && !hasTokenValues" class="token-empty-label" x="359" y="105" text-anchor="middle">暂无用量记录</text>
@@ -476,7 +496,7 @@ onUnmounted(() => {
           <figcaption class="console-chart-head">
             <div>
               <h2>Token 构成</h2>
-              <p>全部已记录用量的输入与输出占比</p>
+              <p>缓存命中从输入中拆出，三项合计为总 Token</p>
             </div>
           </figcaption>
           <div class="donut-layout">

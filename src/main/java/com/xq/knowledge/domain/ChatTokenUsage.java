@@ -20,6 +20,8 @@ public class ChatTokenUsage {
     private Integer inputTokens;
     /** 输出 token */
     private Integer outputTokens;
+    /** 输入里命中缓存的 token，已包含在输入中 */
+    private Integer cacheHitTokens;
     /** 本次合计 token */
     private Integer totalTokens;
     /** 记录时间 */

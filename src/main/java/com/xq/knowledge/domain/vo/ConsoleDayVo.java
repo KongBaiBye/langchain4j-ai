@@ -23,6 +23,10 @@ public record ConsoleDayVo(
         /**
          * 当天输出 token
          */
-        long outputTokens
+        long outputTokens,
+        /**
+         * 当天输入里命中缓存的 token
+         */
+        long cacheHitTokens
 ) {
 }

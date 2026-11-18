@@ -137,6 +137,7 @@ export interface ConsoleDay {
   tokens: string
   inputTokens?: string
   outputTokens?: string
+  cacheHitTokens?: string
 }
 
 export interface ConsoleType {
@@ -164,9 +165,19 @@ export interface ConsoleOverview {
   questionCount: string
   inputTokenCount?: string
   outputTokenCount?: string
+  cacheHitTokenCount?: string
   todayTokenCount?: string
+  todayInputTokenCount?: string
+  todayOutputTokenCount?: string
+  todayCacheHitTokenCount?: string
   weekTokenCount?: string
+  weekInputTokenCount?: string
+  weekOutputTokenCount?: string
+  weekCacheHitTokenCount?: string
   monthTokenCount?: string
+  monthInputTokenCount?: string
+  monthOutputTokenCount?: string
+  monthCacheHitTokenCount?: string
   recentDays?: ConsoleDay[]
   documentTypes?: ConsoleType[]
   documents?: ConsoleDocument[]

@@ -53,17 +53,57 @@ public record ConsoleOverviewVo(
          */
         long outputTokenCount,
         /**
+         * 全部已记录的缓存命中 token，包含在输入里
+         */
+        long cacheHitTokenCount,
+        /**
          * 今日已记录 token
          */
         long todayTokenCount,
+        /**
+         * 今日输入 token
+         */
+        long todayInputTokenCount,
+        /**
+         * 今日输出 token
+         */
+        long todayOutputTokenCount,
+        /**
+         * 今日缓存命中 token
+         */
+        long todayCacheHitTokenCount,
         /**
          * 本周（周一至今）已记录 token
          */
         long weekTokenCount,
         /**
+         * 本周输入 token
+         */
+        long weekInputTokenCount,
+        /**
+         * 本周输出 token
+         */
+        long weekOutputTokenCount,
+        /**
+         * 本周缓存命中 token
+         */
+        long weekCacheHitTokenCount,
+        /**
          * 本月（1 日至今）已记录 token
          */
         long monthTokenCount,
+        /**
+         * 本月输入 token
+         */
+        long monthInputTokenCount,
+        /**
+         * 本月输出 token
+         */
+        long monthOutputTokenCount,
+        /**
+         * 本月缓存命中 token
+         */
+        long monthCacheHitTokenCount,
         /**
          * 最近 7 天，含今天，从早到晚
          */

@@ -62,7 +62,7 @@ public class ConsoleServiceImpl implements ConsoleService {
         List<KbDocument> documents = documentMapper.selectList(Wrappers.<KbDocument>lambdaQuery()
                 .select(KbDocument::getOriginalName, KbDocument::getFileSuffix,
                         KbDocument::getFileSize, KbDocument::getChunkCount));
-        long[] tokenParts = tokenParts();
+        TokenParts tokens = tokenParts();
         return new ConsoleOverviewVo(
                 now,
                 count(chunkMapper.selectCount(Wrappers.<KbChunk>lambdaQuery())),
@@ -75,11 +75,21 @@ public class ConsoleServiceImpl implements ConsoleService {
                 count(userMapper.selectCount(Wrappers.<SysUser>lambdaQuery())),
                 count(sessionMapper.selectCount(Wrappers.<ChatSession>lambdaQuery())),
                 savedQuestions(),
-                tokenParts[0],
-                tokenParts[1],
-                tokenParts[2],
-                tokenParts[3],
-                tokenParts[4],
+                tokens.input(),
+                tokens.output(),
+                tokens.cacheHit(),
+                tokens.todayTotal(),
+                tokens.todayInput(),
+                tokens.todayOutput(),
+                tokens.todayCacheHit(),
+                tokens.weekTotal(),
+                tokens.weekInput(),
+                tokens.weekOutput(),
+                tokens.weekCacheHit(),
+                tokens.monthTotal(),
+                tokens.monthInput(),
+                tokens.monthOutput(),
+                tokens.monthCacheHit(),
                 recentDays(today),
                 documentTypes(documents),
                 documentRanking(documents)
@@ -94,13 +104,14 @@ public class ConsoleServiceImpl implements ConsoleService {
         List<ConsoleDayVo> days = new ArrayList<>(7);
         for (int offset = 6; offset >= 0; offset--) {
             LocalDate day = today.minusDays(offset);
-            long[] tokenParts = tokens.getOrDefault(day, new long[3]);
+            long[] tokenParts = tokens.getOrDefault(day, new long[4]);
             days.add(new ConsoleDayVo(
                     day,
                     sessions.getOrDefault(day, 0L),
                     tokenParts[0],
                     tokenParts[1],
-                    tokenParts[2]
+                    tokenParts[2],
+                    tokenParts[3]
             ));
         }
         return days;
@@ -120,26 +131,28 @@ public class ConsoleServiceImpl implements ConsoleService {
         return counts;
     }
 
-    /** 按记录日期合计提问消耗的 token，数组依次为总量、输入和输出。 */
+    /** 按记录日期合计提问消耗的 token，数组依次为总量、输入、输出和缓存命中。 */
     private Map<LocalDate, long[]> tokensByDay(LocalDateTime start) {
         Map<LocalDate, long[]> counts = new HashMap<>();
         for (ChatTokenUsage usage : usageMapper.selectList(Wrappers.<ChatTokenUsage>lambdaQuery()
                 .select(ChatTokenUsage::getCreateTime, ChatTokenUsage::getTotalTokens,
-                        ChatTokenUsage::getInputTokens, ChatTokenUsage::getOutputTokens)
+                        ChatTokenUsage::getInputTokens, ChatTokenUsage::getOutputTokens,
+                        ChatTokenUsage::getCacheHitTokens)
                 .ge(ChatTokenUsage::getCreateTime, start))) {
             if (usage.getCreateTime() == null) {
                 continue;
             }
-            long[] parts = counts.computeIfAbsent(usage.getCreateTime().toLocalDate(), key -> new long[3]);
+            long[] parts = counts.computeIfAbsent(usage.getCreateTime().toLocalDate(), key -> new long[4]);
             parts[0] += number(usage.getTotalTokens());
             parts[1] += number(usage.getInputTokens());
             parts[2] += number(usage.getOutputTokens());
+            parts[3] += number(usage.getCacheHitTokens());
         }
         return counts;
     }
 
-    /** Token 的输入、输出和今日、本周、本月合计。 */
-    private long[] tokenParts() {
+    /** 输入、输出、缓存命中，以及今日、本周、本月的同样拆分。 */
+    private TokenParts tokenParts() {
         LocalDate today = LocalDate.now();
         LocalDateTime weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay();
         LocalDateTime monthStart = today.withDayOfMonth(1).atStartOfDay();
@@ -150,20 +163,77 @@ public class ConsoleServiceImpl implements ConsoleService {
         List<Map<String, Object>> rows = usageMapper.selectMaps(Wrappers.<ChatTokenUsage>query()
                 .select("ifnull(sum(input_tokens), 0) as input_tokens",
                         "ifnull(sum(output_tokens), 0) as output_tokens",
-                        "ifnull(sum(case when create_time >= '" + dayStartSql + "' then total_tokens else 0 end), 0) as today_tokens",
-                        "ifnull(sum(case when create_time >= '" + weekStartSql + "' then total_tokens else 0 end), 0) as week_tokens",
-                        "ifnull(sum(case when create_time >= '" + monthStartSql + "' then total_tokens else 0 end), 0) as month_tokens"));
+                        "ifnull(sum(cache_hit_tokens), 0) as cache_hit_tokens",
+                        periodSum("total_tokens", dayStartSql, "today_tokens"),
+                        periodSum("input_tokens", dayStartSql, "today_input_tokens"),
+                        periodSum("output_tokens", dayStartSql, "today_output_tokens"),
+                        periodSum("cache_hit_tokens", dayStartSql, "today_cache_hit_tokens"),
+                        periodSum("total_tokens", weekStartSql, "week_tokens"),
+                        periodSum("input_tokens", weekStartSql, "week_input_tokens"),
+                        periodSum("output_tokens", weekStartSql, "week_output_tokens"),
+                        periodSum("cache_hit_tokens", weekStartSql, "week_cache_hit_tokens"),
+                        periodSum("total_tokens", monthStartSql, "month_tokens"),
+                        periodSum("input_tokens", monthStartSql, "month_input_tokens"),
+                        periodSum("output_tokens", monthStartSql, "month_output_tokens"),
+                        periodSum("cache_hit_tokens", monthStartSql, "month_cache_hit_tokens")));
         if (rows.isEmpty() || rows.get(0) == null) {
-            return new long[5];
+            return new TokenParts(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
         Map<String, Object> row = rows.get(0);
-        return new long[]{
-                number(row.get("input_tokens")),
-                number(row.get("output_tokens")),
-                number(row.get("today_tokens")),
-                number(row.get("week_tokens")),
-                number(row.get("month_tokens"))
-        };
+        return new TokenParts(
+                column(row, "input_tokens"),
+                column(row, "output_tokens"),
+                column(row, "cache_hit_tokens"),
+                column(row, "today_tokens"),
+                column(row, "today_input_tokens"),
+                column(row, "today_output_tokens"),
+                column(row, "today_cache_hit_tokens"),
+                column(row, "week_tokens"),
+                column(row, "week_input_tokens"),
+                column(row, "week_output_tokens"),
+                column(row, "week_cache_hit_tokens"),
+                column(row, "month_tokens"),
+                column(row, "month_input_tokens"),
+                column(row, "month_output_tokens"),
+                column(row, "month_cache_hit_tokens")
+        );
+    }
+
+    /** 某一天及之后的 token 列合计。 */
+    private static String periodSum(String column, String start, String alias) {
+        return "ifnull(sum(case when create_time >= '" + start + "' then " + column + " else 0 end), 0) as " + alias;
+    }
+
+    private static long column(Map<String, Object> row, String key) {
+        Object value = row.get(key);
+        if (value == null) {
+            for (Map.Entry<String, Object> entry : row.entrySet()) {
+                if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(key)) {
+                    value = entry.getValue();
+                    break;
+                }
+            }
+        }
+        return number(value);
+    }
+
+    private record TokenParts(
+            long input,
+            long output,
+            long cacheHit,
+            long todayTotal,
+            long todayInput,
+            long todayOutput,
+            long todayCacheHit,
+            long weekTotal,
+            long weekInput,
+            long weekOutput,
+            long weekCacheHit,
+            long monthTotal,
+            long monthInput,
+            long monthOutput,
+            long monthCacheHit
+    ) {
     }
 
     /** MySQL 兼容的 datetime 条件值。 */

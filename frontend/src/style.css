@@ -1486,6 +1486,13 @@ textarea {
   transition: r 150ms ease;
 }
 
+.token-point-value {
+  fill: #475467;
+  font-family: var(--el-font-family);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
 .token-point:hover .token-point-dot {
   r: 6;
 }
