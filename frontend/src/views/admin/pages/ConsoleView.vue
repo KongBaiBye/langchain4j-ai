@@ -82,11 +82,20 @@ const averageChunks = computed(() => {
   return (numberValue(overview.value.chunkCount) / documents).toFixed(1)
 })
 const sessionBars = computed(() => chartPoints(overview.value?.recentDays, 'sessions', '个会话'))
+const followUpBars = computed(() => chartPoints(overview.value?.recentDays, 'followUps', '条待人工'))
 const tokenBars = computed(() => chartPoints(overview.value?.recentDays, 'tokens', 'token'))
 const sessionSummary = computed(() => chartSummary('近 7 日会话', sessionBars.value))
+const followUpSummary = computed(() => chartSummary('近 7 日待人工', followUpBars.value))
 const tokenSummary = computed(() => chartSummary('近 7 日 Token', tokenBars.value))
 const sessionWeekTotal = computed(() => sumPoints(sessionBars.value))
+const followUpWeekTotal = computed(() => sumPoints(followUpBars.value))
 const tokenWeekTotal = computed(() => sumPoints(tokenBars.value))
+const followUpNote = computed(() => {
+  if (!overview.value) {
+    return '知识库答不上来时登记的人工跟进'
+  }
+  return `今日未解决 ${formatCount(overview.value.todayFollowUpCount ?? 0)} · 仅统计未解决`
+})
 const tokenWeekAverage = computed(() => Math.round(tokenWeekTotal.value / 7))
 const tokenMax = computed(() => niceCeiling(Math.max(...tokenBars.value.map((point) => point.value), 0)))
 const tokenLinePoints = computed<TokenLinePoint[]>(() => {
@@ -228,7 +237,7 @@ function formatPercent(ratio: number) {
   return `${Math.round(ratio * 100)}%`
 }
 
-function chartPoints(days: ConsoleDay[] | undefined, key: 'sessions' | 'tokens', unit: string): ChartPoint[] {
+function chartPoints(days: ConsoleDay[] | undefined, key: 'sessions' | 'tokens' | 'followUps', unit: string): ChartPoint[] {
   const loaded = Boolean(days && days.length > 0)
   const rows = loaded && days ? days : emptyWeek()
   const values = rows.map((row) => numberValue(row[key]))
@@ -293,7 +302,7 @@ function emptyWeek(): ConsoleDay[] {
   const days: ConsoleDay[] = []
   for (let offset = 6; offset >= 0; offset -= 1) {
     const date = new Date(end.getFullYear(), end.getMonth(), end.getDate() - offset)
-    days.push({ day: isoDay(date), sessions: '0', tokens: '0' })
+    days.push({ day: isoDay(date), sessions: '0', tokens: '0', followUps: '0' })
   }
   return days
 }
@@ -409,6 +418,16 @@ onUnmounted(() => {
           <strong class="console-figure">{{ figure(overview?.todaySessionCount) }}</strong>
           <p>{{ sessionNote }}</p>
         </article>
+        <article class="metric-card tone-rose">
+          <div class="metric-top">
+            <h2>待人工</h2>
+            <span class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 7h8M8 12h5M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" /></svg>
+            </span>
+          </div>
+          <strong class="console-figure">{{ figure(overview?.followUpCount) }}</strong>
+          <p>{{ followUpNote }}</p>
+        </article>
         <article class="metric-card token-card tone-amber">
           <div class="metric-top">
             <h2>Token</h2>
@@ -445,6 +464,25 @@ onUnmounted(() => {
           </figcaption>
           <ol class="console-bars">
             <li v-for="point in sessionBars" :key="point.key" :title="point.title">
+              <span class="console-bar-slot">
+                <span v-if="point.loaded && point.value > 0" class="console-bar-value">{{ point.text }}</span>
+                <span class="console-bar" :class="{ empty: point.loaded && point.value === 0 }" :style="{ '--h': point.ratio }"></span>
+              </span>
+              <span class="console-tick">{{ point.label }}</span>
+            </li>
+          </ol>
+        </figure>
+
+        <figure class="console-chart followups" :aria-label="followUpSummary">
+          <figcaption class="console-chart-head">
+            <div>
+              <h2>近 7 日待人工</h2>
+              <p>按登记日期统计未解决的人工跟进</p>
+            </div>
+            <span class="console-chart-summary"><strong>{{ formatCount(followUpWeekTotal) }}</strong>7 日合计</span>
+          </figcaption>
+          <ol class="console-bars followup-bars">
+            <li v-for="point in followUpBars" :key="point.key" :title="point.title">
               <span class="console-bar-slot">
                 <span v-if="point.loaded && point.value > 0" class="console-bar-value">{{ point.text }}</span>
                 <span class="console-bar" :class="{ empty: point.loaded && point.value === 0 }" :style="{ '--h': point.ratio }"></span>

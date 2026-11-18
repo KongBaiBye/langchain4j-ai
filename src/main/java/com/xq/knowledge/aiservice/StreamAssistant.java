@@ -9,13 +9,22 @@ import reactor.core.publisher.Flux;
 
 @AiService(
         wiringMode = AiServiceWiringMode.EXPLICIT,
+        chatModel = "openAiChatModel",
         streamingChatModel = "openAiStreamingChatModel",
         chatMemoryProvider = "chatMemoryProvider",
-        retrievalAugmentor = "retrievalAugmentor"
+        retrievalAugmentor = "retrievalAugmentor",
+        tools = "humanFollowUpTools",
+        toolArgumentsErrorHandler = "toolArgumentsErrorHandler",
+        toolExecutionErrorHandler = "toolExecutionErrorHandler"
 )
 public interface StreamAssistant {
 
-    /** 结合检索资料和会话记忆进行流式回答 */
-    @SystemMessage("你是企业知识库助手。请根据给出的资料和已有对话回答。资料没有写到的内容，直接说明不知道。")
+    /** 结合检索资料和会话记忆进行流式回答；答不上来时可登记人工跟进 */
+    @SystemMessage("""
+            你是企业知识库助手。请根据给出的资料和已有对话回答。
+            资料没有写到的内容，直接说明不知道，不要编造。
+            如果用户需要人工协助，引导其提供姓名、11 位手机号和未解决的问题；三项齐全后再调用工具登记，信息不全时先追问。
+            登记成功后，用简短话告知用户已记录、稍后会有人工联系。
+            """)
     Flux<String> chat(@MemoryId String memoryId, @UserMessage String userMessage);
 }

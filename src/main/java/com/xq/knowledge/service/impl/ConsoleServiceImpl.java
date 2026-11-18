@@ -2,6 +2,7 @@ package com.xq.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xq.knowledge.common.TokenEstimate;
+import com.xq.knowledge.domain.ChatFollowUp;
 import com.xq.knowledge.domain.ChatMemory;
 import com.xq.knowledge.domain.ChatSession;
 import com.xq.knowledge.domain.ChatTokenUsage;
@@ -13,6 +14,7 @@ import com.xq.knowledge.domain.vo.ConsoleDayVo;
 import com.xq.knowledge.domain.vo.ConsoleDocumentVo;
 import com.xq.knowledge.domain.vo.ConsoleOverviewVo;
 import com.xq.knowledge.domain.vo.ConsoleTypeVo;
+import com.xq.knowledge.mapper.ChatFollowUpMapper;
 import com.xq.knowledge.mapper.ChatMemoryMapper;
 import com.xq.knowledge.mapper.ChatSessionMapper;
 import com.xq.knowledge.mapper.ChatTokenUsageMapper;
@@ -49,6 +51,7 @@ public class ConsoleServiceImpl implements ConsoleService {
     private final ChatSessionMapper sessionMapper;
     private final ChatMemoryMapper chatMemoryMapper;
     private final ChatTokenUsageMapper usageMapper;
+    private final ChatFollowUpMapper followUpMapper;
     private final SysOssMapper ossMapper;
     private final SysUserMapper userMapper;
     private final RedisChatMemoryStore chatMemoryStore;
@@ -75,6 +78,11 @@ public class ConsoleServiceImpl implements ConsoleService {
                 count(userMapper.selectCount(Wrappers.<SysUser>lambdaQuery())),
                 count(sessionMapper.selectCount(Wrappers.<ChatSession>lambdaQuery())),
                 savedQuestions(),
+                count(followUpMapper.selectCount(Wrappers.<ChatFollowUp>lambdaQuery()
+                        .eq(ChatFollowUp::getStatus, "0"))),
+                count(followUpMapper.selectCount(Wrappers.<ChatFollowUp>lambdaQuery()
+                        .eq(ChatFollowUp::getStatus, "0")
+                        .ge(ChatFollowUp::getCreateTime, today.atStartOfDay()))),
                 tokens.input(),
                 tokens.output(),
                 tokens.cacheHit(),
@@ -101,6 +109,7 @@ public class ConsoleServiceImpl implements ConsoleService {
         LocalDateTime start = today.minusDays(6).atStartOfDay();
         Map<LocalDate, Long> sessions = sessionsByDay(start);
         Map<LocalDate, long[]> tokens = tokensByDay(start);
+        Map<LocalDate, Long> followUps = followUpsByDay(start);
         List<ConsoleDayVo> days = new ArrayList<>(7);
         for (int offset = 6; offset >= 0; offset--) {
             LocalDate day = today.minusDays(offset);
@@ -111,10 +120,26 @@ public class ConsoleServiceImpl implements ConsoleService {
                     tokenParts[0],
                     tokenParts[1],
                     tokenParts[2],
-                    tokenParts[3]
+                    tokenParts[3],
+                    followUps.getOrDefault(day, 0L)
             ));
         }
         return days;
+    }
+
+    /** 按登记日期统计待人工解答 */
+    private Map<LocalDate, Long> followUpsByDay(LocalDateTime start) {
+        Map<LocalDate, Long> counts = new HashMap<>();
+        for (ChatFollowUp followUp : followUpMapper.selectList(Wrappers.<ChatFollowUp>lambdaQuery()
+                .select(ChatFollowUp::getCreateTime)
+                .eq(ChatFollowUp::getStatus, "0")
+                .ge(ChatFollowUp::getCreateTime, start))) {
+            if (followUp.getCreateTime() == null) {
+                continue;
+            }
+            counts.merge(followUp.getCreateTime().toLocalDate(), 1L, Long::sum);
+        }
+        return counts;
     }
 
     /** 按最后往来的日期统计会话 */

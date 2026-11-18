@@ -45,6 +45,14 @@ public record ConsoleOverviewVo(
          */
         long questionCount,
         /**
+         * 待人工解答登记总数
+         */
+        long followUpCount,
+        /**
+         * 今日待人工解答登记数
+         */
+        long todayFollowUpCount,
+        /**
          * 全部已记录的输入 token
          */
         long inputTokenCount,

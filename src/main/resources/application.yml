@@ -26,6 +26,12 @@ langchain4j:
       port: 16379
       dimension: 1024
   open-ai:
+    chat-model:
+      api-key: ${DEEP_SEEK_API_KEY}
+      base-url: https://api.deepseek.com
+      model-name: deepseek-flash
+      log-requests: true
+      log-responses: true
     streaming-chat-model:
       api-key: ${DEEP_SEEK_API_KEY}
       base-url: https://api.deepseek.com

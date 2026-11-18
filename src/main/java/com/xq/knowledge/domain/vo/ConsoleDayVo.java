@@ -27,6 +27,10 @@ public record ConsoleDayVo(
         /**
          * 当天输入里命中缓存的 token
          */
-        long cacheHitTokens
+        long cacheHitTokens,
+        /**
+         * 当天登记的待人工解答数
+         */
+        long followUps
 ) {
 }

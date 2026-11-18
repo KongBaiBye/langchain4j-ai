@@ -138,6 +138,7 @@ export interface ConsoleDay {
   inputTokens?: string
   outputTokens?: string
   cacheHitTokens?: string
+  followUps?: string
 }
 
 export interface ConsoleType {
@@ -152,6 +153,16 @@ export interface ConsoleDocument {
   chunkCount: string
 }
 
+export interface ChatFollowUp {
+  followUpId: string
+  memoryId: string
+  contactName: string
+  phone: string
+  question: string
+  status: string
+  createTime: string
+}
+
 export interface ConsoleOverview {
   serverTime: string
   chunkCount: string
@@ -163,6 +174,8 @@ export interface ConsoleOverview {
   userCount: string
   sessionCount: string
   questionCount: string
+  followUpCount?: string
+  todayFollowUpCount?: string
   inputTokenCount?: string
   outputTokenCount?: string
   cacheHitTokenCount?: string

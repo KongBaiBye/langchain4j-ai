@@ -87,11 +87,14 @@ insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (22, '文档上传', 21, 1, '', null, 'F', '0', '0', 'rag:document:upload'),
 (23, '查看切片', 21, 2, '', null, 'F', '0', '0', 'rag:chunk:list');
 
+insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
+(24, '待人工', 0, 4, 'follow-up', 'FollowUpView', 'C', '0', '0', 'chat:followUp:list');
+
 insert ignore into sys_role_menu (role_id, menu_id) values
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7),
 (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15),
 (1, 16), (1, 17), (1, 18), (1, 19), (1, 20),
-(1, 21), (1, 22), (1, 23);
+(1, 21), (1, 22), (1, 23), (1, 24);
 
 create table if not exists sys_oss (
     oss_id bigint not null comment '文件主键',

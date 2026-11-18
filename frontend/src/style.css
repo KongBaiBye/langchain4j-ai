@@ -1304,7 +1304,7 @@ textarea {
 }
 
 .console-primary {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .metric-card {
@@ -1357,6 +1357,13 @@ textarea {
   --metric-soft: #fff4df;
   --metric-border: #eed9b6;
   --metric-wash: rgba(233, 162, 59, 0.055);
+}
+
+.tone-rose {
+  --metric-color: #c24b6e;
+  --metric-soft: #fdeef3;
+  --metric-border: #f0c9d6;
+  --metric-wash: rgba(230, 111, 141, 0.06);
 }
 
 .metric-top {
@@ -1480,6 +1487,15 @@ textarea {
 .console-charts {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 4px;
+}
+
+.console-chart.tokens {
+  grid-column: 1 / -1;
+}
+
+.followup-bars .console-bar:not(.empty) {
+  background: linear-gradient(180deg, #f08aa7, #e66f8d);
+  box-shadow: 0 5px 12px rgba(230, 111, 141, 0.14);
 }
 
 .console-chart {

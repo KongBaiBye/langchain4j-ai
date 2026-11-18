@@ -1,6 +1,6 @@
 import { failureMessage, request } from './http'
 import { expireLogin, token } from '../auth/token'
-import type { ConsoleOverview, KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
+import type { ChatFollowUp, ConsoleOverview, KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
 
 export function listUsers() {
   return request<UserItem[]>('/api/system/users')
@@ -134,6 +134,17 @@ export function deleteOss(ossId: string) {
 
 export function consoleOverview() {
   return request<ConsoleOverview>('/api/console/overview')
+}
+
+export function listFollowUps() {
+  return request<ChatFollowUp[]>('/api/chat/follow-ups')
+}
+
+export function updateFollowUpStatus(followUpId: string, status: string) {
+  return request<void>(`/api/chat/follow-ups/${followUpId}/status`, {
+    method: 'PUT',
+    body: JSON.stringify({ status }),
+  })
 }
 
 export function listDocuments() {
