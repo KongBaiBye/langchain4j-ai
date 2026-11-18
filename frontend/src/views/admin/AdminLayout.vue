@@ -43,7 +43,7 @@ function onAccountCommand(command: string) {
 
 <template>
   <el-container class="admin-shell">
-    <el-aside class="admin-aside" width="220px">
+    <el-aside class="admin-aside" width="232px">
       <div class="admin-logo">
         <span class="mark">KB</span>
         <span>管理后台</span>

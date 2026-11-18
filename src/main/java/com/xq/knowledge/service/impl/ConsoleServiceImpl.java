@@ -10,7 +10,9 @@ import com.xq.knowledge.domain.KbDocument;
 import com.xq.knowledge.domain.SysOss;
 import com.xq.knowledge.domain.SysUser;
 import com.xq.knowledge.domain.vo.ConsoleDayVo;
+import com.xq.knowledge.domain.vo.ConsoleDocumentVo;
 import com.xq.knowledge.domain.vo.ConsoleOverviewVo;
+import com.xq.knowledge.domain.vo.ConsoleTypeVo;
 import com.xq.knowledge.mapper.ChatMemoryMapper;
 import com.xq.knowledge.mapper.ChatSessionMapper;
 import com.xq.knowledge.mapper.ChatTokenUsageMapper;
@@ -25,12 +27,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Slf4j
@@ -53,19 +59,30 @@ public class ConsoleServiceImpl implements ConsoleService {
     public ConsoleOverviewVo overview() {
         LocalDateTime now = LocalDateTime.now();
         LocalDate today = now.toLocalDate();
+        List<KbDocument> documents = documentMapper.selectList(Wrappers.<KbDocument>lambdaQuery()
+                .select(KbDocument::getOriginalName, KbDocument::getFileSuffix,
+                        KbDocument::getFileSize, KbDocument::getChunkCount));
+        long[] tokenParts = tokenParts();
         return new ConsoleOverviewVo(
                 now,
                 count(chunkMapper.selectCount(Wrappers.<KbChunk>lambdaQuery())),
                 count(sessionMapper.selectCount(Wrappers.<ChatSession>lambdaQuery()
                         .ge(ChatSession::getUpdateTime, today.atStartOfDay()))),
                 chatTokenUsageService.total(),
-                count(documentMapper.selectCount(Wrappers.<KbDocument>lambdaQuery())),
+                documents.size(),
                 count(ossMapper.selectCount(Wrappers.<SysOss>lambdaQuery())),
                 fileBytes(),
                 count(userMapper.selectCount(Wrappers.<SysUser>lambdaQuery())),
                 count(sessionMapper.selectCount(Wrappers.<ChatSession>lambdaQuery())),
                 savedQuestions(),
-                recentDays(today)
+                tokenParts[0],
+                tokenParts[1],
+                tokenParts[2],
+                tokenParts[3],
+                tokenParts[4],
+                recentDays(today),
+                documentTypes(documents),
+                documentRanking(documents)
         );
     }
 
@@ -73,14 +90,17 @@ public class ConsoleServiceImpl implements ConsoleService {
     private List<ConsoleDayVo> recentDays(LocalDate today) {
         LocalDateTime start = today.minusDays(6).atStartOfDay();
         Map<LocalDate, Long> sessions = sessionsByDay(start);
-        Map<LocalDate, Long> tokens = tokensByDay(start);
+        Map<LocalDate, long[]> tokens = tokensByDay(start);
         List<ConsoleDayVo> days = new ArrayList<>(7);
         for (int offset = 6; offset >= 0; offset--) {
             LocalDate day = today.minusDays(offset);
+            long[] tokenParts = tokens.getOrDefault(day, new long[3]);
             days.add(new ConsoleDayVo(
                     day,
                     sessions.getOrDefault(day, 0L),
-                    tokens.getOrDefault(day, 0L)
+                    tokenParts[0],
+                    tokenParts[1],
+                    tokenParts[2]
             ));
         }
         return days;
@@ -100,19 +120,97 @@ public class ConsoleServiceImpl implements ConsoleService {
         return counts;
     }
 
-    /** 按记录日期合计提问消耗的 token */
-    private Map<LocalDate, Long> tokensByDay(LocalDateTime start) {
-        Map<LocalDate, Long> counts = new HashMap<>();
+    /** 按记录日期合计提问消耗的 token，数组依次为总量、输入和输出。 */
+    private Map<LocalDate, long[]> tokensByDay(LocalDateTime start) {
+        Map<LocalDate, long[]> counts = new HashMap<>();
         for (ChatTokenUsage usage : usageMapper.selectList(Wrappers.<ChatTokenUsage>lambdaQuery()
-                .select(ChatTokenUsage::getCreateTime, ChatTokenUsage::getTotalTokens)
+                .select(ChatTokenUsage::getCreateTime, ChatTokenUsage::getTotalTokens,
+                        ChatTokenUsage::getInputTokens, ChatTokenUsage::getOutputTokens)
                 .ge(ChatTokenUsage::getCreateTime, start))) {
             if (usage.getCreateTime() == null) {
                 continue;
             }
-            long tokens = usage.getTotalTokens() == null ? 0L : usage.getTotalTokens();
-            counts.merge(usage.getCreateTime().toLocalDate(), tokens, Long::sum);
+            long[] parts = counts.computeIfAbsent(usage.getCreateTime().toLocalDate(), key -> new long[3]);
+            parts[0] += number(usage.getTotalTokens());
+            parts[1] += number(usage.getInputTokens());
+            parts[2] += number(usage.getOutputTokens());
         }
         return counts;
+    }
+
+    /** Token 的输入、输出和今日、本周、本月合计。 */
+    private long[] tokenParts() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay();
+        LocalDateTime monthStart = today.withDayOfMonth(1).atStartOfDay();
+        LocalDateTime dayStart = today.atStartOfDay();
+        String dayStartSql = sqlTime(dayStart);
+        String weekStartSql = sqlTime(weekStart);
+        String monthStartSql = sqlTime(monthStart);
+        List<Map<String, Object>> rows = usageMapper.selectMaps(Wrappers.<ChatTokenUsage>query()
+                .select("ifnull(sum(input_tokens), 0) as input_tokens",
+                        "ifnull(sum(output_tokens), 0) as output_tokens",
+                        "ifnull(sum(case when create_time >= '" + dayStartSql + "' then total_tokens else 0 end), 0) as today_tokens",
+                        "ifnull(sum(case when create_time >= '" + weekStartSql + "' then total_tokens else 0 end), 0) as week_tokens",
+                        "ifnull(sum(case when create_time >= '" + monthStartSql + "' then total_tokens else 0 end), 0) as month_tokens"));
+        if (rows.isEmpty() || rows.get(0) == null) {
+            return new long[5];
+        }
+        Map<String, Object> row = rows.get(0);
+        return new long[]{
+                number(row.get("input_tokens")),
+                number(row.get("output_tokens")),
+                number(row.get("today_tokens")),
+                number(row.get("week_tokens")),
+                number(row.get("month_tokens"))
+        };
+    }
+
+    /** MySQL 兼容的 datetime 条件值。 */
+    private static String sqlTime(LocalDateTime value) {
+        return value.toString().replace('T', ' ');
+    }
+
+    /** 按文件后缀汇总当前知识库文档。 */
+    private List<ConsoleTypeVo> documentTypes(List<KbDocument> documents) {
+        Map<String, Long> counts = new HashMap<>();
+        for (KbDocument document : documents) {
+            counts.merge(documentType(document), 1L, Long::sum);
+        }
+        return counts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .map(entry -> new ConsoleTypeVo(entry.getKey(), entry.getValue()))
+                .toList();
+    }
+
+    /** 切片量最多的 6 篇当前文档，用于横向对比。 */
+    private List<ConsoleDocumentVo> documentRanking(List<KbDocument> documents) {
+        return documents.stream()
+                .sorted(Comparator.comparingLong(ConsoleServiceImpl::chunkCount).reversed()
+                        .thenComparing(document -> document.getOriginalName() == null ? "" : document.getOriginalName()))
+                .limit(6)
+                .map(document -> new ConsoleDocumentVo(
+                        document.getOriginalName() == null || document.getOriginalName().isBlank()
+                                ? "未命名文档" : document.getOriginalName(),
+                        documentType(document),
+                        number(document.getFileSize()),
+                        chunkCount(document)))
+                .toList();
+    }
+
+    private static String documentType(KbDocument document) {
+        String suffix = document.getFileSuffix();
+        if (suffix == null || suffix.isBlank()) {
+            return "未标注";
+        }
+        String normalized = suffix.trim();
+        return normalized.startsWith(".") ? normalized.substring(1).toUpperCase(Locale.ROOT)
+                : normalized.toUpperCase(Locale.ROOT);
+    }
+
+    private static long chunkCount(KbDocument document) {
+        return document.getChunkCount() == null ? 0L : Math.max(document.getChunkCount(), 0);
     }
 
     /** 数据库里的对话加上 Redis 中更新的副本，只数提问条数 */
@@ -143,6 +241,10 @@ public class ConsoleServiceImpl implements ConsoleService {
             return 0;
         }
         return ((Number) rows.get(0)).longValue();
+    }
+
+    private static long number(Object value) {
+        return value instanceof Number number ? number.longValue() : 0L;
     }
 
     private static long count(Long value) {

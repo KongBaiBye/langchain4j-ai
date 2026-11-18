@@ -135,6 +135,20 @@ export interface ConsoleDay {
   day: string
   sessions: string
   tokens: string
+  inputTokens?: string
+  outputTokens?: string
+}
+
+export interface ConsoleType {
+  type: string
+  count: string
+}
+
+export interface ConsoleDocument {
+  originalName: string
+  fileSuffix: string
+  fileSize: string
+  chunkCount: string
 }
 
 export interface ConsoleOverview {
@@ -148,7 +162,14 @@ export interface ConsoleOverview {
   userCount: string
   sessionCount: string
   questionCount: string
+  inputTokenCount?: string
+  outputTokenCount?: string
+  todayTokenCount?: string
+  weekTokenCount?: string
+  monthTokenCount?: string
   recentDays?: ConsoleDay[]
+  documentTypes?: ConsoleType[]
+  documents?: ConsoleDocument[]
 }
 
 export interface MenuPayload {

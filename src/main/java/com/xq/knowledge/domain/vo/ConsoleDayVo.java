@@ -15,6 +15,14 @@ public record ConsoleDayVo(
         /**
          * 当天提问实际消耗的 token
          */
-        long tokens
+        long tokens,
+        /**
+         * 当天输入 token
+         */
+        long inputTokens,
+        /**
+         * 当天输出 token
+         */
+        long outputTokens
 ) {
 }
