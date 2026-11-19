@@ -1,3 +1,5 @@
+-- 知识库：文档 / 切片 / 嵌入图
+
 create table if not exists kb_document (
     doc_id bigint not null comment '知识库文档主键',
     oss_id bigint not null comment '对象存储文件主键',
@@ -44,12 +46,3 @@ create table if not exists kb_chunk_image (
     unique key uk_kb_chunk_image (chunk_id, image_id),
     key idx_kb_chunk_image_image (image_id)
 ) engine=innodb comment='知识库切片与嵌入图关联';
-
-insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
-(21, '知识库', 0, 3, 'rag', 'RagView', 'C', '0', '0', 'rag:document:list'),
-(22, '文档上传', 21, 1, '', null, 'F', '0', '0', 'rag:document:upload'),
-(23, '查看切片', 21, 2, '', null, 'F', '0', '0', 'rag:chunk:list'),
-(25, '文档删除', 21, 3, '', null, 'F', '0', '0', 'rag:document:remove');
-
-insert ignore into sys_role_menu (role_id, menu_id) values
-(1, 21), (1, 22), (1, 23), (1, 25);

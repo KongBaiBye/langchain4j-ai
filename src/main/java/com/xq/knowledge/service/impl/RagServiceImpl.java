@@ -30,10 +30,8 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -60,8 +58,6 @@ public class RagServiceImpl implements RagService {
             ".txt", ".md", ".markdown", ".pdf", ".doc", ".docx", ".ppt", ".pptx", ".html", ".htm");
     private static final int CHUNK_SIZE = 300;
     private static final int CHUNK_OVERLAP = 50;
-    private static final long REMOVE_MENU_ID = 25L;
-    private static final long ADMIN_ROLE_ID = 1L;
     /** Tika 抽 PPT/DOC 时留下的嵌入图文件名，不参与向量化 */
     private static final Pattern MEDIA_FILE_NAME = Pattern.compile(
             "(?i)^(?:image|picture|media|img|pic|slide|对象|图片)\\d*\\.(?:png|jpe?g|gif|bmp|emf|wmf|svg|tiff?|bin)$");
@@ -76,44 +72,8 @@ public class RagServiceImpl implements RagService {
     private final OssService ossService;
     private final ObjectProvider<EmbeddingModel> embeddingModels;
     private final ObjectProvider<EmbeddingStore<TextSegment>> embeddingStores;
-    private final JdbcTemplate jdbc;
     private final ApacheTikaDocumentParser parser = new ApacheTikaDocumentParser();
     private final DocumentSplitter splitter = DocumentSplitters.recursive(CHUNK_SIZE, CHUNK_OVERLAP);
-
-    /** 补上文档删除菜单权限，并确保嵌入图表存在 */
-    @PostConstruct
-    void ensureRemoveMenu() {
-        jdbc.execute("""
-                create table if not exists kb_document_image (
-                    image_id bigint not null comment '嵌入图主键',
-                    doc_id bigint not null comment '知识库文档主键',
-                    oss_id bigint not null comment '对象存储文件主键',
-                    image_index int not null comment '抽取序号，从1开始',
-                    original_name varchar(255) not null comment '原始文件名',
-                    create_time datetime default null comment '创建时间',
-                    primary key (image_id),
-                    key idx_kb_document_image_doc (doc_id, image_index),
-                    key idx_kb_document_image_oss (oss_id)
-                ) engine=innodb comment='知识库文档嵌入图'
-                """);
-        jdbc.execute("""
-                create table if not exists kb_chunk_image (
-                    id bigint not null comment '关联主键',
-                    chunk_id bigint not null comment '切片主键',
-                    image_id bigint not null comment '嵌入图主键',
-                    image_index int not null comment '图序号，对应正文中的图N',
-                    primary key (id),
-                    unique key uk_kb_chunk_image (chunk_id, image_id),
-                    key idx_kb_chunk_image_image (image_id)
-                ) engine=innodb comment='知识库切片与嵌入图关联'
-                """);
-        jdbc.update("""
-                insert ignore into sys_menu
-                (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms)
-                values (?, '文档删除', 21, 3, '', null, 'F', '0', '0', 'rag:document:remove')
-                """, REMOVE_MENU_ID);
-        jdbc.update("insert ignore into sys_role_menu (role_id, menu_id) values (?, ?)", ADMIN_ROLE_ID, REMOVE_MENU_ID);
-    }
 
     /** 查询知识库文档 */
     public List<KbDocumentVo> list() {

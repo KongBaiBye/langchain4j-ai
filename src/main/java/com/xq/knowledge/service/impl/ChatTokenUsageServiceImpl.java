@@ -6,9 +6,7 @@ import com.xq.knowledge.mapper.ChatTokenUsageMapper;
 import com.xq.knowledge.service.ChatTokenUsageService;
 import dev.langchain4j.model.openai.OpenAiTokenUsage;
 import dev.langchain4j.model.output.TokenUsage;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -19,35 +17,6 @@ import java.util.List;
 public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
 
     private final ChatTokenUsageMapper usageMapper;
-    private final JdbcTemplate jdbc;
-
-    /** 用量从这次开始记，表不存在时建出来 */
-    @PostConstruct
-    void createTable() {
-        jdbc.execute("""
-                create table if not exists chat_token_usage (
-                    usage_id bigint not null comment '用量主键',
-                    input_tokens int not null comment '输入 token',
-                    output_tokens int not null comment '输出 token',
-                    cache_hit_tokens int not null default 0 comment '缓存命中 token',
-                    total_tokens int not null comment '本次合计 token',
-                    create_time datetime not null comment '记录时间',
-                    primary key (usage_id)
-                ) engine=innodb comment='提问 token 用量'
-                """);
-        Integer cacheColumn = jdbc.queryForObject("""
-                select count(*) from information_schema.columns
-                where table_schema = database()
-                  and table_name = 'chat_token_usage'
-                  and column_name = 'cache_hit_tokens'
-                """, Integer.class);
-        if (cacheColumn == null || cacheColumn == 0) {
-            jdbc.execute("""
-                    alter table chat_token_usage
-                    add column cache_hit_tokens int not null default 0 comment '缓存命中 token' after output_tokens
-                    """);
-        }
-    }
 
     /** 记下模型这次返回的用量 */
     @Override
