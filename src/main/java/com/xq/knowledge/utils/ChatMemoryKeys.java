@@ -1,4 +1,4 @@
-package com.xq.knowledge.repository;
+package com.xq.knowledge.utils;
 
 import java.time.Duration;
 import java.util.regex.Pattern;

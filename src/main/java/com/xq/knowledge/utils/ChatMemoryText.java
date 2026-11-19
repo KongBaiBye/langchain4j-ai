@@ -1,4 +1,4 @@
-package com.xq.knowledge.repository;
+package com.xq.knowledge.utils;
 
 /** 会话记忆正文处理：去掉检索拼进去的资料 */
 public final class ChatMemoryText {

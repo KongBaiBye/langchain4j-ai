@@ -1,4 +1,4 @@
-package com.xq.knowledge.rag;
+package com.xq.knowledge.utils;
 
 import dev.langchain4j.rag.content.Content;
 

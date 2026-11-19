@@ -4,7 +4,7 @@ import com.xq.knowledge.aiservice.StreamAssistant;
 import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.domain.bo.ChatBo;
 import com.xq.knowledge.domain.vo.ChatTurnVo;
-import com.xq.knowledge.repository.ChatMemoryKeys;
+import com.xq.knowledge.utils.ChatMemoryKeys;
 import com.xq.knowledge.service.ChatFigureService;
 import com.xq.knowledge.service.ChatSessionService;
 import jakarta.validation.Valid;

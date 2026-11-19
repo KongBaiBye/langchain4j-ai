@@ -1,4 +1,4 @@
-package com.xq.knowledge.auth;
+package com.xq.knowledge.utils;
 
 import jakarta.servlet.http.HttpServletRequest;
 

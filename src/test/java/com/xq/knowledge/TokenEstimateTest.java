@@ -1,6 +1,6 @@
 package com.xq.knowledge;
 
-import com.xq.knowledge.common.TokenEstimate;
+import com.xq.knowledge.utils.TokenEstimate;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessageSerializer;
 import dev.langchain4j.data.message.UserMessage;

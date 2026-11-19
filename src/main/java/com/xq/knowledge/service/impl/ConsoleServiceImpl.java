@@ -1,7 +1,7 @@
 package com.xq.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.xq.knowledge.common.TokenEstimate;
+import com.xq.knowledge.utils.TokenEstimate;
 import com.xq.knowledge.domain.ChatFollowUp;
 import com.xq.knowledge.domain.ChatMemory;
 import com.xq.knowledge.domain.ChatSession;

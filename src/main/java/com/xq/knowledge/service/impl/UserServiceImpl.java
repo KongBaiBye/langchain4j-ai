@@ -4,7 +4,7 @@ import com.xq.knowledge.service.UserService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xq.knowledge.auth.AuthContext;
-import com.xq.knowledge.common.Text;
+import com.xq.knowledge.utils.Text;
 import com.xq.knowledge.domain.bo.UserSaveBo;
 import com.xq.knowledge.domain.SysRole;
 import com.xq.knowledge.domain.SysUser;

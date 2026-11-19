@@ -1,4 +1,4 @@
-package com.xq.knowledge.common;
+package com.xq.knowledge.utils;
 
 /** 文本工具方法 */
 public final class Text {

@@ -3,6 +3,7 @@ package com.xq.knowledge.config;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xq.knowledge.domain.KbChunk;
 import com.xq.knowledge.mapper.KbChunkMapper;
+import com.xq.knowledge.utils.EmbeddingVectors;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.store.embedding.EmbeddingStore;

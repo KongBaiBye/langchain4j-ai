@@ -1,6 +1,6 @@
 package com.xq.knowledge.config;
 
-import com.xq.knowledge.repository.ChatMemoryKeys;
+import com.xq.knowledge.utils.ChatMemoryKeys;
 import com.xq.knowledge.repository.RedisChatMemoryStore;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;

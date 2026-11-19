@@ -1,6 +1,6 @@
 package com.xq.knowledge.config;
 
-import com.xq.knowledge.rag.FigureMarkdown;
+import com.xq.knowledge.utils.FigureMarkdown;
 import com.xq.knowledge.rag.RetrievedFigureHolder;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;

@@ -1,6 +1,7 @@
 package com.xq.knowledge.auth;
 
 import com.xq.knowledge.service.AuthService;
+import com.xq.knowledge.utils.AuthHeader;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;

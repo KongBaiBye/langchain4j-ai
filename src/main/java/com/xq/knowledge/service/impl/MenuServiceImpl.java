@@ -4,7 +4,7 @@ import com.xq.knowledge.service.MenuService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xq.knowledge.auth.LoginUser;
-import com.xq.knowledge.common.Text;
+import com.xq.knowledge.utils.Text;
 import com.xq.knowledge.domain.bo.MenuSaveBo;
 import com.xq.knowledge.domain.SysMenu;
 import com.xq.knowledge.domain.vo.MenuVo;

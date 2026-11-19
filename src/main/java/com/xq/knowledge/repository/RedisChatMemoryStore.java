@@ -2,6 +2,8 @@ package com.xq.knowledge.repository;
 
 import com.xq.knowledge.domain.ChatMemory;
 import com.xq.knowledge.mapper.ChatMemoryMapper;
+import com.xq.knowledge.utils.ChatMemoryKeys;
+import com.xq.knowledge.utils.ChatMemoryText;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
 import dev.langchain4j.data.message.ChatMessageSerializer;

@@ -1,8 +1,6 @@
 package com.xq.knowledge.service.impl;
 
-import com.xq.knowledge.service.DocumentEmbeddedImages;
 import com.xq.knowledge.service.OssService;
-import com.xq.knowledge.service.PptxSlides;
 import com.xq.knowledge.service.RagService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -21,7 +19,9 @@ import com.xq.knowledge.mapper.KbChunkMapper;
 import com.xq.knowledge.mapper.KbDocumentImageMapper;
 import com.xq.knowledge.mapper.KbDocumentMapper;
 import com.xq.knowledge.mapper.SysOssMapper;
-import com.xq.knowledge.config.EmbeddingVectors;
+import com.xq.knowledge.utils.DocumentEmbeddedImages;
+import com.xq.knowledge.utils.EmbeddingVectors;
+import com.xq.knowledge.utils.PptxSlides;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.parser.apache.tika.ApacheTikaDocumentParser;

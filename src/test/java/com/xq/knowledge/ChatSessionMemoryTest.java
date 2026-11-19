@@ -1,7 +1,7 @@
 package com.xq.knowledge;
 
 import com.jayway.jsonpath.JsonPath;
-import com.xq.knowledge.repository.ChatMemoryKeys;
+import com.xq.knowledge.utils.ChatMemoryKeys;
 import com.xq.knowledge.repository.RedisChatMemoryStore;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.UserMessage;

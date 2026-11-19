@@ -4,7 +4,7 @@ import com.xq.knowledge.service.MenuService;
 import com.xq.knowledge.service.RoleService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.xq.knowledge.common.Text;
+import com.xq.knowledge.utils.Text;
 import com.xq.knowledge.domain.bo.RoleSaveBo;
 import com.xq.knowledge.domain.SysRole;
 import com.xq.knowledge.domain.vo.RoleVo;

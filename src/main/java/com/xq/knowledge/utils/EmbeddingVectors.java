@@ -1,4 +1,4 @@
-package com.xq.knowledge.config;
+package com.xq.knowledge.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

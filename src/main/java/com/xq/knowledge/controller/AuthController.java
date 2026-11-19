@@ -1,6 +1,6 @@
 package com.xq.knowledge.controller;
 
-import com.xq.knowledge.auth.AuthHeader;
+import com.xq.knowledge.utils.AuthHeader;
 import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.domain.bo.LoginBo;
 import com.xq.knowledge.domain.vo.LoginVo;

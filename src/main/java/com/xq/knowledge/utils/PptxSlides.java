@@ -1,4 +1,4 @@
-package com.xq.knowledge.service;
+package com.xq.knowledge.utils;
 
 import org.springframework.http.MediaType;
 

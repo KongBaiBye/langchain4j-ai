@@ -1,5 +1,6 @@
 package com.xq.knowledge.rag;
 
+import com.xq.knowledge.utils.FigureMarkdown;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
