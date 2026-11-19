@@ -9,13 +9,21 @@ import reactor.core.publisher.Flux;
 
 /** 流式知识库助手，绑定记忆、检索与人工跟进工具。 */
 @AiService(
+        // 只装配下面写了名字的 Bean，没写的不自动选
         wiringMode = AiServiceWiringMode.EXPLICIT,
+        // 非流式模型。方法返回 String 等一次性结果时用它；当前 chat() 返回 Flux，不走这里
         chatModel = "openAiChatModel",
+        // 流式模型。chat() 的逐字回答，以及中途的工具调用，都走这个 Bean
         streamingChatModel = "openAiStreamingChatModel",
+        // 按 memoryId 取这份会话的记忆，保留最近 20 条
         chatMemoryProvider = "chatMemoryProvider",
+        // 提问前检索知识库，把命中的资料拼进用户消息
         retrievalAugmentor = "retrievalAugmentor",
+        // 模型可以调用的工具，这里是登记人工跟进
         tools = "humanFollowUpTools",
+        // 工具入参解析失败时，把错误交回模型，让它改完再调
         toolArgumentsErrorHandler = "toolArgumentsErrorHandler",
+        // 工具执行抛错时：只有明确给模型看的异常才继续对话，其余直接失败
         toolExecutionErrorHandler = "toolExecutionErrorHandler"
 )
 public interface StreamAssistant {
