@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 聊天 token 用量记录 */
 @Getter
 @Setter
 @TableName("chat_token_usage")

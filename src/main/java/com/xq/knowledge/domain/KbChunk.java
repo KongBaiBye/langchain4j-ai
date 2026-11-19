@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 知识库文档切片 */
 @Getter
 @Setter
 @TableName("kb_chunk")

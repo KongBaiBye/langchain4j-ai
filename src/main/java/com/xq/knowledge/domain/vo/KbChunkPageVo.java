@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.util.List;
 
+/** 知识库切片分页视图 */
 public record KbChunkPageVo(
         /**
          * 知识库文档主键

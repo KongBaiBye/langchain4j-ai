@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
+/** 切片与嵌入图关联 */
 @Getter
 @Setter
 @TableName("kb_chunk_image")

@@ -10,6 +10,7 @@ import com.xq.knowledge.mapper.SysOssConfigMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+/** 对象存储配置的查询与保存。 */
 @Service
 @RequiredArgsConstructor
 public class OssConfigServiceImpl implements OssConfigService {

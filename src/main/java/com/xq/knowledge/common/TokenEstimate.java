@@ -9,8 +9,10 @@ import dev.langchain4j.data.message.UserMessage;
 
 import java.util.List;
 
+/** Token 用量估算 */
 public final class TokenEstimate {
 
+    /** 估算结果 */
     public record Result(
             /**
              * 估算的 token 数
@@ -23,6 +25,7 @@ public final class TokenEstimate {
     ) {
     }
 
+    /** 禁止实例化 */
     private TokenEstimate() {
     }
 
@@ -85,6 +88,7 @@ public final class TokenEstimate {
         return cjk + (other + 3L) / 4L;
     }
 
+    /** 取出消息正文 */
     private static String textOf(ChatMessage message) {
         if (message instanceof UserMessage userMessage && userMessage.hasSingleText()) {
             return userMessage.singleText();
@@ -98,6 +102,7 @@ public final class TokenEstimate {
         return "";
     }
 
+    /** 是否为中日韩文字 */
     private static boolean isCjk(char c) {
         Character.UnicodeScript script = Character.UnicodeScript.of(c);
         return script == Character.UnicodeScript.HAN

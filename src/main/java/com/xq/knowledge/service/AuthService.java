@@ -8,6 +8,7 @@ import com.xq.knowledge.domain.vo.ProfileVo;
 
 import java.util.List;
 
+/** 登录鉴权与当前用户资料、菜单。 */
 public interface AuthService {
 
     /** 校验账号密码并签发登录令牌 */

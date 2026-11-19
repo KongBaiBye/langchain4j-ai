@@ -4,6 +4,7 @@ import com.xq.knowledge.domain.bo.OssConfigSaveBo;
 import com.xq.knowledge.domain.SysOssConfig;
 import com.xq.knowledge.domain.vo.OssConfigVo;
 
+/** 对象存储配置的查询与保存。 */
 public interface OssConfigService {
 
     /** 查询当前对象存储配置 */

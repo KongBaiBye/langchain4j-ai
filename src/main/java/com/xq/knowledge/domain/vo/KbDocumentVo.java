@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.time.LocalDateTime;
 
+/** 知识库文档视图 */
 public record KbDocumentVo(
         /**
          * 知识库文档主键

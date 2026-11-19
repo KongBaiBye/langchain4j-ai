@@ -20,6 +20,7 @@ import reactor.core.publisher.Flux;
 
 import java.util.List;
 
+/** 游客临时对话接口 */
 @RestController
 @RequestMapping("/api/chat/guest")
 @RequiredArgsConstructor

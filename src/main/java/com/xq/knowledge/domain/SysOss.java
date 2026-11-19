@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 对象存储文件 */
 @Getter
 @Setter
 @TableName("sys_oss")

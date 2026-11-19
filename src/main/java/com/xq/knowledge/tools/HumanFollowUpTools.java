@@ -7,12 +7,14 @@ import dev.langchain4j.agent.tool.ToolMemoryId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+/** 供模型调用的人工跟进登记工具。 */
 @Component
 @RequiredArgsConstructor
 public class HumanFollowUpTools {
 
     private final ChatFollowUpService chatFollowUpService;
 
+    /** 登记需要人工协助的问题 */
     @Tool("当知识库资料无法解答，且用户已提供姓名、手机号和未解决的问题时，调用此工具登记，以便稍后人工回复。信息不全时不要调用。")
     public String submitHumanFollowUp(
             @ToolMemoryId String memoryId,

@@ -2,6 +2,7 @@ package com.xq.knowledge.auth;
 
 import java.util.List;
 
+/** 当前登录用户信息 */
 public record LoginUser(
         /**
          * 用户主键

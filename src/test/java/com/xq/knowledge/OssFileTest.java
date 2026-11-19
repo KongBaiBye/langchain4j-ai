@@ -20,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** OSS 文件：上传、列表、下载与删除 */
 @SpringBootTest
 @AutoConfigureMockMvc
 class OssFileTest {
@@ -27,6 +28,7 @@ class OssFileTest {
     @Autowired
     private MockMvc mockMvc;
 
+    /** 上传后可列表、下载，删除后不可再下 */
     @Test
     void uploadListDownloadAndDelete() throws Exception {
         String token = login();
@@ -57,12 +59,14 @@ class OssFileTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /** 未登录不能看文件列表 */
     @Test
     void listRequiresLogin() throws Exception {
         mockMvc.perform(get("/api/system/oss"))
                 .andExpect(status().isUnauthorized());
     }
 
+    /** 用管理员账号登录并返回 token */
     private String login() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

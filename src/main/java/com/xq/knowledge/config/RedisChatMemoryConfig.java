@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
+/** Redis 会话记忆过期监听与落库配置 */
 @Slf4j
 @Configuration
 public class RedisChatMemoryConfig {
@@ -24,8 +25,8 @@ public class RedisChatMemoryConfig {
     public RedisMessageListenerContainer chatMemoryListenerContainer(RedisConnectionFactory connectionFactory, RedisChatMemoryStore chatMemoryStore) {
         enableExpireEvents(connectionFactory);
         RedisMessageListenerContainer container = new RedisMessageListenerContainer() {
-            @Override
             /** Redis 暂时不可用时不阻断应用启动 */
+            @Override
             public void start() {
                 try {
                     super.start();
@@ -54,16 +55,18 @@ public class RedisChatMemoryConfig {
         }
     }
 
+    /** 收到闲置键过期事件后触发会话记忆落库 */
     private static final class ChatMemoryExpirationListener implements MessageListener {
 
         private final RedisChatMemoryStore chatMemoryStore;
 
+        /** 注入会话记忆仓储 */
         private ChatMemoryExpirationListener(RedisChatMemoryStore chatMemoryStore) {
             this.chatMemoryStore = chatMemoryStore;
         }
 
-        @Override
         /** 过期键属于会话记忆时，把内容落库 */
+        @Override
         public void onMessage(Message message, byte[] pattern) {
             String memoryId = ChatMemoryKeys.memoryIdOfTtlKey(new String(message.getBody(), StandardCharsets.UTF_8));
             if (memoryId != null) {

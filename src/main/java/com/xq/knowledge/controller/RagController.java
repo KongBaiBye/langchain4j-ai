@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/** 知识库文档管理接口 */
 @RestController
 @RequestMapping("/api/rag/documents")
 @RequiredArgsConstructor

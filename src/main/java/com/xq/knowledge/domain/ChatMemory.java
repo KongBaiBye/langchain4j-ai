@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 对话记忆消息 */
 @Getter
 @Setter
 @TableName("chat_memory")

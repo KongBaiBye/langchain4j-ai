@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.time.LocalDateTime;
 
+/** 待人工解答登记视图 */
 public record ChatFollowUpVo(
         /**
          * 登记主键

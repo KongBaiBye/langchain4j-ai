@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** 人工跟进问答接口 */
 @RestController
 @RequestMapping("/api/chat/follow-ups")
 @RequiredArgsConstructor

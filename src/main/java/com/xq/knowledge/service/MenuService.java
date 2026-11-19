@@ -6,6 +6,7 @@ import com.xq.knowledge.domain.vo.MenuVo;
 
 import java.util.List;
 
+/** 菜单树的查询与维护。 */
 public interface MenuService {
 
     /** 查询全部菜单树 */

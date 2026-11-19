@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 会话记忆：Redis 热存，闲置后落库；临时会话只走 Redis */
 @Repository
 @RequiredArgsConstructor
 public class RedisChatMemoryStore implements ChatMemoryStore {

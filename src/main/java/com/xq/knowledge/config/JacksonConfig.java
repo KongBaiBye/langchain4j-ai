@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.module.SimpleModule;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
+/** Jackson：长整型序列化定制 */
 @Configuration
 public class JacksonConfig {
 

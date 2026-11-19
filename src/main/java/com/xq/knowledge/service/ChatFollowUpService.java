@@ -4,6 +4,7 @@ import com.xq.knowledge.domain.vo.ChatFollowUpVo;
 
 import java.util.List;
 
+/** 人工跟进登记与后台处理。 */
 public interface ChatFollowUpService {
 
     /** 登记一条待人工解答的记录，校验不通过时返回说明 */

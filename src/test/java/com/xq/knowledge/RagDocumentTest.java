@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** RAG 文档：列表鉴权与上传格式校验 */
 @SpringBootTest
 @AutoConfigureMockMvc
 class RagDocumentTest {
@@ -23,12 +24,14 @@ class RagDocumentTest {
     @Autowired
     private MockMvc mockMvc;
 
+    /** 未登录不能拉文档列表 */
     @Test
     void listRequiresLogin() throws Exception {
         mockMvc.perform(get("/api/rag/documents"))
                 .andExpect(status().isUnauthorized());
     }
 
+    /** 登录后可列文档，不支持的图片格式会拒绝 */
     @Test
     void listDocumentsAndRejectUnsupportedFile() throws Exception {
         String token = login();
@@ -43,6 +46,7 @@ class RagDocumentTest {
                 .andExpect(jsonPath("$.message").value("只支持 txt、md、pdf、doc、docx、html"));
     }
 
+    /** 用管理员账号登录并返回 token */
     private String login() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

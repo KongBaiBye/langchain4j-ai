@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.bo;
 
 import jakarta.validation.constraints.NotBlank;
 
+/** 对象存储配置保存入参 */
 public record OssConfigSaveBo(
         /**
          * 访问站点

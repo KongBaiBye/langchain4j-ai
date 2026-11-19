@@ -21,10 +21,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/** 聊天会话的创建、查询与删除。 */
 @Service
 @RequiredArgsConstructor
 public class ChatSessionServiceImpl implements ChatSessionService {
 
+    /** 新建会话的默认标题 */
     private static final String NEW_TITLE = "新会话";
 
     private final ChatSessionMapper sessionMapper;

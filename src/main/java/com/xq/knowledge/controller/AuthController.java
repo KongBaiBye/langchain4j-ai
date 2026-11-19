@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** 登录认证接口 */
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor

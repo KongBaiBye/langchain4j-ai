@@ -2,8 +2,10 @@ package com.xq.knowledge.auth;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+/** 认证请求头工具 */
 public final class AuthHeader {
 
+    /** 禁止实例化 */
     private AuthHeader() {
     }
 

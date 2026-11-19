@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.time.LocalDateTime;
 
+/** 对象存储文件视图 */
 public record OssVo(
         /**
          * 文件主键

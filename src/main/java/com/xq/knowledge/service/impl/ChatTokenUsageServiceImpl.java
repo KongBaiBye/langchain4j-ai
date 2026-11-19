@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 聊天 token 用量的记录与汇总。 */
 @Service
 @RequiredArgsConstructor
 public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
@@ -55,6 +56,7 @@ public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
         return Math.min(count(openAi.inputTokensDetails().cachedTokens()), input);
     }
 
+    /** 空或负数按 0 计 */
     private static int count(Integer value) {
         return value == null || value < 0 ? 0 : value;
     }

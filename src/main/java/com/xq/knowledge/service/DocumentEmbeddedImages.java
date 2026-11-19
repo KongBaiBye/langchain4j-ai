@@ -19,12 +19,16 @@ import java.util.zip.ZipInputStream;
 /** 从 Office 开放格式文件中抽出可展示的嵌入图。 */
 public final class DocumentEmbeddedImages {
 
+    /** 支持抽出的图片后缀集合 */
     private static final Set<String> IMAGE_SUFFIXES = Set.of(
             ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff");
+    /** 匹配 word/ppt 下 media 目录中的条目路径 */
     private static final Pattern MEDIA_PATH = Pattern.compile(
             "(?i)^(word|ppt)/media/([^/]+)$");
+    /** 从文件名末尾数字提取排序序号 */
     private static final Pattern INDEX_IN_NAME = Pattern.compile("(\\d+)(?=\\.[^.]+$)");
 
+    /** 工具类禁止实例化 */
     private DocumentEmbeddedImages() {
     }
 
@@ -68,6 +72,7 @@ public final class DocumentEmbeddedImages {
         return List.copyOf(images);
     }
 
+    /** 按文件名中的数字决定排序位置 */
     private static int sortIndex(EmbeddedImage image) {
         Matcher matcher = INDEX_IN_NAME.matcher(image.originalName());
         if (matcher.find()) {
@@ -76,6 +81,7 @@ public final class DocumentEmbeddedImages {
         return Integer.MAX_VALUE;
     }
 
+    /** 取出文件名的小写后缀（含点） */
     private static String suffixOf(String fileName) {
         int dot = fileName.lastIndexOf('.');
         if (dot <= 0 || dot == fileName.length() - 1) {
@@ -84,6 +90,7 @@ public final class DocumentEmbeddedImages {
         return fileName.substring(dot).toLowerCase(Locale.ROOT);
     }
 
+    /** 按后缀映射 HTTP 图片 Content-Type */
     private static String contentType(String suffix) {
         return switch (suffix) {
             case ".png" -> MediaType.IMAGE_PNG_VALUE;
@@ -96,12 +103,14 @@ public final class DocumentEmbeddedImages {
         };
     }
 
+    /** 把输入流读成字节数组 */
     private static byte[] readAll(InputStream input) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         input.transferTo(output);
         return output.toByteArray();
     }
 
+    /** 一张抽出的嵌入图及其元数据。 */
     public record EmbeddedImage(String originalName, String suffix, String contentType, byte[] content) {
     }
 }

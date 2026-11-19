@@ -1,5 +1,6 @@
 package com.xq.knowledge.domain.vo;
 
+/** 对象存储配置视图 */
 public record OssConfigVo(
         /**
          * 配置主键

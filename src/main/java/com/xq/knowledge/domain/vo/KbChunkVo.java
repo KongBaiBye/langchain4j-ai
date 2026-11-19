@@ -1,5 +1,6 @@
 package com.xq.knowledge.domain.vo;
 
+/** 知识库切片视图 */
 public record KbChunkVo(
         /**
          * 切片主键

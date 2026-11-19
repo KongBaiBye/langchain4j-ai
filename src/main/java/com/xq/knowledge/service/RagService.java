@@ -6,6 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/** 知识库文档上传、删除与切片查询。 */
 public interface RagService {
 
     /** 查询知识库文档 */

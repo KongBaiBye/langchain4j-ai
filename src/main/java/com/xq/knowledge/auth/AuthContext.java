@@ -1,9 +1,12 @@
 package com.xq.knowledge.auth;
 
+/** 当前请求登录用户上下文 */
 public final class AuthContext {
 
+    /** 当前线程绑定的登录用户 */
     private static final ThreadLocal<LoginUser> CURRENT = new ThreadLocal<>();
 
+    /** 禁止实例化 */
     private AuthContext() {
     }
 

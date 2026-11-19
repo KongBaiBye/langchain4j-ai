@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/** 控制台概览数据。 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -229,6 +230,7 @@ public class ConsoleServiceImpl implements ConsoleService {
         return "ifnull(sum(case when create_time >= '" + start + "' then " + column + " else 0 end), 0) as " + alias;
     }
 
+    /** 按列名读取合计值，忽略大小写 */
     private static long column(Map<String, Object> row, String key) {
         Object value = row.get(key);
         if (value == null) {
@@ -242,6 +244,7 @@ public class ConsoleServiceImpl implements ConsoleService {
         return number(value);
     }
 
+    /** 全量与分时段的 token 拆分 */
     private record TokenParts(
             long input,
             long output,
@@ -294,6 +297,7 @@ public class ConsoleServiceImpl implements ConsoleService {
                 .toList();
     }
 
+    /** 用文件后缀作为文档类型展示名 */
     private static String documentType(KbDocument document) {
         String suffix = document.getFileSuffix();
         if (suffix == null || suffix.isBlank()) {
@@ -304,6 +308,7 @@ public class ConsoleServiceImpl implements ConsoleService {
                 : normalized.toUpperCase(Locale.ROOT);
     }
 
+    /** 切片数为空时按 0 */
     private static long chunkCount(KbDocument document) {
         return document.getChunkCount() == null ? 0L : Math.max(document.getChunkCount(), 0);
     }
@@ -338,10 +343,12 @@ public class ConsoleServiceImpl implements ConsoleService {
         return ((Number) rows.get(0)).longValue();
     }
 
+    /** 非数字按 0 */
     private static long number(Object value) {
         return value instanceof Number number ? number.longValue() : 0L;
     }
 
+    /** 空计数按 0 */
     private static long count(Long value) {
         return value == null ? 0 : value;
     }

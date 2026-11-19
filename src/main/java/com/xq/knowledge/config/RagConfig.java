@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
+/** RAG 检索与内容注入相关 Bean */
 @Configuration
 public class RagConfig {
 

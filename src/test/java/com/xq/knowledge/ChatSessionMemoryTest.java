@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** 会话记忆：登录会话落库与临时会话只存 Redis */
 @SpringBootTest
 @AutoConfigureMockMvc
 class ChatSessionMemoryTest {
@@ -44,6 +45,7 @@ class ChatSessionMemoryTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    /** 未登录不能拉会话列表 */
     @Test
     void sessionsRequireLogin() throws Exception {
         mockMvc.perform(get("/api/chat/sessions"))
@@ -51,6 +53,7 @@ class ChatSessionMemoryTest {
                 .andExpect(jsonPath("$.success").value(false));
     }
 
+    /** 闲置后记忆进库，再读会重新灌回 Redis */
     @Test
     void idleMemoryMovesToDatabaseAndReloadsIntoRedis() throws Exception {
         String token = login();
@@ -91,6 +94,7 @@ class ChatSessionMemoryTest {
         }
     }
 
+    /** 删除会话时一并清掉记忆 */
     @Test
     void deleteSessionRemovesItsMemory() throws Exception {
         String token = login();
@@ -117,6 +121,7 @@ class ChatSessionMemoryTest {
         }
     }
 
+    /** 临时会话只存 Redis 一小时，不落库 */
     @Test
     void guestMemoryStaysInRedisForOneHourAndSkipsDatabase() throws Exception {
         String memoryId = "guest-" + UUID.randomUUID();
@@ -152,6 +157,7 @@ class ChatSessionMemoryTest {
         }
     }
 
+    /** 用管理员账号登录并返回 token */
     private String login() throws Exception {
         MvcResult login = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.util.List;
 
+/** 当前登录用户资料视图 */
 public record ProfileVo(
         /**
          * 用户主键

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+/** 用户保存入参 */
 public record UserSaveBo(
         /**
          * 登录账号

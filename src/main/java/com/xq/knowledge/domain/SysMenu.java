@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
+/** 系统菜单 */
 @Getter
 @Setter
 @TableName("sys_menu")

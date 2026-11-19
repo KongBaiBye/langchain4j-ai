@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 系统用户 */
 @Getter
 @Setter
 @TableName("sys_user")

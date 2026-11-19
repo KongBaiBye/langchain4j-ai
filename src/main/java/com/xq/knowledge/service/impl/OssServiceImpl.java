@@ -33,6 +33,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+/** 对象存储文件的上传、下载与删除。 */
 @Service
 @RequiredArgsConstructor
 public class OssServiceImpl implements OssService {

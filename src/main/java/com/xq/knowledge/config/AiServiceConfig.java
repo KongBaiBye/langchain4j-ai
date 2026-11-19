@@ -8,6 +8,7 @@ import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** AI 服务侧记忆窗口与工具错误处理 Bean */
 @Configuration
 public class AiServiceConfig {
 

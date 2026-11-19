@@ -1,7 +1,9 @@
 package com.xq.knowledge.common;
 
+/** 文本工具方法 */
 public final class Text {
 
+    /** 禁止实例化 */
     private Text() {
     }
 

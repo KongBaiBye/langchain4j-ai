@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+/** 角色保存入参 */
 public record RoleSaveBo(
         /**
          * 角色名称

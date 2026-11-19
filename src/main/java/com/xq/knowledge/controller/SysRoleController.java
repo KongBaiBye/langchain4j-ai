@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** 系统角色管理接口 */
 @RestController
 @RequestMapping("/api/system/roles")
 @RequiredArgsConstructor

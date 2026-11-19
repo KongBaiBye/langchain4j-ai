@@ -12,8 +12,10 @@ import java.util.regex.Pattern;
 /** 从检索资料中抽出 Markdown 图片。 */
 public final class FigureMarkdown {
 
+    /** 匹配 Markdown 图片语法并捕获 URL */
     private static final Pattern IMAGE = Pattern.compile("!\\[[^\\]]*\\]\\((https?://[^)\\s]+)\\)");
 
+    /** 工具类禁止实例化 */
     private FigureMarkdown() {
     }
 
@@ -52,6 +54,7 @@ public final class FigureMarkdown {
         return "\n\n" + String.join("\n\n", missing);
     }
 
+    /** 把正文中的图片按 URL 去重写入映射 */
     private static void collect(String text, Map<String, String> byUrl) {
         if (text == null || text.isBlank()) {
             return;
@@ -62,6 +65,7 @@ public final class FigureMarkdown {
         }
     }
 
+    /** 从单条图片 Markdown 中取出 URL */
     private static String urlOf(String markdown) {
         if (markdown == null || markdown.isBlank()) {
             return null;

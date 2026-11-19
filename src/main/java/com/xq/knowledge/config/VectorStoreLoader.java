@@ -26,11 +26,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/** 启动时把库里的切片向量同步进 Redis 向量库 */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class VectorStoreLoader implements ApplicationRunner {
 
+    /** Redis 中向量条目的键前缀 */
     private static final String KEY_PREFIX = "embedding:";
 
     private final KbChunkMapper chunkMapper;
@@ -141,6 +143,7 @@ public class VectorStoreLoader implements ApplicationRunner {
         return cached;
     }
 
+    /** 按正文取出一条缓存向量，用过即删避免重复匹配 */
     private StoredVector take(Map<String, ArrayDeque<StoredVector>> cached, String content) {
         ArrayDeque<StoredVector> queue = cached.get(content.trim());
         if (queue == null || queue.isEmpty()) {
@@ -149,6 +152,7 @@ public class VectorStoreLoader implements ApplicationRunner {
         return queue.removeFirst();
     }
 
+    /** 用 RedisJSON 读取指定路径上的字段值 */
     private String jsonGet(String key, String path) {
         byte[] raw = redisTemplate.execute((RedisCallback<byte[]>) connection -> readJson(connection, key, path));
         if (raw == null || raw.length == 0) {
@@ -157,6 +161,7 @@ public class VectorStoreLoader implements ApplicationRunner {
         return new String(raw, StandardCharsets.UTF_8);
     }
 
+    /** 执行 JSON.GET，把返回值统一成字节数组 */
     private byte[] readJson(RedisConnection connection, String key, String path) {
         Object value = connection.commands().execute(
                 "JSON.GET",
@@ -184,6 +189,7 @@ public class VectorStoreLoader implements ApplicationRunner {
         return text;
     }
 
+    /** Redis 里已缓存的向量编号和 JSON */
     private record StoredVector(String id, String vectorJson) {
     }
 }

@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 角色及其菜单分配的维护。 */
 @Service
 @RequiredArgsConstructor
 public class RoleServiceImpl implements RoleService {

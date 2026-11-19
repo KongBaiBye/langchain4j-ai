@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** 登录鉴权与菜单、用户接口 */
 @SpringBootTest
 @AutoConfigureMockMvc
 class AuthLoginTest {
@@ -21,6 +22,7 @@ class AuthLoginTest {
     @Autowired
     private MockMvc mockMvc;
 
+    /** 错误密码登录失败 */
     @Test
     void loginRejectsWrongPassword() throws Exception {
         mockMvc.perform(post("/api/auth/login")
@@ -30,6 +32,7 @@ class AuthLoginTest {
                 .andExpect(jsonPath("$.success").value(false));
     }
 
+    /** 未登录不能拉菜单 */
     @Test
     void menusRequireLogin() throws Exception {
         mockMvc.perform(get("/api/auth/menus"))
@@ -37,6 +40,7 @@ class AuthLoginTest {
                 .andExpect(jsonPath("$.success").value(false));
     }
 
+    /** 管理员登录后可看控制台菜单和用户列表 */
     @Test
     void adminCanOpenConsoleAndUsers() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")

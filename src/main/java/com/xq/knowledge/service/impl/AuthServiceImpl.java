@@ -23,10 +23,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** 登录鉴权与当前用户资料、菜单。 */
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
+    /** 登录令牌有效期 */
     private static final Duration TOKEN_TTL = Duration.ofHours(12);
 
     private final SysUserMapper userMapper;
@@ -113,6 +115,7 @@ public class AuthServiceImpl implements AuthService {
                 """, (rs, row) -> rs.getString(1), userId);
     }
 
+    /** 内存中的登录会话 */
     private record Session(long userId, long expiresAt) {
     }
 }

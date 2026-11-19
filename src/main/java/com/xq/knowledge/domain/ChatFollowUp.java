@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 待人工解答登记 */
 @Getter
 @Setter
 @TableName("chat_follow_up")

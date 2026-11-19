@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 用户及其角色分配的维护。 */
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {

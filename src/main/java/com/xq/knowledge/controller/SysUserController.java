@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** 系统用户管理接口 */
 @RestController
 @RequestMapping("/api/system/users")
 @RequiredArgsConstructor

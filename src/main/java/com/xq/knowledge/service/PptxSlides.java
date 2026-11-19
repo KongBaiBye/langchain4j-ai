@@ -24,16 +24,23 @@ import java.util.zip.ZipInputStream;
 /** 按 PPTX 每一页抽出正文和该页上的图片。 */
 public final class PptxSlides {
 
+    /** 支持抽出的图片后缀集合 */
     private static final Set<String> IMAGE_SUFFIXES = Set.of(
             ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff");
+    /** 匹配幻灯片 XML 路径并捕获页码 */
     private static final Pattern SLIDE_PATH = Pattern.compile("(?i)^ppt/slides/slide(\\d+)\\.xml$");
+    /** 匹配幻灯片正文文本节点 */
     private static final Pattern TEXT_NODE = Pattern.compile("(?is)<a:t[^>]*>(.*?)</a:t>");
+    /** 匹配图片引用的关系 Id */
     private static final Pattern BLIP_EMBED = Pattern.compile("(?is)<a:blip[^>]*r:embed=\"([^\"]+)\"");
+    /** 匹配关系条目（Id 在前、Target 在后） */
     private static final Pattern RELATIONSHIP = Pattern.compile(
             "(?is)<Relationship[^>]*\\bId=\"([^\"]+)\"[^>]*\\bTarget=\"([^\"]+)\"[^>]*/?>");
+    /** 匹配关系条目（Target 在前、Id 在后） */
     private static final Pattern RELATIONSHIP_ALT = Pattern.compile(
             "(?is)<Relationship[^>]*\\bTarget=\"([^\"]+)\"[^>]*\\bId=\"([^\"]+)\"[^>]*/?>");
 
+    /** 工具类禁止实例化 */
     private PptxSlides() {
     }
 
@@ -61,6 +68,7 @@ public final class PptxSlides {
         return List.copyOf(slides);
     }
 
+    /** 把 PPTX zip 中的全部条目读入内存 */
     private static Map<String, byte[]> readEntries(byte[] bytes) {
         Map<String, byte[]> entries = new LinkedHashMap<>();
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
@@ -78,6 +86,7 @@ public final class PptxSlides {
         return entries;
     }
 
+    /** 若路径是幻灯片 XML 则解析为页引用，否则返回空 */
     private static SlideRef slideRef(String path) {
         Matcher matcher = SLIDE_PATH.matcher(path);
         if (!matcher.matches()) {
@@ -86,6 +95,7 @@ public final class PptxSlides {
         return new SlideRef(Integer.parseInt(matcher.group(1)), path);
     }
 
+    /** 从幻灯片 XML 中抽出正文文本 */
     private static String extractText(String xml) {
         if (xml == null || xml.isBlank()) {
             return "";
@@ -105,6 +115,7 @@ public final class PptxSlides {
         return text.toString().trim();
     }
 
+    /** 按关系表抽出本页引用的嵌入图 */
     private static List<DocumentEmbeddedImages.EmbeddedImage> extractImages(
             Map<String, byte[]> entries,
             SlideRef slide,
@@ -147,6 +158,7 @@ public final class PptxSlides {
         return List.copyOf(images);
     }
 
+    /** 读取指定页的关系表，映射 Id 到 Target */
     private static Map<String, String> relationships(Map<String, byte[]> entries, int slideNumber) {
         String path = "ppt/slides/_rels/slide" + slideNumber + ".xml.rels";
         String xml = text(entries.get(path));
@@ -165,6 +177,7 @@ public final class PptxSlides {
         return rels;
     }
 
+    /** 把关系 Target 解析为 ppt/media 下的图片路径 */
     private static String resolveMediaPath(String target) {
         if (target == null || target.isBlank()) {
             return null;
@@ -189,6 +202,7 @@ public final class PptxSlides {
         return resolved;
     }
 
+    /** 把字节按 UTF-8 转成文本 */
     private static String text(byte[] bytes) {
         if (bytes == null || bytes.length == 0) {
             return "";
@@ -196,6 +210,7 @@ public final class PptxSlides {
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
+    /** 还原 XML 常见实体转义 */
     private static String unescape(String value) {
         return value
                 .replace("&lt;", "<")
@@ -205,6 +220,7 @@ public final class PptxSlides {
                 .replace("&amp;", "&");
     }
 
+    /** 取出文件名的小写后缀（含点） */
     private static String suffixOf(String fileName) {
         int dot = fileName.lastIndexOf('.');
         if (dot <= 0 || dot == fileName.length() - 1) {
@@ -213,6 +229,7 @@ public final class PptxSlides {
         return fileName.substring(dot).toLowerCase(Locale.ROOT);
     }
 
+    /** 按后缀映射 HTTP 图片 Content-Type */
     private static String contentType(String suffix) {
         return switch (suffix) {
             case ".png" -> MediaType.IMAGE_PNG_VALUE;
@@ -225,15 +242,18 @@ public final class PptxSlides {
         };
     }
 
+    /** 把输入流读成字节数组 */
     private static byte[] readAll(InputStream input) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         input.transferTo(output);
         return output.toByteArray();
     }
 
+    /** 一页幻灯片的页码、正文与嵌入图。 */
     public record Slide(int number, String text, List<DocumentEmbeddedImages.EmbeddedImage> images) {
     }
 
+    /** 幻灯片 XML 在包内的页码与路径。 */
     private record SlideRef(int number, String path) {
     }
 }

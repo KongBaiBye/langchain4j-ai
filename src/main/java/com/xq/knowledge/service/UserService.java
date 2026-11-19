@@ -6,6 +6,7 @@ import com.xq.knowledge.domain.vo.UserVo;
 
 import java.util.List;
 
+/** 用户及其角色分配的维护。 */
 public interface UserService {
 
     /** 查询用户及其角色 */

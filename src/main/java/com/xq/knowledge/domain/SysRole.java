@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 系统角色 */
 @Getter
 @Setter
 @TableName("sys_role")

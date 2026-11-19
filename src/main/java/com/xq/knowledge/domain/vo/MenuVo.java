@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.util.List;
 
+/** 菜单树视图 */
 public record MenuVo(
         /**
          * 菜单主键

@@ -5,6 +5,7 @@ import com.xq.knowledge.domain.vo.RoleVo;
 
 import java.util.List;
 
+/** 角色及其菜单分配的维护。 */
 public interface RoleService {
 
     /** 查询角色及其菜单 */

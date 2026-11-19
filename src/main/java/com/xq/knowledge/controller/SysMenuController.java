@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** 系统菜单管理接口 */
 @RestController
 @RequestMapping("/api/system/menus")
 @RequiredArgsConstructor

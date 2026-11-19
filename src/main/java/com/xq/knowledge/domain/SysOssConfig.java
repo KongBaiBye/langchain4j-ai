@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
+/** 对象存储配置 */
 @Getter
 @Setter
 @TableName("sys_oss_config")

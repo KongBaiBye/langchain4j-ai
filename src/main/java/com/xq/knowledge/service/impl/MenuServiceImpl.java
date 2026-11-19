@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/** 菜单树的查询与维护。 */
 @Service
 @RequiredArgsConstructor
 public class MenuServiceImpl implements MenuService {

@@ -7,6 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/** 对象存储文件的上传、下载与删除。 */
 public interface OssService {
 
     /** 按原始文件名查询已上传文件 */

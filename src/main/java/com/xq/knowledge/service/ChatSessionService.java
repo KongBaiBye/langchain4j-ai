@@ -5,6 +5,7 @@ import com.xq.knowledge.domain.vo.ChatTurnVo;
 
 import java.util.List;
 
+/** 聊天会话的创建、查询与删除。 */
 public interface ChatSessionService {
 
     /** 为用户新建会话 */

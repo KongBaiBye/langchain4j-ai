@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.util.List;
 
+/** 角色详情视图 */
 public record RoleVo(
         /**
          * 角色主键

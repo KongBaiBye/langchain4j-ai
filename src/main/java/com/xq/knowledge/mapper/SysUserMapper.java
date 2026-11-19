@@ -5,6 +5,7 @@ import com.xq.knowledge.domain.SysUser;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+/** 系统用户表 */
 @Mapper
 public interface SysUserMapper extends BaseMapper<SysUser> {
 

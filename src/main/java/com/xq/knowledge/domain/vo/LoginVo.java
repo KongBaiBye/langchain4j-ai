@@ -1,5 +1,6 @@
 package com.xq.knowledge.domain.vo;
 
+/** 登录结果视图 */
 public record LoginVo(
         /**
          * 登录令牌

@@ -1,5 +1,6 @@
 package com.xq.knowledge.common;
 
+/** 统一接口响应 */
 public record ApiResponse<T>(
         /**
          * 是否成功

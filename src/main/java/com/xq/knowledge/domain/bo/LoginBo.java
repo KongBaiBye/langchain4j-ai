@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.bo;
 
 import jakarta.validation.constraints.NotBlank;
 
+/** 登录入参 */
 public record LoginBo(
         /**
          * 登录账号

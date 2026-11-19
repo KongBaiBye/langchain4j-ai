@@ -2,6 +2,7 @@ package com.xq.knowledge.domain.vo;
 
 import java.util.List;
 
+/** 用户详情视图 */
 public record UserVo(
         /**
          * 用户主键

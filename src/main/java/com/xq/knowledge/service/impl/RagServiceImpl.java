@@ -50,13 +50,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/** 知识库文档上传、删除与切片查询。 */
 @Service
 @RequiredArgsConstructor
 public class RagServiceImpl implements RagService {
 
+    /** 允许入库的文件后缀 */
     private static final Set<String> SUFFIXES = Set.of(
             ".txt", ".md", ".markdown", ".pdf", ".doc", ".docx", ".ppt", ".pptx", ".html", ".htm");
+    /** 切片最大字符数 */
     private static final int CHUNK_SIZE = 300;
+    /** 相邻切片重叠字符数 */
     private static final int CHUNK_OVERLAP = 50;
     /** Tika 抽 PPT/DOC 时留下的嵌入图文件名，不参与向量化 */
     private static final Pattern MEDIA_FILE_NAME = Pattern.compile(
@@ -438,6 +442,7 @@ public class RagServiceImpl implements RagService {
         }
     }
 
+    /** 文档嵌入图及其访问地址 */
     private record FigureImage(Long imageId, Integer imageIndex, String url) {
     }
 

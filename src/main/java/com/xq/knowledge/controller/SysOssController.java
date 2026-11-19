@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/** 对象存储管理接口 */
 @RestController
 @RequestMapping("/api/system/oss")
 @RequiredArgsConstructor

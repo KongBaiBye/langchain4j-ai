@@ -3,6 +3,7 @@ package com.xq.knowledge.domain.vo;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 控制台概览数据 */
 public record ConsoleOverviewVo(
         /**
          * 服务器当前时间

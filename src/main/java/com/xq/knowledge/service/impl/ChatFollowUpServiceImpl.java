@@ -11,14 +11,17 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 人工跟进登记与后台处理。 */
 @Service
 @RequiredArgsConstructor
 public class ChatFollowUpServiceImpl implements ChatFollowUpService {
 
+    /** 11 位手机号校验 */
     private static final String PHONE_PATTERN = "^1\\d{10}$";
 
     private final ChatFollowUpMapper followUpMapper;
 
+    /** 登记需要人工协助的问题 */
     @Override
     public String record(String memoryId, String contactName, String phone, String question) {
         String name = trim(contactName);
@@ -47,6 +50,7 @@ public class ChatFollowUpServiceImpl implements ChatFollowUpService {
         return "已登记，人工稍后会联系。姓名：" + name + "，手机号：" + mobile + "，问题：" + row.getQuestion();
     }
 
+    /** 查询全部跟进登记 */
     @Override
     public List<ChatFollowUpVo> list() {
         return followUpMapper.selectList(Wrappers.<ChatFollowUp>lambdaQuery()
@@ -64,6 +68,7 @@ public class ChatFollowUpServiceImpl implements ChatFollowUpService {
                 .toList();
     }
 
+    /** 更新跟进处理状态 */
     @Override
     public void updateStatus(Long followUpId, String status) {
         ChatFollowUp row = followUpMapper.selectById(followUpId);
@@ -74,6 +79,7 @@ public class ChatFollowUpServiceImpl implements ChatFollowUpService {
         followUpMapper.updateById(row);
     }
 
+    /** 去掉首尾空白，空值当空串 */
     private static String trim(String value) {
         return value == null ? "" : value.trim();
     }

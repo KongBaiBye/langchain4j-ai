@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** 知识库文档 */
 @Getter
 @Setter
 @TableName("kb_document")

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** 聊天会话管理接口 */
 @RestController
 @RequestMapping("/api/chat/sessions")
 @RequiredArgsConstructor
