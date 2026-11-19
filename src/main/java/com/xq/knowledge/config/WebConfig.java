@@ -7,14 +7,20 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Web MVC：跨域与登录拦截 */
+/**
+     * 浏览器访问接口的跨域，以及登录、权限拦截。
+     * 拦截器只挂在 /api/** 上，页面和静态资源不经过这里。
+     */
 @Configuration
 @RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
 
     private final AuthInterceptor authInterceptor;
 
-    /** 允许前端开发地址访问接口 */
+    /**
+     * 只放行本机 Vite 开发服务 http://localhost:5173 调用 /api/**。
+     * 允许 GET、POST、PUT、DELETE 和预检 OPTIONS，请求头不限制。
+     */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
@@ -23,7 +29,10 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedHeaders("*");
     }
 
-    /** 除登录和未登录临时聊天外，接口都要校验登录和权限 */
+    /**
+     * /api/** 先过登录拦截器。登录接口和未登录临时聊天不拦截。
+     * 其余接口要带令牌；方法上有权限注解时，再校验当前用户有没有这个权限。
+     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)

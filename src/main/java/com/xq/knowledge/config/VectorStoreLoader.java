@@ -27,7 +27,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** 启动时把库里的切片向量同步进 Redis 向量库 */
+/**
+     * 应用启动后，把 MySQL 里已经算好的切片向量装进 Redis 向量库，不再请求向量模型。
+     * 库里缺向量、但 Redis 里还有同一段正文时，先把 Redis 的向量补回数据库。
+     * 维度和当前配置不一致的向量会清空，这段资料要重新上传后才能再被检索到。
+     */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -43,7 +47,11 @@ public class VectorStoreLoader implements ApplicationRunner {
     @Value("${langchain4j.community.redis.dimension}")
     private int dimension;
 
-    /** 启动时把数据库里的向量写入 Redis，不再请求向量模型 */
+    /**
+     * 按文档和切片顺序读出全部切片。
+     * 有向量且维度正确的写入 Redis；全都写成功时先清空 Redis 再整批写入，让向量库和数据库一致。
+     * 只要有切片因为没有向量被跳过，就不清空 Redis，避免把还没补齐的数据删掉。
+     */
     @Override
     public void run(ApplicationArguments args) {
         List<KbChunk> chunks = chunkMapper.selectList(Wrappers.<KbChunk>lambdaQuery()
@@ -114,7 +122,10 @@ public class VectorStoreLoader implements ApplicationRunner {
         }
     }
 
-    /** 只在数据库缺向量时，按正文对上 Redis 里已经算好的向量 */
+    /**
+     * 数据库里每段正文都已有向量时直接返回空表，不再扫描 Redis。
+     * 有缺口时才按 embedding: 前缀扫描，用正文对上已经算好的向量编号和 JSON。
+     */
     private Map<String, ArrayDeque<StoredVector>> indexRedis(List<KbChunk> chunks) {
         boolean missing = chunks.stream().anyMatch(chunk ->
                 chunk.getContent() != null
@@ -144,7 +155,9 @@ public class VectorStoreLoader implements ApplicationRunner {
         return cached;
     }
 
-    /** 按正文取出一条缓存向量，用过即删避免重复匹配 */
+    /**
+     * 同一段正文在 Redis 里可能有多条。按正文取一条后从队列删掉，避免后面的切片又匹配到同一条。
+     */
     private StoredVector take(Map<String, ArrayDeque<StoredVector>> cached, String content) {
         ArrayDeque<StoredVector> queue = cached.get(content.trim());
         if (queue == null || queue.isEmpty()) {
@@ -190,7 +203,7 @@ public class VectorStoreLoader implements ApplicationRunner {
         return text;
     }
 
-    /** Redis 里已缓存的向量编号和 JSON */
+    /** Redis 里已有的一条向量：去掉 embedding: 前缀后的编号，以及 vector 字段的 JSON */
     private record StoredVector(String id, String vectorJson) {
     }
 }

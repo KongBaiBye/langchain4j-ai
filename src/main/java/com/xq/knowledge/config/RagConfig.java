@@ -17,11 +17,18 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
-/** RAG 检索与内容注入相关 Bean */
+/**
+     * 知识库检索。提问先变成向量，从 Redis 取出相近资料，再拼进用户消息交给模型。
+     * StreamAssistant 通过 retrievalAugmentor 这个 Bean 名字接入。
+     */
 @Configuration
 public class RagConfig {
 
-    /** 从 Redis 向量库取最接近的 5 段资料，并记下资料里的图片 */
+    /**
+     * 在 Redis 向量库里取资料，最多 5 段，相似度低于 0.7 的丢掉。
+     * 命中资料里的 Markdown 图片按会话编号记到 RetrievedFigureHolder，
+     * 回答结束后把模型没带上的图片补回给用户。
+     */
     @Bean
     public ContentRetriever contentRetriever(
             EmbeddingStore<TextSegment> embeddingStore,
@@ -44,7 +51,10 @@ public class RagConfig {
         };
     }
 
-    /** 把检索到的资料拼进用户消息 */
+    /**
+     * 把检索结果拼到用户原话后面，格式是：原话、空行、「请根据以下资料回答：」、资料正文。
+     * 这句分隔文案和 ChatMemoryText 里的标记一致，展示和统计提问时会把资料裁掉，只留用户原话。
+     */
     @Bean
     public RetrievalAugmentor retrievalAugmentor(ContentRetriever contentRetriever) {
         return DefaultRetrievalAugmentor.builder()

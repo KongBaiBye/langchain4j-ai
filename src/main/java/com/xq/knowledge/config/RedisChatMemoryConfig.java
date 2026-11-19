@@ -15,12 +15,19 @@ import org.springframework.context.annotation.Configuration;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
-/** Redis 会话记忆过期监听与落库配置 */
+/**
+     * 登录会话闲置半小时后写入 MySQL。
+     * 闲置时间靠 chat:memory:ttl: 这个键的过期来表示，所以要订阅 Redis 的键过期事件。
+     * 未登录的临时会话用另一套键，到期直接丢弃，不经过这里。
+     */
 @Slf4j
 @Configuration
 public class RedisChatMemoryConfig {
 
-    /** 监听 Redis 过期，把闲置会话记忆写入数据库 */
+    /**
+     * 订阅所有库的键过期事件，消息体是过期的键名，只处理会话闲置键。
+     * 启动时 Redis 连不上就只记日志，应用照常起来，这次监听不会建立，要重启后才能落库。
+     */
     @Bean
     public RedisMessageListenerContainer chatMemoryListenerContainer(RedisConnectionFactory connectionFactory, RedisChatMemoryStore chatMemoryStore) {
         enableExpireEvents(connectionFactory);
@@ -41,7 +48,11 @@ public class RedisChatMemoryConfig {
         return container;
     }
 
-    /** 打开键过期事件，已开启时不重复设置 */
+    /**
+     * 打开过期键事件通知。E 表示键事件，x 表示过期事件，拼起来是 Ex。
+     * 已经是 A（全部事件），或者已经同时有 E 和 x，就不再改。
+     * 这里改的是 Redis 当前进程的配置，没有写回配置文件，Redis 重启后可能失效。
+     */
     private void enableExpireEvents(RedisConnectionFactory connectionFactory) {
         try (RedisConnection connection = connectionFactory.getConnection()) {
             Properties config = connection.serverCommands().getConfig("notify-keyspace-events");
@@ -55,7 +66,10 @@ public class RedisChatMemoryConfig {
         }
     }
 
-    /** 收到闲置键过期事件后触发会话记忆落库 */
+    /**
+     * 闲置键过期后触发落库。仓储会再确认这个键已经不在，
+     * 用户刚好又说话、键被重新放上时，不会把还在用的对话写走并删掉。
+     */
     private static final class ChatMemoryExpirationListener implements MessageListener {
 
         private final RedisChatMemoryStore chatMemoryStore;
