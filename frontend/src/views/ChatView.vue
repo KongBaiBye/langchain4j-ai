@@ -29,7 +29,7 @@ const creating = ref(false)
 const loginOpen = ref(false)
 const loggingIn = ref(false)
 const userName = ref('admin')
-const password = ref('')
+const password = ref('admin123')
 const sessions = ref<ChatSession[]>([])
 const turns = ref<Turn[]>([])
 const scroller = ref<HTMLElement | null>(null)
@@ -77,7 +77,7 @@ function goLogin() {
 }
 
 function onLoginClosed() {
-  password.value = ''
+  password.value = 'admin123'
   const next = loginRedirect
   loginRedirect = ''
   if (next.startsWith('/admin')) {

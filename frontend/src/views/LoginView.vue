@@ -9,7 +9,7 @@ import { errorText } from '../lib/text'
 const router = useRouter()
 const route = useRoute()
 const userName = ref('admin')
-const password = ref('')
+const password = ref('admin123')
 const pending = ref(false)
 
 async function submit() {

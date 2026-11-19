@@ -3,6 +3,7 @@ package com.xq.knowledge.controller;
 import com.xq.knowledge.aiservice.StreamAssistant;
 import com.xq.knowledge.auth.AuthContext;
 import com.xq.knowledge.domain.bo.ChatBo;
+import com.xq.knowledge.service.ChatFigureService;
 import com.xq.knowledge.service.ChatSessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,11 +21,14 @@ public class ChatController {
 
     private final StreamAssistant streamAssistant;
     private final ChatSessionService chatSessionService;
+    private final ChatFigureService chatFigureService;
 
     /** 带知识库检索的流式对话 */
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> chat(@Valid @RequestBody ChatBo request) {
         chatSessionService.touch(AuthContext.get().userId(), request.memoryId(), request.message());
-        return streamAssistant.chat(request.memoryId(), request.message());
+        return chatFigureService.attach(
+                request.memoryId(),
+                streamAssistant.chat(request.memoryId(), request.message()));
     }
 }

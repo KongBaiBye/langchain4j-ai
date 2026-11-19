@@ -23,6 +23,28 @@ create table if not exists kb_chunk (
     key idx_kb_chunk_doc (doc_id, chunk_index)
 ) engine=innodb comment='知识库切片';
 
+create table if not exists kb_document_image (
+    image_id bigint not null comment '嵌入图主键',
+    doc_id bigint not null comment '知识库文档主键',
+    oss_id bigint not null comment '对象存储文件主键',
+    image_index int not null comment '抽取序号，从1开始',
+    original_name varchar(255) not null comment '原始文件名',
+    create_time datetime default null comment '创建时间',
+    primary key (image_id),
+    key idx_kb_document_image_doc (doc_id, image_index),
+    key idx_kb_document_image_oss (oss_id)
+) engine=innodb comment='知识库文档嵌入图';
+
+create table if not exists kb_chunk_image (
+    id bigint not null comment '关联主键',
+    chunk_id bigint not null comment '切片主键',
+    image_id bigint not null comment '嵌入图主键',
+    image_index int not null comment '图序号，对应正文中的图N',
+    primary key (id),
+    unique key uk_kb_chunk_image (chunk_id, image_id),
+    key idx_kb_chunk_image_image (image_id)
+) engine=innodb comment='知识库切片与嵌入图关联';
+
 insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
 (21, '知识库', 0, 3, 'rag', 'RagView', 'C', '0', '0', 'rag:document:list'),
 (22, '文档上传', 21, 1, '', null, 'F', '0', '0', 'rag:document:upload'),

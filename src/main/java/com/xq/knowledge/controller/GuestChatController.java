@@ -5,6 +5,7 @@ import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.domain.bo.ChatBo;
 import com.xq.knowledge.domain.vo.ChatTurnVo;
 import com.xq.knowledge.repository.ChatMemoryKeys;
+import com.xq.knowledge.service.ChatFigureService;
 import com.xq.knowledge.service.ChatSessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class GuestChatController {
 
     private final StreamAssistant streamAssistant;
     private final ChatSessionService chatSessionService;
+    private final ChatFigureService chatFigureService;
 
     /** 未登录的临时流式对话，不写会话表 */
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -33,7 +35,9 @@ public class GuestChatController {
         if (!ChatMemoryKeys.isGuest(request.memoryId())) {
             throw new IllegalArgumentException("临时会话无效");
         }
-        return streamAssistant.chat(request.memoryId(), request.message());
+        return chatFigureService.attach(
+                request.memoryId(),
+                streamAssistant.chat(request.memoryId(), request.message()));
     }
 
     /** 读取这个浏览器临时会话里的对话 */

@@ -8,6 +8,7 @@ import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.data.redis.connection.RedisConnection;
@@ -36,6 +37,9 @@ public class VectorStoreLoader implements ApplicationRunner {
     private final EmbeddingStore<TextSegment> embeddingStore;
     private final StringRedisTemplate redisTemplate;
 
+    @Value("${langchain4j.community.redis.dimension}")
+    private int dimension;
+
     /** 启动时把数据库里的向量写入 Redis，不再请求向量模型 */
     @Override
     public void run(ApplicationArguments args) {
@@ -50,6 +54,7 @@ public class VectorStoreLoader implements ApplicationRunner {
         List<TextSegment> segments = new ArrayList<>();
         int filled = 0;
         int skipped = 0;
+        int mismatched = 0;
         for (KbChunk chunk : chunks) {
             if (chunk.getContent() == null || chunk.getContent().isBlank()) {
                 continue;
@@ -70,6 +75,14 @@ public class VectorStoreLoader implements ApplicationRunner {
                         .eq(KbChunk::getChunkId, chunk.getChunkId()));
                 filled++;
             }
+            if (EmbeddingVectors.dimension(vectorJson) != dimension) {
+                chunkMapper.update(null, Wrappers.<KbChunk>lambdaUpdate()
+                        .set(KbChunk::getEmbedding, null)
+                        .eq(KbChunk::getChunkId, chunk.getChunkId()));
+                mismatched++;
+                skipped++;
+                continue;
+            }
             if (id == null || id.isBlank()) {
                 id = UUID.randomUUID().toString();
                 chunkMapper.update(null, Wrappers.<KbChunk>lambdaUpdate()
@@ -89,6 +102,9 @@ public class VectorStoreLoader implements ApplicationRunner {
         log.info("已从数据库加载 {} 段向量到 Redis", ids.size());
         if (filled > 0) {
             log.info("已把 Redis 里已有的 {} 段向量补写进数据库", filled);
+        }
+        if (mismatched > 0) {
+            log.warn("有 {} 段向量维度不是 {}，已清空，请重新上传文档", mismatched, dimension);
         }
         if (skipped > 0) {
             log.warn("有 {} 段切片没有向量，未写入 Redis", skipped);

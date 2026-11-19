@@ -15,6 +15,9 @@ public interface OssService {
     /** 把文件写入对象存储并记录 */
     OssVo upload(MultipartFile file);
 
+    /** 把字节内容写入对象存储并记录 */
+    OssVo upload(byte[] content, String originalName, String contentType);
+
     /** 下载对象存储中的文件 */
     ResponseEntity<Resource> download(Long ossId);
 

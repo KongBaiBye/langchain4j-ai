@@ -762,8 +762,17 @@ textarea {
 .markdown-body ol,
 .markdown-body pre,
 .markdown-body blockquote,
-.markdown-body table {
+.markdown-body table,
+.markdown-body img {
   margin: 0 0 0.85em;
+}
+
+.markdown-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #f3f4f6;
 }
 
 .markdown-body h1,
@@ -2043,19 +2052,29 @@ textarea {
   font-size: 12px;
 }
 
-.chunk-card p,
+.chunk-preview,
 .chunk-full {
   margin: 8px 0 0;
   line-height: 1.7;
-  white-space: pre-wrap;
   word-break: break-word;
+  text-align: left;
 }
 
-.chunk-card p {
+.chunk-preview {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 6;
+}
+
+.chunk-preview img {
+  max-height: 96px;
+  object-fit: cover;
+}
+
+.chunk-full img {
+  max-height: 360px;
+  object-fit: contain;
 }
 
 .oss-config {

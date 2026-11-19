@@ -25,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -57,31 +58,45 @@ public class OssServiceImpl implements OssService {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("请选择文件");
         }
+        byte[] content;
+        try {
+            content = file.getBytes();
+        } catch (Exception exception) {
+            throw new IllegalArgumentException("文件读取失败");
+        }
+        return upload(content, file.getOriginalFilename(), file.getContentType());
+    }
+
+    /** 把字节内容写入对象存储并记录 */
+    public OssVo upload(byte[] content, String originalName, String contentType) {
+        if (content == null || content.length == 0) {
+            throw new IllegalArgumentException("请选择文件");
+        }
         SysOssConfig config = configService.required();
-        String originalName = originalName(file.getOriginalFilename());
-        String suffix = suffix(originalName);
-        String stored = UUID.randomUUID().toString().replace("-", "") + suffix;
-        String contentType = file.getContentType() == null || file.getContentType().isBlank()
+        String name = originalName(originalName);
+        String fileSuffix = suffix(name);
+        String stored = UUID.randomUUID().toString().replace("-", "") + fileSuffix;
+        String type = contentType == null || contentType.isBlank()
                 ? MediaType.APPLICATION_OCTET_STREAM_VALUE
-                : file.getContentType();
-        try (InputStream input = file.getInputStream()) {
+                : contentType;
+        try (InputStream input = new ByteArrayInputStream(content)) {
             client(config).putObject(PutObjectArgs.builder()
                     .bucket(config.getBucketName())
                     .object(stored)
-                    .stream(input, file.getSize(), -1)
-                    .contentType(contentType)
+                    .stream(input, content.length, -1)
+                    .contentType(type)
                     .build());
         } catch (Exception exception) {
             throw new IllegalStateException(storageMessage(exception));
         }
         SysOss row = new SysOss();
         row.setFileName(stored);
-        row.setOriginalName(originalName);
-        row.setFileSuffix(suffix);
+        row.setOriginalName(name);
+        row.setFileSuffix(fileSuffix);
         row.setUrl(objectUrl(config, stored));
-        row.setFileSize(file.getSize());
+        row.setFileSize((long) content.length);
         row.setService(config.getConfigKey());
-        row.setCreateBy(AuthContext.get().userName());
+        row.setCreateBy(AuthContext.get() == null ? null : AuthContext.get().userName());
         row.setCreateTime(LocalDateTime.now());
         ossMapper.insert(row);
         return toVo(row);

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { listChunks } from '../../../api/system'
 import type { KbChunk } from '../../../api/types'
+import { renderMarkdown } from '../../../lib/markdown'
 import { errorText } from '../../../lib/text'
 
 const route = useRoute()
@@ -58,11 +59,11 @@ onMounted(() => {
     <div v-else class="chunk-grid">
       <button v-for="chunk in chunks" :key="chunk.chunkId" type="button" class="chunk-card" @click="show(chunk)">
         <span>第 {{ chunk.chunkIndex + 1 }} 段</span>
-        <p>{{ chunk.content }}</p>
+        <div class="chunk-preview markdown-body" v-html="renderMarkdown(chunk.content)"></div>
       </button>
     </div>
   </el-card>
-  <el-drawer v-model="open" :title="current ? `第 ${current.chunkIndex + 1} 段` : '切片'" size="480px">
-    <p class="chunk-full">{{ current?.content }}</p>
+  <el-drawer v-model="open" :title="current ? `第 ${current.chunkIndex + 1} 段` : '切片'" size="520px">
+    <div class="chunk-full markdown-body" v-html="renderMarkdown(current?.content || '')"></div>
   </el-drawer>
 </template>

@@ -47,4 +47,17 @@ public final class EmbeddingVectors {
             throw new IllegalStateException("数据库里的向量无法读取");
         }
     }
+
+    /** 读取向量维度；无法解析时返回 0 */
+    public static int dimension(String json) {
+        if (json == null || json.isBlank()) {
+            return 0;
+        }
+        try {
+            float[] vector = MAPPER.readValue(json, float[].class);
+            return vector == null ? 0 : vector.length;
+        } catch (RuntimeException | JsonProcessingException exception) {
+            return 0;
+        }
+    }
 }
