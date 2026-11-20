@@ -37,8 +37,8 @@ public class RagConfig {
         ContentRetriever delegate = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
-                .maxResults(5)
-                .minScore(0.7)
+                .maxResults(3)
+                .minScore(0.8)
                 .build();
         return query -> {
             List<Content> contents = delegate.retrieve(query);
