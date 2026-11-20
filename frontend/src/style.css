@@ -1337,14 +1337,14 @@ textarea {
 }
 
 .console-primary,
-.console-charts,
-.console-insights {
+.console-charts {
   display: grid;
   gap: 16px;
 }
 
 .console-primary {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(372px, 1.4fr);
+  align-items: stretch;
 }
 
 .metric-card {
@@ -1471,16 +1471,65 @@ textarea {
 .token-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
+}
+
+.token-compose {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 118px max-content auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  min-height: 0;
+}
+
+.token-card .donut-visual {
+  width: 118px;
+}
+
+.token-card .donut-value {
+  font-size: 17px;
+}
+
+.token-card .donut-label {
+  font-size: 10px;
+}
+
+.token-card .chart-legend-list {
+  gap: 10px;
+  width: max-content;
+  max-width: 100%;
+}
+
+.token-card .chart-legend-list li {
+  width: max-content;
+  grid-template-columns: 8px max-content auto auto;
+  align-items: center;
+  justify-content: start;
+  column-gap: 8px;
+}
+
+.token-card .legend-value {
+  grid-column: auto;
+  margin-top: 0;
+  color: #667085;
+  font-size: 12px;
 }
 
 .token-periods {
   position: relative;
   z-index: 1;
   display: inline-flex;
-  align-self: flex-start;
-  gap: 3px;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 2px;
   box-sizing: border-box;
-  margin-top: 15px;
+  margin: 0;
   padding: 3px;
   border-radius: 10px;
   background: #f4f5f8;
@@ -1490,7 +1539,7 @@ textarea {
   min-width: 0;
   box-sizing: border-box;
   margin: 0;
-  padding: 6px 10px;
+  padding: 5px 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -1498,6 +1547,7 @@ textarea {
   font: inherit;
   font-size: 12px;
   white-space: nowrap;
+  text-align: center;
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
@@ -1723,19 +1773,6 @@ textarea {
   font-size: 12px;
 }
 
-.console-insights {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 4px;
-}
-
-.donut-layout {
-  display: grid;
-  grid-template-columns: minmax(128px, 0.8fr) minmax(170px, 1.2fr);
-  align-items: center;
-  gap: 20px;
-  margin-top: 20px;
-}
-
 .donut-visual {
   width: min(156px, 100%);
   margin: 0 auto;
@@ -1828,142 +1865,6 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-.type-chart-body {
-  margin-top: 24px;
-}
-
-.type-stack {
-  display: flex;
-  width: 100%;
-  height: 14px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #f0f1f5;
-}
-
-.type-stack span {
-  min-width: 0;
-  transition: filter 160ms ease;
-}
-
-.type-stack span:hover {
-  filter: brightness(0.94);
-}
-
-.type-legend {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
-  margin-top: 22px;
-}
-
-.type-legend .legend-value {
-  margin-top: -5px;
-}
-
-.console-badge {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--blue-soft);
-  color: var(--blue-deep);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-}
-
-.ranking-chart {
-  grid-column: 1 / -1;
-}
-
-.document-ranking {
-  display: flex;
-  flex-direction: column;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.document-ranking li {
-  display: grid;
-  grid-template-columns: 30px minmax(160px, 1.2fr) minmax(140px, 1.8fr) 64px;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-  padding: 12px 4px;
-  border-top: 1px solid #f0f1f4;
-}
-
-.document-rank {
-  color: #98a2b3;
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.document-ranking li:nth-child(-n + 3) .document-rank {
-  color: var(--blue);
-}
-
-.document-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.document-copy strong {
-  overflow: hidden;
-  color: #344054;
-  font-size: 12px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.document-copy span {
-  color: #98a2b3;
-  font-size: 10px;
-}
-
-.document-bar-track {
-  height: 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #f0f1f5;
-}
-
-.document-bar-track span {
-  display: block;
-  min-width: 0;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #8781ee, #5b55e7);
-}
-
-.document-value {
-  color: #344054;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.console-empty {
-  display: grid;
-  min-height: 128px;
-  box-sizing: border-box;
-  margin: 16px 0 0;
-  padding: 24px;
-  place-items: center;
-  border: 1px dashed #dfe2e8;
-  border-radius: 12px;
-  background: #fafbfc;
-  color: #98a2b3;
-  font-size: 12px;
-  text-align: center;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .console-refresh-icon.spinning {
     animation: none;
@@ -1974,8 +1875,7 @@ textarea {
   .console-bar,
   .token-point-dot,
   .token-period,
-  .donut-segment,
-  .type-stack span {
+  .donut-segment {
     transition: none;
   }
 }
@@ -2098,17 +1998,8 @@ textarea {
 }
 
 @media (max-width: 1180px) {
-  .console-charts,
-  .console-insights {
+  .console-charts {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ranking-chart {
-    grid-column: auto;
-  }
-
-  .donut-layout {
-    grid-template-columns: minmax(140px, 0.55fr) minmax(220px, 1fr);
   }
 }
 
@@ -2336,13 +2227,20 @@ textarea {
     grid-column: 1 / -1;
   }
 
-  .console-chart {
-    padding: 18px;
+  .token-compose {
+    grid-template-columns: 128px max-content auto;
   }
 
-  .document-ranking li {
-    grid-template-columns: 28px minmax(140px, 1fr) minmax(100px, 1fr) 52px;
-    gap: 10px;
+  .token-card .donut-visual {
+    width: 128px;
+  }
+
+  .token-card .donut-value {
+    font-size: 18px;
+  }
+
+  .console-chart {
+    padding: 18px;
   }
 }
 
@@ -2477,8 +2375,7 @@ textarea {
   }
 
   .console-primary,
-  .console-charts,
-  .console-insights {
+  .console-charts {
     gap: 12px;
   }
 
@@ -2488,15 +2385,16 @@ textarea {
     border-radius: 14px;
   }
 
-  .token-periods {
-    width: 100%;
-    justify-content: space-between;
+  .token-compose {
+    grid-template-columns: 110px max-content auto;
+  }
+
+  .token-card .donut-visual {
+    width: 110px;
   }
 
   .token-period {
-    flex: 1;
-    padding: 6px 8px;
-    text-align: center;
+    padding: 5px 7px;
   }
 
   .console-chart-head {
@@ -2523,31 +2421,7 @@ textarea {
     font-size: 9px;
   }
 
-  .donut-layout {
-    grid-template-columns: minmax(100px, 0.75fr) minmax(140px, 1.25fr);
-    gap: 12px;
-  }
-
   .chart-legend-list {
     gap: 10px;
-  }
-
-  .type-legend {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .document-ranking li {
-    grid-template-columns: 24px minmax(0, 1fr) 48px;
-    gap: 8px 10px;
-    padding: 12px 0;
-  }
-
-  .document-bar-track {
-    grid-column: 2 / 4;
-  }
-
-  .document-value {
-    grid-column: 3;
-    grid-row: 1;
   }
 }

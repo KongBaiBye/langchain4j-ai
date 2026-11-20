@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { consoleOverview } from '../../../api/system'
 import type { ConsoleDay, ConsoleOverview } from '../../../api/types'
 import { profile } from '../../../auth/session'
-import { errorText, formatSize } from '../../../lib/text'
+import { errorText } from '../../../lib/text'
 
 interface ChartPoint {
   key: string
@@ -38,7 +38,6 @@ const PLOT_RIGHT = 660
 const PLOT_TOP = 34
 const PLOT_BOTTOM = 180
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * 52
-const TYPE_COLORS = ['#5b55e7', '#16a3b6', '#e9a23b', '#e66f8d', '#58a67c', '#98a2b3']
 
 const name = computed(() => profile.value?.nickName || profile.value?.userName || '管理员')
 const overview = ref<ConsoleOverview>()
@@ -120,38 +119,13 @@ const tokenAxis = computed(() => [1, 0.75, 0.5, 0.25, 0].map((ratio) => ({
   label: formatCompact(tokenMax.value * ratio),
 })))
 const hasTokenValues = computed(() => tokenBars.value.some((point) => point.value > 0))
-const tokenSegments = computed(() => {
-  const counts = tokenCounts(
-    overview.value?.inputTokenCount,
-    overview.value?.outputTokenCount,
-    overview.value?.cacheHitTokenCount,
-  )
-  return donutSegments([
-    { key: 'input', label: '输入 Token', value: counts.input - counts.cache, color: '#5b55e7' },
-    { key: 'output', label: '输出 Token', value: counts.output, color: '#16a3b6' },
-    { key: 'cache', label: '缓存命中', value: counts.cache, color: '#e9a23b' },
-  ])
-})
 const tokenPeriods = computed<Array<{ key: TokenPeriodKey; label: string }>>(() => [
   { key: 'day', label: '今日' },
   { key: 'week', label: '本周' },
   { key: 'month', label: '本月' },
   { key: 'total', label: '总数' },
 ])
-const activeTokenPeriod = ref<TokenPeriodKey>('total')
-const activeTokenFigure = computed(() => {
-  const data = overview.value
-  if (activeTokenPeriod.value === 'day') {
-    return figure(data?.todayTokenCount)
-  }
-  if (activeTokenPeriod.value === 'week') {
-    return figure(data?.weekTokenCount)
-  }
-  if (activeTokenPeriod.value === 'month') {
-    return figure(data?.monthTokenCount)
-  }
-  return figure(data?.tokenCount)
-})
+const activeTokenPeriod = ref<TokenPeriodKey>('day')
 const activeTokenParts = computed(() => {
   const data = overview.value
   if (!data) {
@@ -168,45 +142,39 @@ const activeTokenParts = computed(() => {
   }
   return tokenCounts(data.inputTokenCount, data.outputTokenCount, data.cacheHitTokenCount)
 })
-const activeTokenNote = computed(() => {
-  if (!overview.value) {
-    return '已记录的模型实际用量'
+const activeTokenCompact = computed(() => {
+  const data = overview.value
+  if (!data) {
+    return '—'
   }
-  const parts = activeTokenParts.value
-  return `输入 ${formatCount(parts.input)} · 输出 ${formatCount(parts.output)} · 缓存命中 ${formatCount(parts.cache)}`
+  if (activeTokenPeriod.value === 'day') {
+    return compactFigure(data.todayTokenCount)
+  }
+  if (activeTokenPeriod.value === 'week') {
+    return compactFigure(data.weekTokenCount)
+  }
+  if (activeTokenPeriod.value === 'month') {
+    return compactFigure(data.monthTokenCount)
+  }
+  return compactFigure(data.tokenCount)
+})
+const activeTokenCenterLabel = computed(() => {
+  if (activeTokenPeriod.value === 'total') {
+    return '总 Token'
+  }
+  return tokenPeriods.value.find((period) => period.key === activeTokenPeriod.value)?.label ?? 'Token'
+})
+const tokenSegments = computed(() => {
+  const counts = activeTokenParts.value
+  return donutSegments([
+    { key: 'input', label: '输入 Token', value: Math.max(counts.input - counts.cache, 0), color: '#5b55e7' },
+    { key: 'output', label: '输出 Token', value: counts.output, color: '#16a3b6' },
+    { key: 'cache', label: '缓存命中', value: counts.cache, color: '#e9a23b' },
+  ])
 })
 function selectTokenPeriod(period: TokenPeriodKey) {
   activeTokenPeriod.value = period
 }
-const documentTypeSegments = computed(() => {
-  const rows = (overview.value?.documentTypes ?? []).map((item, index) => ({
-    key: item.type,
-    label: item.type,
-    value: numberValue(item.count),
-    color: TYPE_COLORS[index % TYPE_COLORS.length],
-  }))
-  const visible = rows.slice(0, 5)
-  const rest = rows.slice(5)
-  if (rest.length > 0) {
-    visible.push({
-      key: 'other-types',
-      label: '其他类型',
-      value: rest.reduce((total, item) => total + item.value, 0),
-      color: TYPE_COLORS[5],
-    })
-  }
-  return donutSegments(visible)
-})
-const documentTypeTotal = computed(() => documentTypeSegments.value.reduce((total, item) => total + item.value, 0))
-const documentRows = computed(() => {
-  const rows = (overview.value?.documents ?? []).map((document) => ({
-    ...document,
-    count: numberValue(document.chunkCount),
-    sizeText: formatSize(document.fileSize),
-  }))
-  const max = Math.max(...rows.map((document) => document.count), 0)
-  return rows.map((document) => ({ ...document, ratio: max > 0 ? document.count / max : 0 }))
-})
 
 function tokenCounts(inputValue?: string | number | null, outputValue?: string | number | null, cacheValue?: string | number | null) {
   const input = numberValue(inputValue)
@@ -337,6 +305,13 @@ function figure(value: string | number | undefined) {
   return formatCount(value)
 }
 
+function compactFigure(value: string | number | undefined) {
+  if (value == null || value === '') {
+    return '—'
+  }
+  return formatCompact(numberValue(value))
+}
+
 function tick() {
   now.value = new Date(Date.now() + offset)
 }
@@ -430,25 +405,54 @@ onUnmounted(() => {
         </article>
         <article class="metric-card token-card tone-amber">
           <div class="metric-top">
-            <h2>Token</h2>
+            <h2>Token 构成</h2>
             <span class="metric-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-13h-6V2Z" /></svg>
             </span>
           </div>
-          <strong class="console-figure" aria-live="polite">{{ activeTokenFigure }}</strong>
-          <p>{{ activeTokenNote }}</p>
-          <div class="token-periods" role="group" aria-label="Token 统计周期">
-            <button
-              v-for="period in tokenPeriods"
-              :key="period.key"
-              type="button"
-              class="token-period"
-              :class="{ active: activeTokenPeriod === period.key }"
-              :aria-pressed="activeTokenPeriod === period.key"
-              @click="selectTokenPeriod(period.key)"
-            >
-              {{ period.label }}
-            </button>
+          <div class="token-compose">
+            <div class="donut-visual">
+              <svg viewBox="0 0 140 140" role="img" :aria-label="`Token 构成环形图，${activeTokenCenterLabel} ${activeTokenCompact}`">
+                <circle class="donut-track" cx="70" cy="70" r="52" />
+                <circle
+                  v-for="segment in tokenSegments"
+                  v-show="segment.value > 0"
+                  :key="segment.key"
+                  class="donut-segment"
+                  cx="70"
+                  cy="70"
+                  r="52"
+                  :stroke="segment.color"
+                  :stroke-dasharray="segment.dasharray"
+                  :stroke-dashoffset="segment.dashoffset"
+                >
+                  <title>{{ segment.label }} {{ formatCount(segment.value) }}，{{ segment.percent }}</title>
+                </circle>
+                <text class="donut-value" x="70" y="68" text-anchor="middle">{{ activeTokenCompact }}</text>
+                <text class="donut-label" x="70" y="87" text-anchor="middle">{{ activeTokenCenterLabel }}</text>
+              </svg>
+            </div>
+            <ul class="chart-legend-list" aria-live="polite">
+              <li v-for="segment in tokenSegments" :key="segment.key">
+                <span class="legend-dot" :style="{ background: segment.color }"></span>
+                <span class="legend-label">{{ segment.label }}</span>
+                <strong>{{ segment.percent }}</strong>
+                <span class="legend-value">{{ formatCount(segment.value) }}</span>
+              </li>
+            </ul>
+            <div class="token-periods" role="group" aria-label="Token 统计周期">
+              <button
+                v-for="period in tokenPeriods"
+                :key="period.key"
+                type="button"
+                class="token-period"
+                :class="{ active: activeTokenPeriod === period.key }"
+                :aria-pressed="activeTokenPeriod === period.key"
+                @click="selectTokenPeriod(period.key)"
+              >
+                {{ period.label }}
+              </button>
+            </div>
           </div>
         </article>
       </div>
@@ -526,101 +530,6 @@ onUnmounted(() => {
               </g>
             </svg>
           </div>
-        </figure>
-      </div>
-
-      <div class="console-insights">
-        <figure class="console-chart composition-chart" aria-label="Token 输入输出构成">
-          <figcaption class="console-chart-head">
-            <div>
-              <h2>Token 构成</h2>
-              <p>缓存命中从输入中拆出，三项合计为总 Token</p>
-            </div>
-          </figcaption>
-          <div class="donut-layout">
-            <div class="donut-visual">
-              <svg viewBox="0 0 140 140" role="img" aria-label="Token 构成环形图">
-                <circle class="donut-track" cx="70" cy="70" r="52" />
-                <circle
-                  v-for="segment in tokenSegments"
-                  v-show="segment.value > 0"
-                  :key="segment.key"
-                  class="donut-segment"
-                  cx="70"
-                  cy="70"
-                  r="52"
-                  :stroke="segment.color"
-                  :stroke-dasharray="segment.dasharray"
-                  :stroke-dashoffset="segment.dashoffset"
-                >
-                  <title>{{ segment.label }} {{ formatCount(segment.value) }}，{{ segment.percent }}</title>
-                </circle>
-                <text class="donut-value" x="70" y="68" text-anchor="middle">{{ formatCompact(numberValue(overview?.tokenCount)) }}</text>
-                <text class="donut-label" x="70" y="87" text-anchor="middle">总 Token</text>
-              </svg>
-            </div>
-            <ul class="chart-legend-list">
-              <li v-for="segment in tokenSegments" :key="segment.key">
-                <span class="legend-dot" :style="{ background: segment.color }"></span>
-                <span class="legend-label">{{ segment.label }}</span>
-                <strong>{{ segment.percent }}</strong>
-                <span class="legend-value">{{ formatCount(segment.value) }}</span>
-              </li>
-            </ul>
-          </div>
-        </figure>
-
-        <figure class="console-chart type-chart" aria-label="知识库文档类型分布">
-          <figcaption class="console-chart-head">
-            <div>
-              <h2>文档类型分布</h2>
-              <p>按当前知识库文档后缀统计</p>
-            </div>
-            <span class="console-chart-summary"><strong>{{ formatCount(documentTypeTotal) }}</strong>篇文档</span>
-          </figcaption>
-          <div v-if="documentTypeTotal > 0" class="type-chart-body">
-            <div class="type-stack" role="img" aria-label="文档类型占比条">
-              <span
-                v-for="segment in documentTypeSegments"
-                :key="segment.key"
-                :style="{ width: `${segment.ratio * 100}%`, background: segment.color }"
-                :title="`${segment.label} ${formatCount(segment.value)} 篇，${segment.percent}`"
-              ></span>
-            </div>
-            <ul class="chart-legend-list type-legend">
-              <li v-for="segment in documentTypeSegments" :key="segment.key">
-                <span class="legend-dot" :style="{ background: segment.color }"></span>
-                <span class="legend-label">{{ segment.label }}</span>
-                <strong>{{ segment.percent }}</strong>
-                <span class="legend-value">{{ formatCount(segment.value) }} 篇</span>
-              </li>
-            </ul>
-          </div>
-          <p v-else class="console-empty">{{ overview ? '暂无文档类型数据' : '正在读取文档类型' }}</p>
-        </figure>
-
-        <figure class="console-chart ranking-chart" aria-label="文档切片量对比">
-          <figcaption class="console-chart-head">
-            <div>
-              <h2>文档切片量对比</h2>
-              <p>当前知识库中切片量最多的 6 篇文档</p>
-            </div>
-            <span class="console-badge">TOP 6</span>
-          </figcaption>
-          <ol v-if="documentRows.length > 0" class="document-ranking">
-            <li v-for="(document, index) in documentRows" :key="`${document.originalName}-${index}`" :title="`${document.originalName}：${formatCount(document.count)} 个切片`">
-              <span class="document-rank">{{ String(index + 1).padStart(2, '0') }}</span>
-              <div class="document-copy">
-                <strong>{{ document.originalName }}</strong>
-                <span>{{ document.fileSuffix }} · {{ document.sizeText }}</span>
-              </div>
-              <div class="document-bar-track" aria-hidden="true">
-                <span :style="{ width: `${document.ratio * 100}%` }"></span>
-              </div>
-              <strong class="document-value">{{ formatCount(document.count) }}</strong>
-            </li>
-          </ol>
-          <p v-else class="console-empty">{{ overview ? '暂无可对比的文档' : '正在读取文档数据' }}</p>
         </figure>
       </div>
     </div>
