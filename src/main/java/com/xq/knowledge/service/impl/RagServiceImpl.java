@@ -123,19 +123,20 @@ public class RagServiceImpl implements RagService {
         document.setCreateBy(AuthContext.get() == null ? null : AuthContext.get().userName());
         document.setCreateTime(LocalDateTime.now());
         documentMapper.insert(document);
+        List<String> embeddingIds = new ArrayList<>();
         try {
             if (pptx) {
-                int chunkCount = ingestPptx(model, document.getDocId(), document.getOriginalName(), slides);
+                int chunkCount = ingestPptx(model, document.getDocId(), document.getOriginalName(), slides, embeddingIds);
                 if (chunkCount != slides.size()) {
                     document.setChunkCount(chunkCount);
                     documentMapper.updateById(document);
                 }
             } else {
                 saveEmbeddedImages(document.getDocId(), document.getOriginalName(), bytes, suffix);
-                ingest(model, document.getDocId(), texts);
+                ingest(model, document.getDocId(), texts, embeddingIds);
             }
         } catch (RuntimeException exception) {
-            rollback(document.getDocId(), stored.ossId());
+            rollback(document.getDocId(), stored.ossId(), embeddingIds);
             if (exception instanceof IllegalStateException illegalStateException) {
                 throw illegalStateException;
             }
@@ -183,8 +184,13 @@ public class RagServiceImpl implements RagService {
         return new KbChunkPageVo(document.getDocId(), document.getOriginalName(), document.getChunkCount(), chunks);
     }
 
-    /** PPTX 按页入库：每页一段，只挂这一页上的图片 */
-    private int ingestPptx(EmbeddingModel model, Long docId, String documentName, List<PptxSlides.Slide> slides) {
+    /** PPTX 按页入库：每页一段，只挂这一页上的图片；写入的向量编号追加到 embeddingIds */
+    private int ingestPptx(
+            EmbeddingModel model,
+            Long docId,
+            String documentName,
+            List<PptxSlides.Slide> slides,
+            List<String> embeddingIds) {
         List<String> texts = new ArrayList<>();
         List<List<FigureImage>> pageFigures = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
@@ -233,6 +239,7 @@ public class RagServiceImpl implements RagService {
             ids.add(UUID.randomUUID().toString());
         }
         store.addAll(ids, vectors, segments);
+        embeddingIds.addAll(ids);
         for (int i = 0; i < texts.size(); i++) {
             KbChunk chunk = new KbChunk();
             chunk.setDocId(docId);
@@ -253,8 +260,8 @@ public class RagServiceImpl implements RagService {
         return texts.size();
     }
 
-    /** 切段、把图N关联到图片 URL，再向量化写入 Redis 和数据库 */
-    private void ingest(EmbeddingModel model, Long docId, List<String> texts) {
+    /** 切段、把图N关联到图片 URL，再向量化写入 Redis 和数据库；写入的向量编号追加到 embeddingIds */
+    private void ingest(EmbeddingModel model, Long docId, List<String> texts, List<String> embeddingIds) {
         Map<Integer, FigureImage> figures = documentFigures(docId);
         List<String> linked = texts.stream().map(text -> linkFigures(text, figures)).toList();
         EmbeddingStore<TextSegment> store = embeddingStores.getObject();
@@ -268,6 +275,7 @@ public class RagServiceImpl implements RagService {
             ids.add(UUID.randomUUID().toString());
         }
         store.addAll(ids, vectors, segments);
+        embeddingIds.addAll(ids);
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < linked.size(); i++) {
             String content = linked.get(i);
@@ -430,8 +438,15 @@ public class RagServiceImpl implements RagService {
         }
     }
 
-    /** 向量化失败时删掉文档记录、嵌入图和桶中的文件 */
-    private void rollback(Long docId, Long ossId) {
+    /** 向量化失败时删掉文档记录、嵌入图、桶文件，以及已写入的向量 */
+    private void rollback(Long docId, Long ossId, List<String> embeddingIds) {
+        if (embeddingIds != null && !embeddingIds.isEmpty()) {
+            try {
+                embeddingStores.getObject().removeAll(embeddingIds);
+            } catch (RuntimeException ignored) {
+                // 向量删失败不掩盖本次入库失败。
+            }
+        }
         deleteChunks(docId);
         deleteEmbeddedImages(docId);
         documentMapper.deleteById(docId);

@@ -5,8 +5,12 @@ import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.domain.bo.ChatBo;
 import com.xq.knowledge.domain.vo.ChatTurnVo;
 import com.xq.knowledge.utils.ChatMemoryKeys;
+import com.xq.knowledge.utils.ClientIp;
 import com.xq.knowledge.service.ChatFigureService;
 import com.xq.knowledge.service.ChatSessionService;
+import com.xq.knowledge.service.GuestRateLimiter;
+import com.xq.knowledge.service.console.ConsoleQuestionStats;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -29,13 +33,17 @@ public class GuestChatController {
     private final StreamAssistant streamAssistant;
     private final ChatSessionService chatSessionService;
     private final ChatFigureService chatFigureService;
+    private final GuestRateLimiter guestRateLimiter;
+    private final ConsoleQuestionStats questionStats;
 
     /** 未登录的临时流式对话，不写会话表 */
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> chat(@Valid @RequestBody ChatBo request) {
+    public Flux<String> chat(@Valid @RequestBody ChatBo request, HttpServletRequest httpRequest) {
         if (!ChatMemoryKeys.isGuest(request.memoryId())) {
             throw new IllegalArgumentException("临时会话无效");
         }
+        guestRateLimiter.checkChat(ClientIp.of(httpRequest));
+        questionStats.incrementGuest();
         return chatFigureService.attach(
                 request.memoryId(),
                 streamAssistant.chat(request.memoryId(), request.message()));

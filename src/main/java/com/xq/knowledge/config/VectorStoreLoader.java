@@ -23,8 +23,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -49,8 +51,8 @@ public class VectorStoreLoader implements ApplicationRunner {
 
     /**
      * 按文档和切片顺序读出全部切片。
-     * 有向量且维度正确的写入 Redis；全都写成功时先清空 Redis 再整批写入，让向量库和数据库一致。
-     * 只要有切片因为没有向量被跳过，就不清空 Redis，避免把还没补齐的数据删掉。
+     * 有向量且维度正确的写入 Redis；库侧齐全时只删 Redis 里多出来的 id，再写入/刷新，避免先全清造成检索空窗。
+     * 只要有切片因为没有向量被跳过，就不删 Redis 多余项，避免把还没补齐的数据删掉。
      */
     @Override
     public void run(ApplicationArguments args) {
@@ -105,7 +107,7 @@ public class VectorStoreLoader implements ApplicationRunner {
             segments.add(TextSegment.from(chunk.getContent()));
         }
         if (skipped == 0) {
-            embeddingStore.removeAll();
+            removeOrphans(ids);
         }
         if (!ids.isEmpty()) {
             embeddingStore.addAll(ids, embeddings, segments);
@@ -120,6 +122,36 @@ public class VectorStoreLoader implements ApplicationRunner {
         if (skipped > 0) {
             log.warn("有 {} 段切片没有向量，未写入 Redis", skipped);
         }
+    }
+
+    /** 删掉 Redis 里有、当前库加载结果里没有的向量 id */
+    private void removeOrphans(List<String> desiredIds) {
+        Set<String> desired = new HashSet<>(desiredIds);
+        List<String> orphans = new ArrayList<>();
+        for (String id : scanEmbeddingIds()) {
+            if (!desired.contains(id)) {
+                orphans.add(id);
+            }
+        }
+        if (!orphans.isEmpty()) {
+            embeddingStore.removeAll(orphans);
+            log.info("已删除 Redis 中多余的 {} 段向量", orphans.size());
+        }
+    }
+
+    /** 扫描 embedding: 前缀，收集向量编号 */
+    private List<String> scanEmbeddingIds() {
+        List<String> ids = new ArrayList<>();
+        ScanOptions options = ScanOptions.scanOptions().match(KEY_PREFIX + "*").count(200).build();
+        try (Cursor<String> cursor = redisTemplate.scan(options)) {
+            while (cursor.hasNext()) {
+                String key = cursor.next();
+                if (key.length() > KEY_PREFIX.length()) {
+                    ids.add(key.substring(KEY_PREFIX.length()));
+                }
+            }
+        }
+        return ids;
     }
 
     /**

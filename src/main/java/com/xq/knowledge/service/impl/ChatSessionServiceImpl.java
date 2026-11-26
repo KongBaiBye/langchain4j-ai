@@ -39,6 +39,7 @@ public class ChatSessionServiceImpl implements ChatSessionService {
         session.setMemoryId(UUID.randomUUID().toString());
         session.setUserId(userId);
         session.setTitle(NEW_TITLE);
+        session.setQuestionCount(0);
         session.setCreateTime(now);
         session.setUpdateTime(now);
         sessionMapper.insert(session);
@@ -77,7 +78,7 @@ public class ChatSessionServiceImpl implements ChatSessionService {
         chatMemoryStore.deleteMessages(memoryId);
     }
 
-    /** 更新会话活动时间，首句消息作为标题 */
+    /** 更新会话活动时间，累加提问数，首句消息作为标题 */
     public void touch(Long userId, String memoryId, String message) {
         ChatSession session = owned(userId, memoryId);
         ChatSession update = new ChatSession();
@@ -85,6 +86,8 @@ public class ChatSessionServiceImpl implements ChatSessionService {
         if (NEW_TITLE.equals(session.getTitle())) {
             update.setTitle(abbreviate(message));
         }
+        int count = session.getQuestionCount() == null ? 0 : Math.max(session.getQuestionCount(), 0);
+        update.setQuestionCount(count + 1);
         update.setUpdateTime(LocalDateTime.now());
         sessionMapper.updateById(update);
     }

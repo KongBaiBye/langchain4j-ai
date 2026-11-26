@@ -1,10 +1,14 @@
 package com.xq.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.xq.knowledge.common.TooManyRequestsException;
 import com.xq.knowledge.domain.ChatFollowUp;
 import com.xq.knowledge.domain.vo.ChatFollowUpVo;
 import com.xq.knowledge.mapper.ChatFollowUpMapper;
 import com.xq.knowledge.service.ChatFollowUpService;
+import com.xq.knowledge.service.GuestRateLimiter;
+import com.xq.knowledge.utils.ChatMemoryKeys;
+import com.xq.knowledge.utils.ClientIp;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +24,7 @@ public class ChatFollowUpServiceImpl implements ChatFollowUpService {
     private static final String PHONE_PATTERN = "^1\\d{10}$";
 
     private final ChatFollowUpMapper followUpMapper;
+    private final GuestRateLimiter guestRateLimiter;
 
     /** 登记需要人工协助的问题 */
     @Override
@@ -38,6 +43,13 @@ public class ChatFollowUpServiceImpl implements ChatFollowUpService {
         }
         if (memoryId == null || memoryId.isBlank()) {
             return "登记失败：会话无效，请稍后重试。";
+        }
+        if (ChatMemoryKeys.isGuest(memoryId.trim())) {
+            try {
+                guestRateLimiter.checkFollowUp(mobile, ClientIp.current());
+            } catch (TooManyRequestsException exception) {
+                return "登记失败：" + exception.getMessage();
+            }
         }
         ChatFollowUp row = new ChatFollowUp();
         row.setMemoryId(memoryId.trim());

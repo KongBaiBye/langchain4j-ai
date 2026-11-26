@@ -88,7 +88,7 @@ values (1, '管理员', 'admin', 1, '0', '管理员', now());
 insert ignore into sys_user_role (user_id, role_id) values (1, 1);
 
 insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, menu_type, visible, status, perms) values
-(1, '控制台', 0, 1, 'console', 'ConsoleView', 'C', '0', '0', null),
+(1, '控制台', 0, 1, 'console', 'ConsoleView', 'C', '0', '0', 'console:overview'),
 (2, '系统管理', 0, 2, 'system', null, 'M', '0', '0', null),
 (3, '用户管理', 2, 1, 'user', 'UserView', 'C', '0', '0', 'system:user:list'),
 (4, '用户新增', 3, 1, '', null, 'F', '0', '0', 'system:user:add'),
@@ -119,6 +119,9 @@ insert ignore into sys_role_menu (role_id, menu_id) values
 (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15),
 (1, 16), (1, 17), (1, 18), (1, 19), (1, 20),
 (1, 21), (1, 22), (1, 23), (1, 24), (1, 25);
+
+-- 已有库：控制台仅管理员可调接口（perms 补齐）
+update sys_menu set perms = 'console:overview' where menu_id = 1 and (perms is null or perms = '');
 
 insert ignore into sys_oss_config (oss_config_id, config_key, access_key, secret_key, bucket_name, endpoint, is_https, status)
 values (1, 'minio', 'Rf7ZW78xFRO37iznXrrR', 'N2IJVi9ZCHLBcWwAGXgB5dhS0TOc0txt0L3rgo8D', 'langchain4j-ai', '127.0.0.1:9000', 'N', 'Y');

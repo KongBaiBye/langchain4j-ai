@@ -13,15 +13,14 @@ import com.xq.knowledge.domain.vo.MenuVo;
 import com.xq.knowledge.domain.vo.ProfileVo;
 import com.xq.knowledge.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** 登录鉴权与当前用户资料、菜单。 */
 @Service
@@ -30,13 +29,14 @@ public class AuthServiceImpl implements AuthService {
 
     /** 登录令牌有效期 */
     private static final Duration TOKEN_TTL = Duration.ofHours(12);
+    /** Redis 中登录令牌键前缀 */
+    private static final String TOKEN_PREFIX = "auth:token:";
 
     private final SysUserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbc;
     private final MenuService menuService;
-    private final Map<String, Session> sessions = new ConcurrentHashMap<>();
-
+    private final StringRedisTemplate redisTemplate;
 
     /** 校验账号密码并签发登录令牌 */
     public LoginVo login(LoginBo request) {
@@ -48,14 +48,14 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("账号已停用");
         }
         String token = UUID.randomUUID().toString().replace("-", "");
-        sessions.put(token, new Session(user.getUserId(), System.currentTimeMillis() + TOKEN_TTL.toMillis()));
+        redisTemplate.opsForValue().set(TOKEN_PREFIX + token, String.valueOf(user.getUserId()), TOKEN_TTL);
         return new LoginVo(token, user.getUserName(), user.getNickName());
     }
 
     /** 使登录令牌失效 */
     public void logout(String token) {
         if (token != null && !token.isBlank()) {
-            sessions.remove(token);
+            redisTemplate.delete(TOKEN_PREFIX + token);
         }
     }
 
@@ -64,15 +64,16 @@ public class AuthServiceImpl implements AuthService {
         if (token == null || token.isBlank()) {
             return null;
         }
-        Session session = sessions.get(token);
-        if (session == null) {
+        String userId = redisTemplate.opsForValue().get(TOKEN_PREFIX + token);
+        if (userId == null || userId.isBlank()) {
             return null;
         }
-        if (session.expiresAt() < System.currentTimeMillis()) {
-            sessions.remove(token);
+        try {
+            return Long.valueOf(userId);
+        } catch (NumberFormatException exception) {
+            redisTemplate.delete(TOKEN_PREFIX + token);
             return null;
         }
-        return session.userId();
     }
 
     /** 装载登录用户及其角色、权限 */
@@ -113,9 +114,5 @@ public class AuthServiceImpl implements AuthService {
                 where ur.user_id = ? and r.status = '0' and m.status = '0'
                   and m.perms is not null and m.perms <> ''
                 """, (rs, row) -> rs.getString(1), userId);
-    }
-
-    /** 内存中的登录会话 */
-    private record Session(long userId, long expiresAt) {
     }
 }

@@ -21,6 +21,8 @@ public class ChatSession {
     private Long userId;
     /** 会话标题 */
     private String title;
+    /** 提问条数 */
+    private Integer questionCount;
     /** 创建时间 */
     private LocalDateTime createTime;
     /** 最后活动时间 */

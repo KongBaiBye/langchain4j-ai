@@ -6,37 +6,64 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** 暂存本轮检索命中的图片 Markdown，按会话编号关联。 */
+/** 暂存本轮检索命中的图片 Markdown，按会话编号 + 本轮请求编号关联。 */
 @Component
 public class RetrievedFigureHolder {
 
     private final ConcurrentHashMap<String, List<String>> figures = new ConcurrentHashMap<>();
+    /** 当前线程正在处理的图片缓存键（memoryId:requestId） */
+    private final ThreadLocal<String> currentKey = new ThreadLocal<>();
 
-    /** 记下本轮检索到的图片 */
+    /** 开始一轮提问，绑定本线程的缓存键 */
+    public void open(String memoryId, String requestId) {
+        if (memoryId == null || memoryId.isBlank() || requestId == null || requestId.isBlank()) {
+            return;
+        }
+        currentKey.set(key(memoryId, requestId));
+    }
+
+    /** 记下本轮检索到的图片；优先用当前请求键，没有则退回会话编号 */
     public void remember(String memoryId, List<String> markdown) {
-        if (memoryId == null || memoryId.isBlank()) {
+        String storageKey = storageKey(memoryId);
+        if (storageKey == null) {
             return;
         }
         if (markdown == null || markdown.isEmpty()) {
-            figures.remove(memoryId);
+            figures.remove(storageKey);
             return;
         }
-        figures.put(memoryId, List.copyOf(markdown));
+        figures.put(storageKey, List.copyOf(markdown));
     }
 
     /** 取出回答里还没有的图片 Markdown，并清掉本轮缓存 */
-    public String takeUnusedMarkdown(String memoryId, String answer) {
-        if (memoryId == null || memoryId.isBlank()) {
+    public String takeUnusedMarkdown(String memoryId, String requestId, String answer) {
+        if (memoryId == null || memoryId.isBlank() || requestId == null || requestId.isBlank()) {
             return "";
         }
-        List<String> markdown = figures.remove(memoryId);
+        List<String> markdown = figures.remove(key(memoryId, requestId));
         return FigureMarkdown.unusedBlock(markdown, answer);
     }
 
-    /** 清掉本轮缓存 */
-    public void clear(String memoryId) {
-        if (memoryId != null && !memoryId.isBlank()) {
-            figures.remove(memoryId);
+    /** 结束本轮，清掉缓存键与 ThreadLocal */
+    public void close(String memoryId, String requestId) {
+        if (memoryId != null && !memoryId.isBlank() && requestId != null && !requestId.isBlank()) {
+            figures.remove(key(memoryId, requestId));
         }
+        currentKey.remove();
+    }
+
+    private String storageKey(String memoryId) {
+        String bound = currentKey.get();
+        if (bound != null && !bound.isBlank()) {
+            return bound;
+        }
+        if (memoryId == null || memoryId.isBlank()) {
+            return null;
+        }
+        return memoryId;
+    }
+
+    private static String key(String memoryId, String requestId) {
+        return memoryId + ":" + requestId;
     }
 }

@@ -19,6 +19,14 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
 
+# shortcut: 游客限流次数先写在这里，数据字典做好后改成读字典
+knowledge:
+  guest-limit:
+    chat-per-minute: 10
+    chat-per-day: 200
+    follow-up-per-phone-per-day: 5
+    follow-up-per-ip-per-day: 10
+
 langchain4j:
   community:
     redis:
@@ -44,3 +52,4 @@ langchain4j:
       model-name: embeddinggemma-2
       log-requests: true
       log-responses: true
+

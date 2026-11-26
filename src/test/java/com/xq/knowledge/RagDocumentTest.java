@@ -43,7 +43,7 @@ class RagDocumentTest {
                         .file(new MockMultipartFile("file", "photo.png", "image/png", new byte[]{1, 2, 3}))
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("只支持 txt、md、pdf、doc、docx、html"));
+                .andExpect(jsonPath("$.message").value("只支持 txt、md、pdf、doc、docx、ppt、pptx、html"));
     }
 
     /** 用管理员账号登录并返回 token */
