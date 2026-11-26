@@ -1,17 +1,16 @@
 package com.xq.knowledge.service;
 
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.vo.OssVo;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 /** 对象存储文件的上传、下载与删除。 */
 public interface OssService {
 
-    /** 按原始文件名查询已上传文件 */
-    List<OssVo> list(String originalName);
+    /** 按原始文件名分页查询已上传文件 */
+    PageResult<OssVo> list(String originalName, Long page, Long size);
 
     /** 把文件写入对象存储并记录 */
     OssVo upload(MultipartFile file);

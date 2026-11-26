@@ -1912,6 +1912,19 @@ textarea {
   gap: 8px;
 }
 
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pager .el-pagination {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
 .chunk-total,
 .chunk-empty {
   margin: 6px 0 0;

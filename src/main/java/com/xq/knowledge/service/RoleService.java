@@ -1,15 +1,14 @@
 package com.xq.knowledge.service;
 
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.RoleSaveBo;
 import com.xq.knowledge.domain.vo.RoleVo;
-
-import java.util.List;
 
 /** 角色及其菜单分配的维护。 */
 public interface RoleService {
 
-    /** 查询角色及其菜单 */
-    List<RoleVo> list();
+    /** 分页查询角色及其菜单 */
+    PageResult<RoleVo> list(Long page, Long size);
 
     /** 新增角色并分配菜单 */
     void create(RoleSaveBo request);

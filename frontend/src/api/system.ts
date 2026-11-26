@@ -1,9 +1,46 @@
 import { failureMessage, request } from './http'
 import { expireLogin, token } from '../auth/token'
-import type { ChatFollowUp, ConfigItem, ConfigPayload, ConsoleOverview, DictDataItem, DictDataPayload, DictTypeItem, DictTypePayload, KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
+import type {
+  ChatFollowUp,
+  ConfigItem,
+  ConfigPayload,
+  ConsoleOverview,
+  DictDataItem,
+  DictDataPayload,
+  DictTypeItem,
+  DictTypePayload,
+  KbChunkPage,
+  KbDocument,
+  MenuNode,
+  MenuPayload,
+  OssConfig,
+  OssItem,
+  PageResult,
+  RoleItem,
+  RoleOption,
+  RolePayload,
+  UserItem,
+  UserPayload,
+} from './types'
 
-export function listUsers() {
-  return request<UserItem[]>('/api/system/users')
+function pageQuery(page: number, size: number, extra: Record<string, string> = {}) {
+  const params = new URLSearchParams({ page: String(page), size: String(size), ...extra })
+  return `?${params}`
+}
+
+/** el-pagination 要求 total/page/size 必须是 number；后端 Long 常被序列化成字符串 */
+async function requestPage<T>(path: string): Promise<PageResult<T>> {
+  const data = await request<PageResult<T>>(path)
+  return {
+    records: data.records,
+    total: Number(data.total),
+    page: Number(data.page),
+    size: Number(data.size),
+  }
+}
+
+export function listUsers(page = 1, size = 10) {
+  return requestPage<UserItem>(`/api/system/users${pageQuery(page, size)}`)
 }
 
 export function listRoleOptions() {
@@ -35,8 +72,8 @@ export function deleteUser(userId: string) {
   return request<void>(`/api/system/users/${userId}`, { method: 'DELETE' })
 }
 
-export function listRoles() {
-  return request<RoleItem[]>('/api/system/roles')
+export function listRoles(page = 1, size = 10) {
+  return requestPage<RoleItem>(`/api/system/roles${pageQuery(page, size)}`)
 }
 
 export function createRole(payload: RolePayload) {
@@ -96,9 +133,12 @@ export function saveOssConfig(payload: OssConfig) {
   })
 }
 
-export function listOss(originalName = '') {
-  const query = originalName.trim() ? `?originalName=${encodeURIComponent(originalName.trim())}` : ''
-  return request<OssItem[]>(`/api/system/oss${query}`)
+export function listOss(originalName = '', page = 1, size = 10) {
+  const extra: Record<string, string> = {}
+  if (originalName.trim()) {
+    extra.originalName = originalName.trim()
+  }
+  return requestPage<OssItem>(`/api/system/oss${pageQuery(page, size, extra)}`)
 }
 
 export function uploadOss(file: File) {
@@ -136,8 +176,8 @@ export function consoleOverview() {
   return request<ConsoleOverview>('/api/console/overview')
 }
 
-export function listFollowUps() {
-  return request<ChatFollowUp[]>('/api/chat/follow-ups')
+export function listFollowUps(page = 1, size = 10) {
+  return requestPage<ChatFollowUp>(`/api/chat/follow-ups${pageQuery(page, size)}`)
 }
 
 export function updateFollowUpStatus(followUpId: string, status: string) {
@@ -147,8 +187,8 @@ export function updateFollowUpStatus(followUpId: string, status: string) {
   })
 }
 
-export function listDocuments() {
-  return request<KbDocument[]>('/api/rag/documents')
+export function listDocuments(page = 1, size = 10) {
+  return requestPage<KbDocument>(`/api/rag/documents${pageQuery(page, size)}`)
 }
 
 export function uploadDocument(file: File) {
@@ -161,13 +201,22 @@ export function deleteDocument(docId: string) {
   return request<void>(`/api/rag/documents/${docId}`, { method: 'DELETE' })
 }
 
-export function listChunks(docId: string, keyword = '') {
-  const query = keyword.trim() ? `?keyword=${encodeURIComponent(keyword.trim())}` : ''
-  return request<KbChunkPage>(`/api/rag/documents/${docId}/chunks${query}`)
+export async function listChunks(docId: string, keyword = '', page = 1, size = 10) {
+  const extra: Record<string, string> = {}
+  if (keyword.trim()) {
+    extra.keyword = keyword.trim()
+  }
+  const data = await request<KbChunkPage>(`/api/rag/documents/${docId}/chunks${pageQuery(page, size, extra)}`)
+  return {
+    ...data,
+    total: Number(data.total),
+    page: Number(data.page),
+    size: Number(data.size),
+  }
 }
 
-export function listDictTypes() {
-  return request<DictTypeItem[]>('/api/system/dict/types')
+export function listDictTypes(page = 1, size = 10) {
+  return requestPage<DictTypeItem>(`/api/system/dict/types${pageQuery(page, size)}`)
 }
 
 export function createDictType(payload: DictTypePayload) {
@@ -188,8 +237,8 @@ export function deleteDictType(dictId: string) {
   return request<void>(`/api/system/dict/types/${dictId}`, { method: 'DELETE' })
 }
 
-export function listDictData(dictType: string) {
-  return request<DictDataItem[]>(`/api/system/dict/data?dictType=${encodeURIComponent(dictType)}`)
+export function listDictData(dictType: string, page = 1, size = 10) {
+  return requestPage<DictDataItem>(`/api/system/dict/data${pageQuery(page, size, { dictType })}`)
 }
 
 export function createDictData(payload: DictDataPayload) {
@@ -210,8 +259,8 @@ export function deleteDictData(dictCode: string) {
   return request<void>(`/api/system/dict/data/${dictCode}`, { method: 'DELETE' })
 }
 
-export function listConfigs() {
-  return request<ConfigItem[]>('/api/system/configs')
+export function listConfigs(page = 1, size = 10) {
+  return requestPage<ConfigItem>(`/api/system/configs${pageQuery(page, size)}`)
 }
 
 export function createConfig(payload: ConfigPayload) {

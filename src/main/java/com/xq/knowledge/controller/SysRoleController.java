@@ -2,6 +2,7 @@ package com.xq.knowledge.controller;
 
 import com.xq.knowledge.auth.RequiresPerm;
 import com.xq.knowledge.common.ApiResponse;
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.RoleSaveBo;
 import com.xq.knowledge.domain.vo.RoleVo;
 import com.xq.knowledge.service.RoleService;
@@ -14,9 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /** 系统角色管理接口 */
 @RestController
@@ -26,12 +26,14 @@ public class SysRoleController {
 
     private final RoleService roleService;
 
-
     /** 角色列表 */
     @GetMapping
     @RequiresPerm("system:role:list")
-    public ApiResponse<List<RoleVo>> list() {
-        return ApiResponse.ok(roleService.list());
+    public ApiResponse<PageResult<RoleVo>> list(
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
+    ) {
+        return ApiResponse.ok(roleService.list(page, size));
     }
 
     /** 新增角色 */

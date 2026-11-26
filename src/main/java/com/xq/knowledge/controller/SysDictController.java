@@ -2,6 +2,7 @@ package com.xq.knowledge.controller;
 
 import com.xq.knowledge.auth.RequiresPerm;
 import com.xq.knowledge.common.ApiResponse;
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.DictDataSaveBo;
 import com.xq.knowledge.domain.bo.DictTypeSaveBo;
 import com.xq.knowledge.domain.vo.DictDataVo;
@@ -19,8 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 /** 数据字典接口 */
 @RestController
 @RequestMapping("/api/system/dict")
@@ -31,8 +30,11 @@ public class SysDictController {
 
     @GetMapping("/types")
     @RequiresPerm("system:dict:list")
-    public ApiResponse<List<DictTypeVo>> listTypes() {
-        return ApiResponse.ok(dictService.listTypes());
+    public ApiResponse<PageResult<DictTypeVo>> listTypes(
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
+    ) {
+        return ApiResponse.ok(dictService.listTypes(page, size));
     }
 
     @PostMapping("/types")
@@ -58,8 +60,12 @@ public class SysDictController {
 
     @GetMapping("/data")
     @RequiresPerm("system:dict:list")
-    public ApiResponse<List<DictDataVo>> listData(@RequestParam String dictType) {
-        return ApiResponse.ok(dictService.listData(dictType));
+    public ApiResponse<PageResult<DictDataVo>> listData(
+            @RequestParam String dictType,
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
+    ) {
+        return ApiResponse.ok(dictService.listData(dictType, page, size));
     }
 
     @PostMapping("/data")

@@ -2,6 +2,7 @@ package com.xq.knowledge.controller;
 
 import com.xq.knowledge.auth.RequiresPerm;
 import com.xq.knowledge.common.ApiResponse;
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.PasswordBo;
 import com.xq.knowledge.domain.bo.UserSaveBo;
 import com.xq.knowledge.domain.vo.RoleOptionVo;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -31,8 +33,11 @@ public class SysUserController {
     /** 用户列表 */
     @GetMapping
     @RequiresPerm("system:user:list")
-    public ApiResponse<List<UserVo>> list() {
-        return ApiResponse.ok(userService.list());
+    public ApiResponse<PageResult<UserVo>> list(
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
+    ) {
+        return ApiResponse.ok(userService.list(page, size));
     }
 
     /** 可分配角色 */

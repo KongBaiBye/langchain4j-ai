@@ -2,6 +2,7 @@ package com.xq.knowledge.controller;
 
 import com.xq.knowledge.auth.RequiresPerm;
 import com.xq.knowledge.common.ApiResponse;
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.vo.KbChunkPageVo;
 import com.xq.knowledge.domain.vo.KbDocumentVo;
 import com.xq.knowledge.service.RagService;
@@ -17,8 +18,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 /** 知识库文档管理接口 */
 @RestController
 @RequestMapping("/api/rag/documents")
@@ -27,12 +26,14 @@ public class RagController {
 
     private final RagService ragService;
 
-
     /** 知识库文档列表 */
     @GetMapping
     @RequiresPerm("rag:document:list")
-    public ApiResponse<List<KbDocumentVo>> list() {
-        return ApiResponse.ok(ragService.list());
+    public ApiResponse<PageResult<KbDocumentVo>> list(
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
+    ) {
+        return ApiResponse.ok(ragService.list(page, size));
     }
 
     /** 上传并向量化文档 */
@@ -55,8 +56,10 @@ public class RagController {
     @RequiresPerm("rag:chunk:list")
     public ApiResponse<KbChunkPageVo> chunks(
             @PathVariable Long docId,
-            @RequestParam(required = false) String keyword
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
     ) {
-        return ApiResponse.ok(ragService.chunks(docId, keyword));
+        return ApiResponse.ok(ragService.chunks(docId, keyword, page, size));
     }
 }

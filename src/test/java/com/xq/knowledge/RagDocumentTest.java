@@ -37,7 +37,7 @@ class RagDocumentTest {
         String token = login();
         mockMvc.perform(get("/api/rag/documents").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data").isArray());
+                .andExpect(jsonPath("$.data.records").isArray());
 
         mockMvc.perform(multipart("/api/rag/documents")
                         .file(new MockMultipartFile("file", "photo.png", "image/png", new byte[]{1, 2, 3}))

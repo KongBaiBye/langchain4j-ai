@@ -4,6 +4,13 @@ export interface ApiResponse<T> {
   data: T
 }
 
+export interface PageResult<T> {
+  records: T[]
+  total: number
+  page: number
+  size: number
+}
+
 export interface MenuNode {
   menuId: string
   menuName: string
@@ -128,6 +135,8 @@ export interface KbChunkPage {
   docId: string
   originalName: string
   total: number
+  page: number
+  size: number
   chunks: KbChunk[]
 }
 

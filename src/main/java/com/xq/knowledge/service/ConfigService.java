@@ -1,14 +1,13 @@
 package com.xq.knowledge.service;
 
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.ConfigSaveBo;
 import com.xq.knowledge.domain.vo.ConfigVo;
-
-import java.util.List;
 
 /** 参数配置。 */
 public interface ConfigService {
 
-    List<ConfigVo> list();
+    PageResult<ConfigVo> list(Long page, Long size);
 
     void create(ConfigSaveBo request);
 

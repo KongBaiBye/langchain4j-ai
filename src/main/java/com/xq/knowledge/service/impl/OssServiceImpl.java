@@ -4,7 +4,10 @@ import com.xq.knowledge.service.OssConfigService;
 import com.xq.knowledge.service.OssService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xq.knowledge.auth.AuthContext;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.domain.SysOss;
 import com.xq.knowledge.domain.SysOssConfig;
 import com.xq.knowledge.domain.vo.OssVo;
@@ -43,15 +46,15 @@ public class OssServiceImpl implements OssService {
     private volatile MinioClient client;
     private volatile String clientKey = "";
 
-    /** 按原始文件名查询已上传文件 */
-    public List<OssVo> list(String originalName) {
+    /** 按原始文件名分页查询已上传文件 */
+    public PageResult<OssVo> list(String originalName, Long page, Long size) {
         String keyword = originalName == null ? "" : originalName.trim();
-        return ossMapper.selectList(Wrappers.<SysOss>lambdaQuery()
+        Page<SysOss> result = ossMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<SysOss>lambdaQuery()
                         .like(!keyword.isEmpty(), SysOss::getOriginalName, keyword)
-                        .orderByDesc(SysOss::getOssId))
-                .stream()
-                .map(this::toVo)
-                .toList();
+                        .orderByDesc(SysOss::getOssId));
+        return PageResult.of(result, this::toVo);
     }
 
     /** 把文件写入对象存储并记录 */

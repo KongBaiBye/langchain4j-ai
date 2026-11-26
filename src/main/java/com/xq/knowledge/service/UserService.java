@@ -1,5 +1,6 @@
 package com.xq.knowledge.service;
 
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.UserSaveBo;
 import com.xq.knowledge.domain.vo.RoleOptionVo;
 import com.xq.knowledge.domain.vo.UserVo;
@@ -9,8 +10,8 @@ import java.util.List;
 /** 用户及其角色分配的维护。 */
 public interface UserService {
 
-    /** 查询用户及其角色 */
-    List<UserVo> list();
+    /** 分页查询用户及其角色 */
+    PageResult<UserVo> list(Long page, Long size);
 
     /** 查询可分配的启用角色 */
     List<RoleOptionVo> roleOptions();

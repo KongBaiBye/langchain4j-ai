@@ -4,6 +4,9 @@ import com.xq.knowledge.service.MenuService;
 import com.xq.knowledge.service.RoleService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.utils.Text;
 import com.xq.knowledge.domain.bo.RoleSaveBo;
 import com.xq.knowledge.domain.SysRole;
@@ -19,6 +22,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** 角色及其菜单分配的维护。 */
 @Service
@@ -29,16 +33,26 @@ public class RoleServiceImpl implements RoleService {
     private final JdbcTemplate jdbc;
     private final MenuService menuService;
 
-    /** 查询角色及其菜单 */
-    public List<RoleVo> list() {
-        List<SysRole> roles = roleMapper.selectList(Wrappers.<SysRole>lambdaQuery()
-                .orderByAsc(SysRole::getRoleSort)
-                .orderByAsc(SysRole::getRoleId));
+    /** 分页查询角色及其菜单 */
+    public PageResult<RoleVo> list(Long page, Long size) {
+        Page<SysRole> result = roleMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<SysRole>lambdaQuery()
+                        .orderByAsc(SysRole::getRoleSort)
+                        .orderByAsc(SysRole::getRoleId));
+        List<SysRole> roles = result.getRecords();
         Map<Long, List<Long>> menuIds = new LinkedHashMap<>();
-        jdbc.query("select role_id, menu_id from sys_role_menu", rs -> {
-            menuIds.computeIfAbsent(rs.getLong(1), key -> new ArrayList<>()).add(rs.getLong(2));
-        });
-        return roles.stream()
+        if (!roles.isEmpty()) {
+            String placeholders = roles.stream().map(role -> "?").collect(Collectors.joining(","));
+            Object[] args = roles.stream().map(SysRole::getRoleId).toArray();
+            jdbc.query("""
+                    select role_id, menu_id from sys_role_menu
+                    where role_id in (%s)
+                    """.formatted(placeholders), args, rs -> {
+                menuIds.computeIfAbsent(rs.getLong(1), key -> new ArrayList<>()).add(rs.getLong(2));
+            });
+        }
+        List<RoleVo> records = roles.stream()
                 .map(role -> new RoleVo(
                         role.getRoleId(),
                         role.getRoleName(),
@@ -48,6 +62,7 @@ public class RoleServiceImpl implements RoleService {
                         role.getRemark(),
                         menuIds.getOrDefault(role.getRoleId(), List.of())))
                 .toList();
+        return new PageResult<>(records, (int) result.getTotal(), (int) result.getCurrent(), (int) result.getSize());
     }
 
     /** 新增角色并分配菜单 */

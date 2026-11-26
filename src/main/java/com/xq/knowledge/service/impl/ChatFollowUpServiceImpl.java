@@ -1,6 +1,9 @@
 package com.xq.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.common.TooManyRequestsException;
 import com.xq.knowledge.domain.ChatFollowUp;
 import com.xq.knowledge.domain.vo.ChatFollowUpVo;
@@ -13,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /** 人工跟进登记与后台处理。 */
 @Service
@@ -62,22 +64,22 @@ public class ChatFollowUpServiceImpl implements ChatFollowUpService {
         return "已登记，人工稍后会联系。姓名：" + name + "，手机号：" + mobile + "，问题：" + row.getQuestion();
     }
 
-    /** 查询全部跟进登记 */
+    /** 分页查询跟进登记 */
     @Override
-    public List<ChatFollowUpVo> list() {
-        return followUpMapper.selectList(Wrappers.<ChatFollowUp>lambdaQuery()
+    public PageResult<ChatFollowUpVo> list(Long page, Long size) {
+        Page<ChatFollowUp> result = followUpMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<ChatFollowUp>lambdaQuery()
                         .orderByAsc(ChatFollowUp::getStatus)
-                        .orderByDesc(ChatFollowUp::getCreateTime))
-                .stream()
-                .map(row -> new ChatFollowUpVo(
-                        row.getFollowUpId(),
-                        row.getMemoryId(),
-                        row.getContactName(),
-                        row.getPhone(),
-                        row.getQuestion(),
-                        row.getStatus() == null || row.getStatus().isBlank() ? "0" : row.getStatus(),
-                        row.getCreateTime()))
-                .toList();
+                        .orderByDesc(ChatFollowUp::getCreateTime));
+        return PageResult.of(result, row -> new ChatFollowUpVo(
+                row.getFollowUpId(),
+                row.getMemoryId(),
+                row.getContactName(),
+                row.getPhone(),
+                row.getQuestion(),
+                row.getStatus() == null || row.getStatus().isBlank() ? "0" : row.getStatus(),
+                row.getCreateTime()));
     }
 
     /** 更新跟进处理状态 */

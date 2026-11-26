@@ -20,15 +20,38 @@ const users = ref<UserItem[]>([])
 const roles = ref<RoleOption[]>([])
 const form = ref<UserForm | null>(null)
 const pending = ref(false)
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 
 function blankForm(): UserForm {
   return { userId: null, userName: '', nickName: '', password: '', status: '0', remark: '', roleIds: [] }
 }
 
 async function load() {
-  const [userList, roleList] = await Promise.all([listUsers(), listRoleOptions()])
-  users.value = userList
+  const [result, roleList] = await Promise.all([listUsers(page.value, size.value), listRoleOptions()])
+  users.value = result.records
+  total.value = result.total
   roles.value = roleList
+}
+
+async function reload() {
+  try {
+    await load()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '加载失败'))
+  }
+}
+
+function changePage(value: number) {
+  page.value = value
+  void reload()
+}
+
+function changeSize(value: number) {
+  size.value = value
+  page.value = 1
+  void reload()
 }
 
 function edit(user: UserItem) {
@@ -91,9 +114,7 @@ async function remove(user: UserItem) {
 }
 
 onMounted(() => {
-  void load().catch((exception: unknown) => {
-    ElMessage.error(errorText(exception, '加载失败'))
-  })
+  void reload()
 })
 </script>
 
@@ -103,7 +124,7 @@ onMounted(() => {
       <h1>用户管理</h1>
       <el-button v-if="hasPerm('system:user:add')" type="primary" @click="form = blankForm()">新增</el-button>
     </div>
-    <el-table :data="users" row-key="userId" empty-text="还没有用户">
+    <el-table :data="users" row-key="userId" empty-text="还没有用户" max-height="calc(100vh - 360px)">
       <el-table-column prop="userName" label="账号" />
       <el-table-column prop="nickName" label="昵称" />
       <el-table-column label="角色">
@@ -121,6 +142,18 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
+    <div class="pager">
+      <el-pagination
+        :current-page="page"
+        :page-size="size"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next"
+        background
+        @current-change="changePage"
+        @size-change="changeSize"
+      />
+    </div>
     <el-dialog :model-value="form != null" :title="form?.userId == null ? '新增用户' : '修改用户'" width="480px" @close="form = null">
       <el-form v-if="form" label-width="72px">
         <el-form-item label="账号">

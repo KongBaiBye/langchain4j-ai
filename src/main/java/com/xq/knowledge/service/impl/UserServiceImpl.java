@@ -3,7 +3,10 @@ package com.xq.knowledge.service.impl;
 import com.xq.knowledge.service.UserService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xq.knowledge.auth.AuthContext;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.utils.Text;
 import com.xq.knowledge.domain.bo.UserSaveBo;
 import com.xq.knowledge.domain.SysRole;
@@ -23,6 +26,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** 用户及其角色分配的维护。 */
 @Service
@@ -34,22 +38,30 @@ public class UserServiceImpl implements UserService {
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
 
-    /** 查询用户及其角色 */
-    public List<UserVo> list() {
-        List<SysUser> users = userMapper.selectList(Wrappers.<SysUser>lambdaQuery().orderByAsc(SysUser::getUserId));
+    /** 分页查询用户及其角色 */
+    public PageResult<UserVo> list(Long page, Long size) {
+        Page<SysUser> result = userMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<SysUser>lambdaQuery().orderByAsc(SysUser::getUserId));
+        List<SysUser> users = result.getRecords();
         Map<Long, List<Long>> roleIds = new LinkedHashMap<>();
         Map<Long, List<String>> roleNames = new LinkedHashMap<>();
-        jdbc.query("""
-                select ur.user_id, r.role_id, r.role_name
-                from sys_user_role ur
-                join sys_role r on r.role_id = ur.role_id
-                order by r.role_sort, r.role_id
-                """, rs -> {
-            long userId = rs.getLong(1);
-            roleIds.computeIfAbsent(userId, key -> new ArrayList<>()).add(rs.getLong(2));
-            roleNames.computeIfAbsent(userId, key -> new ArrayList<>()).add(rs.getString(3));
-        });
-        return users.stream()
+        if (!users.isEmpty()) {
+            String placeholders = users.stream().map(user -> "?").collect(Collectors.joining(","));
+            Object[] args = users.stream().map(SysUser::getUserId).toArray();
+            jdbc.query("""
+                    select ur.user_id, r.role_id, r.role_name
+                    from sys_user_role ur
+                    join sys_role r on r.role_id = ur.role_id
+                    where ur.user_id in (%s)
+                    order by r.role_sort, r.role_id
+                    """.formatted(placeholders), args, rs -> {
+                long userId = rs.getLong(1);
+                roleIds.computeIfAbsent(userId, key -> new ArrayList<>()).add(rs.getLong(2));
+                roleNames.computeIfAbsent(userId, key -> new ArrayList<>()).add(rs.getString(3));
+            });
+        }
+        List<UserVo> records = users.stream()
                 .map(user -> new UserVo(
                         user.getUserId(),
                         user.getUserName(),
@@ -59,6 +71,7 @@ public class UserServiceImpl implements UserService {
                         roleIds.getOrDefault(user.getUserId(), List.of()),
                         roleNames.getOrDefault(user.getUserId(), List.of())))
                 .toList();
+        return new PageResult<>(records, (int) result.getTotal(), (int) result.getCurrent(), (int) result.getSize());
     }
 
     /** 查询可分配的启用角色 */

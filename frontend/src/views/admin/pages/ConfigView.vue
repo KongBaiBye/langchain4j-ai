@@ -17,13 +17,18 @@ interface ConfigForm {
 const rows = ref<ConfigItem[]>([])
 const form = ref<ConfigForm | null>(null)
 const pending = ref(false)
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 
 function blankForm(): ConfigForm {
   return { configId: null, configName: '', configKey: '', configValue: '', remark: '' }
 }
 
 async function load() {
-  rows.value = await listConfigs()
+  const result = await listConfigs(page.value, size.value)
+  rows.value = result.records
+  total.value = result.total
 }
 
 async function reload() {
@@ -32,6 +37,17 @@ async function reload() {
   } catch (exception) {
     ElMessage.error(errorText(exception, '加载失败'))
   }
+}
+
+function changePage(value: number) {
+  page.value = value
+  void reload()
+}
+
+function changeSize(value: number) {
+  size.value = value
+  page.value = 1
+  void reload()
 }
 
 function edit(row: ConfigItem) {
@@ -59,6 +75,7 @@ async function save() {
     }
     if (current.configId == null) {
       await createConfig(payload)
+      page.value = 1
     } else {
       await updateConfig(current.configId, payload)
     }
@@ -103,7 +120,7 @@ onMounted(() => {
       <el-button v-if="hasPerm('system:config:add')" type="primary" @click="form = blankForm()">新增</el-button>
     </div>
     <p class="page-hint">游客限流等运行参数在这里改；保存后立即生效。内置参数可改值，不能删。</p>
-    <el-table :data="rows" row-key="configId" empty-text="还没有参数">
+    <el-table :data="rows" row-key="configId" empty-text="还没有参数" max-height="calc(100vh - 380px)">
       <el-table-column prop="configName" label="名称" min-width="160" />
       <el-table-column prop="configKey" label="键名" min-width="220" />
       <el-table-column prop="configValue" label="键值" min-width="100" />
@@ -125,6 +142,18 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
+    <div class="pager">
+      <el-pagination
+        :current-page="page"
+        :page-size="size"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next"
+        background
+        @current-change="changePage"
+        @size-change="changeSize"
+      />
+    </div>
 
     <el-dialog :model-value="form != null" :title="form?.configId == null ? '新增参数' : '修改参数'" width="520px" @close="form = null">
       <el-form v-if="form" label-width="88px">

@@ -15,13 +15,15 @@ const chunks = ref<KbChunk[]>([])
 const keyword = ref('')
 const current = ref<KbChunk | null>(null)
 const open = ref(false)
+const page = ref(1)
+const size = ref(10)
 
 async function load() {
   const docId = String(route.params.docId)
-  const page = await listChunks(docId, keyword.value)
-  title.value = page.originalName
-  total.value = page.total
-  chunks.value = page.chunks
+  const result = await listChunks(docId, keyword.value, page.value, size.value)
+  title.value = result.originalName
+  total.value = result.total
+  chunks.value = result.chunks
 }
 
 async function reload() {
@@ -30,6 +32,22 @@ async function reload() {
   } catch (exception) {
     ElMessage.error(errorText(exception, '加载失败'))
   }
+}
+
+function search() {
+  page.value = 1
+  void reload()
+}
+
+function changePage(value: number) {
+  page.value = value
+  void reload()
+}
+
+function changeSize(value: number) {
+  size.value = value
+  page.value = 1
+  void reload()
 }
 
 function show(chunk: KbChunk) {
@@ -47,11 +65,11 @@ onMounted(() => {
     <div class="page-bar">
       <div>
         <h1>{{ title || '切片内容' }}</h1>
-        <p class="chunk-total">共 {{ total }} 个切片<span v-if="keyword.trim()">，匹配 {{ chunks.length }} 个</span></p>
+        <p class="chunk-total">共 {{ total }} 个切片</p>
       </div>
       <div class="page-actions">
-        <el-input v-model="keyword" class="query-input" clearable placeholder="搜索切片内容" @clear="reload" @keyup.enter="reload" />
-        <el-button @click="reload">搜索</el-button>
+        <el-input v-model="keyword" class="query-input" clearable placeholder="搜索切片内容" @clear="search" @keyup.enter="search" />
+        <el-button @click="search">搜索</el-button>
         <el-button @click="router.push('/admin/rag')">返回</el-button>
       </div>
     </div>
@@ -61,6 +79,18 @@ onMounted(() => {
         <span>第 {{ chunk.chunkIndex + 1 }} 段</span>
         <div class="chunk-preview markdown-body" v-html="renderMarkdown(chunk.content)"></div>
       </button>
+    </div>
+    <div class="pager">
+      <el-pagination
+        :current-page="page"
+        :page-size="size"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next"
+        background
+        @current-change="changePage"
+        @size-change="changeSize"
+      />
     </div>
   </el-card>
   <el-drawer v-model="open" :title="current ? `第 ${current.chunkIndex + 1} 段` : '切片'" size="520px">

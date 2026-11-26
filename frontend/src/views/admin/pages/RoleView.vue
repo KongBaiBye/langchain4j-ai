@@ -24,6 +24,9 @@ const roles = ref<RoleItem[]>([])
 const menuTree = ref<MenuNode[]>([])
 const form = ref<RoleForm | null>(null)
 const pending = ref(false)
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 const flatMenus = computed(() => flatten(menuTree.value, 0))
 
 function flatten(nodes: MenuNode[], depth: number): FlatMenu[] {
@@ -35,9 +38,29 @@ function blankForm(): RoleForm {
 }
 
 async function load() {
-  const [roleList, menus] = await Promise.all([listRoles(), listMenus()])
-  roles.value = roleList
+  const [result, menus] = await Promise.all([listRoles(page.value, size.value), listMenus()])
+  roles.value = result.records
+  total.value = result.total
   menuTree.value = menus
+}
+
+async function reload() {
+  try {
+    await load()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '加载失败'))
+  }
+}
+
+function changePage(value: number) {
+  page.value = value
+  void reload()
+}
+
+function changeSize(value: number) {
+  size.value = value
+  page.value = 1
+  void reload()
 }
 
 function edit(role: RoleItem) {
@@ -98,9 +121,7 @@ async function remove(role: RoleItem) {
 }
 
 onMounted(() => {
-  void load().catch((exception: unknown) => {
-    ElMessage.error(errorText(exception, '加载失败'))
-  })
+  void reload()
 })
 </script>
 
@@ -110,7 +131,7 @@ onMounted(() => {
       <h1>角色管理</h1>
       <el-button v-if="hasPerm('system:role:add')" type="primary" @click="form = blankForm()">新增</el-button>
     </div>
-    <el-table :data="roles" row-key="roleId" empty-text="还没有角色">
+    <el-table :data="roles" row-key="roleId" empty-text="还没有角色" max-height="calc(100vh - 360px)">
       <el-table-column prop="roleName" label="名称" />
       <el-table-column prop="roleKey" label="标识" />
       <el-table-column prop="roleSort" label="排序" width="80" />
@@ -126,6 +147,18 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
+    <div class="pager">
+      <el-pagination
+        :current-page="page"
+        :page-size="size"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next"
+        background
+        @current-change="changePage"
+        @size-change="changeSize"
+      />
+    </div>
     <el-dialog :model-value="form != null" :title="form?.roleId == null ? '新增角色' : '修改角色'" width="560px" @close="form = null">
       <el-form v-if="form" label-width="88px">
         <el-form-item label="角色名称">

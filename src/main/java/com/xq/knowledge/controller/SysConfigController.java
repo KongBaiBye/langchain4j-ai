@@ -2,6 +2,7 @@ package com.xq.knowledge.controller;
 
 import com.xq.knowledge.auth.RequiresPerm;
 import com.xq.knowledge.common.ApiResponse;
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.ConfigSaveBo;
 import com.xq.knowledge.domain.vo.ConfigVo;
 import com.xq.knowledge.service.ConfigService;
@@ -14,9 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /** 参数设置接口 */
 @RestController
@@ -28,8 +28,11 @@ public class SysConfigController {
 
     @GetMapping
     @RequiresPerm("system:config:list")
-    public ApiResponse<List<ConfigVo>> list() {
-        return ApiResponse.ok(configService.list());
+    public ApiResponse<PageResult<ConfigVo>> list(
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
+    ) {
+        return ApiResponse.ok(configService.list(page, size));
     }
 
     @PostMapping

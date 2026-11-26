@@ -8,16 +8,32 @@ import { errorText, formatDateTime } from '../../../lib/text'
 const rows = ref<ChatFollowUp[]>([])
 const loading = ref(false)
 const savingId = ref('')
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 
 async function load() {
   loading.value = true
   try {
-    rows.value = await listFollowUps()
+    const result = await listFollowUps(page.value, size.value)
+    rows.value = result.records
+    total.value = result.total
   } catch (exception) {
     ElMessage.error(errorText(exception, '加载失败'))
   } finally {
     loading.value = false
   }
+}
+
+function changePage(value: number) {
+  page.value = value
+  void load()
+}
+
+function changeSize(value: number) {
+  size.value = value
+  page.value = 1
+  void load()
 }
 
 function statusName(status: string) {
@@ -48,7 +64,7 @@ onMounted(() => {
       <h1>待人工解答</h1>
       <el-button :loading="loading" @click="load">刷新</el-button>
     </div>
-    <el-table v-loading="loading" :data="rows" row-key="followUpId" empty-text="还没有登记">
+    <el-table v-loading="loading" :data="rows" row-key="followUpId" empty-text="还没有登记" max-height="calc(100vh - 360px)">
       <el-table-column prop="contactName" label="姓名" width="120" />
       <el-table-column prop="phone" label="手机号" width="140" />
       <el-table-column prop="question" label="未解决问题" min-width="260" show-overflow-tooltip />
@@ -84,5 +100,17 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
+    <div class="pager">
+      <el-pagination
+        :current-page="page"
+        :page-size="size"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next"
+        background
+        @current-change="changePage"
+        @size-change="changeSize"
+      />
+    </div>
   </el-card>
 </template>

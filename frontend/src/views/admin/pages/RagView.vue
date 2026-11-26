@@ -12,9 +12,33 @@ const router = useRouter()
 const files = ref<KbDocument[]>([])
 const pending = ref(false)
 const removingId = ref('')
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 
 async function load() {
-  files.value = await listDocuments()
+  const result = await listDocuments(page.value, size.value)
+  files.value = result.records
+  total.value = result.total
+}
+
+async function reload() {
+  try {
+    await load()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '加载失败'))
+  }
+}
+
+function changePage(value: number) {
+  page.value = value
+  void reload()
+}
+
+function changeSize(value: number) {
+  size.value = value
+  page.value = 1
+  void reload()
 }
 
 async function upload(options: UploadRequestOptions) {
@@ -22,6 +46,7 @@ async function upload(options: UploadRequestOptions) {
   try {
     await uploadDocument(options.file)
     ElMessage.success('已上传')
+    page.value = 1
     await load()
   } catch (exception) {
     ElMessage.error(errorText(exception, '上传失败'))
@@ -53,9 +78,7 @@ async function remove(row: KbDocument) {
 }
 
 onMounted(() => {
-  void load().catch((exception: unknown) => {
-    ElMessage.error(errorText(exception, '加载失败'))
-  })
+  void reload()
 })
 </script>
 
@@ -73,7 +96,7 @@ onMounted(() => {
         <el-button type="primary" :loading="pending">上传文件</el-button>
       </el-upload>
     </div>
-    <el-table :data="files" row-key="docId" empty-text="还没有文档">
+    <el-table :data="files" row-key="docId" empty-text="还没有文档" max-height="calc(100vh - 360px)">
       <el-table-column prop="originalName" label="文件名" min-width="180" />
       <el-table-column prop="fileSuffix" label="后缀" width="90" />
       <el-table-column label="大小" width="110">
@@ -101,5 +124,17 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
+    <div class="pager">
+      <el-pagination
+        :current-page="page"
+        :page-size="size"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next"
+        background
+        @current-change="changePage"
+        @size-change="changeSize"
+      />
+    </div>
   </el-card>
 </template>

@@ -1,6 +1,9 @@
 package com.xq.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.domain.SysConfig;
 import com.xq.knowledge.domain.bo.ConfigSaveBo;
 import com.xq.knowledge.domain.vo.ConfigVo;
@@ -13,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -31,12 +33,11 @@ public class ConfigServiceImpl implements ConfigService {
     }
 
     @Override
-    public List<ConfigVo> list() {
-        return configMapper.selectList(Wrappers.<SysConfig>lambdaQuery()
-                        .orderByAsc(SysConfig::getConfigId))
-                .stream()
-                .map(this::toVo)
-                .toList();
+    public PageResult<ConfigVo> list(Long page, Long size) {
+        Page<SysConfig> result = configMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<SysConfig>lambdaQuery().orderByAsc(SysConfig::getConfigId));
+        return PageResult.of(result, this::toVo);
     }
 
     @Override

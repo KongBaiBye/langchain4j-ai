@@ -4,7 +4,10 @@ import com.xq.knowledge.service.OssService;
 import com.xq.knowledge.service.RagService;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xq.knowledge.auth.AuthContext;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.domain.KbChunk;
 import com.xq.knowledge.domain.KbChunkImage;
 import com.xq.knowledge.domain.KbDocument;
@@ -79,12 +82,12 @@ public class RagServiceImpl implements RagService {
     private final ApacheTikaDocumentParser parser = new ApacheTikaDocumentParser();
     private final DocumentSplitter splitter = DocumentSplitters.recursive(CHUNK_SIZE, CHUNK_OVERLAP);
 
-    /** 查询知识库文档 */
-    public List<KbDocumentVo> list() {
-        return documentMapper.selectList(Wrappers.<KbDocument>lambdaQuery().orderByDesc(KbDocument::getDocId))
-                .stream()
-                .map(this::toVo)
-                .toList();
+    /** 分页查询知识库文档 */
+    public PageResult<KbDocumentVo> list(Long page, Long size) {
+        Page<KbDocument> result = documentMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<KbDocument>lambdaQuery().orderByDesc(KbDocument::getDocId));
+        return PageResult.of(result, this::toVo);
     }
 
     /** 上传文件、写入对象存储并完成向量化 */
@@ -170,18 +173,26 @@ public class RagServiceImpl implements RagService {
         }
     }
 
-    /** 查询文档切片，可按正文搜索 */
-    public KbChunkPageVo chunks(Long docId, String keyword) {
+    /** 分页查询文档切片，可按正文搜索 */
+    public KbChunkPageVo chunks(Long docId, String keyword, Long page, Long size) {
         KbDocument document = required(docId);
         String query = keyword == null ? "" : keyword.trim();
-        List<KbChunkVo> chunks = chunkMapper.selectList(Wrappers.<KbChunk>lambdaQuery()
+        Page<KbChunk> result = chunkMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<KbChunk>lambdaQuery()
                         .eq(KbChunk::getDocId, docId)
                         .like(!query.isEmpty(), KbChunk::getContent, query)
-                        .orderByAsc(KbChunk::getChunkIndex))
-                .stream()
+                        .orderByAsc(KbChunk::getChunkIndex));
+        List<KbChunkVo> chunks = result.getRecords().stream()
                 .map(row -> new KbChunkVo(row.getChunkId(), row.getChunkIndex(), row.getContent()))
                 .toList();
-        return new KbChunkPageVo(document.getDocId(), document.getOriginalName(), document.getChunkCount(), chunks);
+        return new KbChunkPageVo(
+                document.getDocId(),
+                document.getOriginalName(),
+                (int) result.getTotal(),
+                (int) result.getCurrent(),
+                (int) result.getSize(),
+                chunks);
     }
 
     /** PPTX 按页入库：每页一段，只挂这一页上的图片；写入的向量编号追加到 embeddingIds */

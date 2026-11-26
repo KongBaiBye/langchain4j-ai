@@ -2,6 +2,7 @@ package com.xq.knowledge.controller;
 
 import com.xq.knowledge.auth.RequiresPerm;
 import com.xq.knowledge.common.ApiResponse;
+import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.bo.OssConfigSaveBo;
 import com.xq.knowledge.domain.vo.OssConfigVo;
 import com.xq.knowledge.domain.vo.OssVo;
@@ -23,8 +24,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 /** 对象存储管理接口 */
 @RestController
@@ -54,8 +53,12 @@ public class SysOssController {
     /** 文件列表 */
     @GetMapping
     @RequiresPerm("system:oss:list")
-    public ApiResponse<List<OssVo>> list(@RequestParam(required = false) String originalName) {
-        return ApiResponse.ok(ossService.list(originalName));
+    public ApiResponse<PageResult<OssVo>> list(
+            @RequestParam(required = false) String originalName,
+            @RequestParam(required = false) Long page,
+            @RequestParam(required = false) Long size
+    ) {
+        return ApiResponse.ok(ossService.list(originalName, page, size));
     }
 
     /** 上传文件 */

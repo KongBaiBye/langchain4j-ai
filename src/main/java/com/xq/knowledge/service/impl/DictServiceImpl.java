@@ -1,6 +1,9 @@
 package com.xq.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.domain.SysDictData;
 import com.xq.knowledge.domain.SysDictType;
 import com.xq.knowledge.domain.bo.DictDataSaveBo;
@@ -16,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /** 数据字典维护。 */
 @Service
@@ -27,18 +29,17 @@ public class DictServiceImpl implements DictService {
     private final SysDictDataMapper dataMapper;
 
     @Override
-    public List<DictTypeVo> listTypes() {
-        return typeMapper.selectList(Wrappers.<SysDictType>lambdaQuery()
-                        .orderByAsc(SysDictType::getDictId))
-                .stream()
-                .map(row -> new DictTypeVo(
-                        row.getDictId(),
-                        row.getDictName(),
-                        row.getDictType(),
-                        row.getStatus(),
-                        row.getRemark(),
-                        row.getCreateTime()))
-                .toList();
+    public PageResult<DictTypeVo> listTypes(Long page, Long size) {
+        Page<SysDictType> result = typeMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<SysDictType>lambdaQuery().orderByAsc(SysDictType::getDictId));
+        return PageResult.of(result, row -> new DictTypeVo(
+                row.getDictId(),
+                row.getDictName(),
+                row.getDictType(),
+                row.getStatus(),
+                row.getRemark(),
+                row.getCreateTime()));
     }
 
     @Override
@@ -86,22 +87,22 @@ public class DictServiceImpl implements DictService {
     }
 
     @Override
-    public List<DictDataVo> listData(String dictType) {
+    public PageResult<DictDataVo> listData(String dictType, Long page, Long size) {
         String type = normalizeType(dictType);
-        return dataMapper.selectList(Wrappers.<SysDictData>lambdaQuery()
+        Page<SysDictData> result = dataMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<SysDictData>lambdaQuery()
                         .eq(SysDictData::getDictType, type)
                         .orderByAsc(SysDictData::getDictSort)
-                        .orderByAsc(SysDictData::getDictCode))
-                .stream()
-                .map(row -> new DictDataVo(
-                        row.getDictCode(),
-                        row.getDictSort(),
-                        row.getDictLabel(),
-                        row.getDictValue(),
-                        row.getDictType(),
-                        row.getStatus(),
-                        row.getRemark()))
-                .toList();
+                        .orderByAsc(SysDictData::getDictCode));
+        return PageResult.of(result, row -> new DictDataVo(
+                row.getDictCode(),
+                row.getDictSort(),
+                row.getDictLabel(),
+                row.getDictValue(),
+                row.getDictType(),
+                row.getStatus(),
+                row.getRemark()));
     }
 
     @Override
