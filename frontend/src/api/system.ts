@@ -1,6 +1,6 @@
 import { failureMessage, request } from './http'
 import { expireLogin, token } from '../auth/token'
-import type { ChatFollowUp, ConsoleOverview, KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
+import type { ChatFollowUp, ConfigItem, ConfigPayload, ConsoleOverview, DictDataItem, DictDataPayload, DictTypeItem, DictTypePayload, KbChunkPage, KbDocument, MenuNode, MenuPayload, OssConfig, OssItem, RoleItem, RoleOption, RolePayload, UserItem, UserPayload } from './types'
 
 export function listUsers() {
   return request<UserItem[]>('/api/system/users')
@@ -164,4 +164,70 @@ export function deleteDocument(docId: string) {
 export function listChunks(docId: string, keyword = '') {
   const query = keyword.trim() ? `?keyword=${encodeURIComponent(keyword.trim())}` : ''
   return request<KbChunkPage>(`/api/rag/documents/${docId}/chunks${query}`)
+}
+
+export function listDictTypes() {
+  return request<DictTypeItem[]>('/api/system/dict/types')
+}
+
+export function createDictType(payload: DictTypePayload) {
+  return request<void>('/api/system/dict/types', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateDictType(dictId: string, payload: DictTypePayload) {
+  return request<void>(`/api/system/dict/types/${dictId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteDictType(dictId: string) {
+  return request<void>(`/api/system/dict/types/${dictId}`, { method: 'DELETE' })
+}
+
+export function listDictData(dictType: string) {
+  return request<DictDataItem[]>(`/api/system/dict/data?dictType=${encodeURIComponent(dictType)}`)
+}
+
+export function createDictData(payload: DictDataPayload) {
+  return request<void>('/api/system/dict/data', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateDictData(dictCode: string, payload: DictDataPayload) {
+  return request<void>(`/api/system/dict/data/${dictCode}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteDictData(dictCode: string) {
+  return request<void>(`/api/system/dict/data/${dictCode}`, { method: 'DELETE' })
+}
+
+export function listConfigs() {
+  return request<ConfigItem[]>('/api/system/configs')
+}
+
+export function createConfig(payload: ConfigPayload) {
+  return request<void>('/api/system/configs', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateConfig(configId: string, payload: ConfigPayload) {
+  return request<void>(`/api/system/configs/${configId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteConfig(configId: string) {
+  return request<void>(`/api/system/configs/${configId}`, { method: 'DELETE' })
 }

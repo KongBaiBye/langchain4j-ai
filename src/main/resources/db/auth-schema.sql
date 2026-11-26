@@ -112,13 +112,22 @@ insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (22, '文档上传', 21, 1, '', null, 'F', '0', '0', 'rag:document:upload'),
 (23, '查看切片', 21, 2, '', null, 'F', '0', '0', 'rag:chunk:list'),
 (25, '文档删除', 21, 3, '', null, 'F', '0', '0', 'rag:document:remove'),
-(24, '待人工', 0, 4, 'follow-up', 'FollowUpView', 'C', '0', '0', 'chat:followUp:list');
+(24, '待人工', 0, 4, 'follow-up', 'FollowUpView', 'C', '0', '0', 'chat:followUp:list'),
+(26, '字典管理', 2, 5, 'dict', 'DictView', 'C', '0', '0', 'system:dict:list'),
+(27, '字典新增', 26, 1, '', null, 'F', '0', '0', 'system:dict:add'),
+(28, '字典修改', 26, 2, '', null, 'F', '0', '0', 'system:dict:edit'),
+(29, '字典删除', 26, 3, '', null, 'F', '0', '0', 'system:dict:remove'),
+(30, '参数设置', 2, 6, 'config', 'ConfigView', 'C', '0', '0', 'system:config:list'),
+(31, '参数新增', 30, 1, '', null, 'F', '0', '0', 'system:config:add'),
+(32, '参数修改', 30, 2, '', null, 'F', '0', '0', 'system:config:edit'),
+(33, '参数删除', 30, 3, '', null, 'F', '0', '0', 'system:config:remove');
 
 insert ignore into sys_role_menu (role_id, menu_id) values
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7),
 (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15),
 (1, 16), (1, 17), (1, 18), (1, 19), (1, 20),
-(1, 21), (1, 22), (1, 23), (1, 24), (1, 25);
+(1, 21), (1, 22), (1, 23), (1, 24), (1, 25),
+(1, 26), (1, 27), (1, 28), (1, 29), (1, 30), (1, 31), (1, 32), (1, 33);
 
 -- 已有库：控制台仅管理员可调接口（perms 补齐）
 update sys_menu set perms = 'console:overview' where menu_id = 1 and (perms is null or perms = '');

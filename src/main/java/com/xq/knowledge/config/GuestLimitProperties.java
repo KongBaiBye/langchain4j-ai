@@ -5,8 +5,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * 游客客服限流次数。
- * shortcut: 次数先写在配置里，数据字典做好后改成读字典。
+ * 游客客服限流默认值。
+ * 运行时优先读参数设置表；表里没有键时才用这里的默认值。
  */
 @Data
 @Component

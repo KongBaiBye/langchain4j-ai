@@ -19,7 +19,7 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
 
-# shortcut: 游客限流次数先写在这里，数据字典做好后改成读字典
+# 游客限流默认值（参数设置表优先；表里有 guest.limit.* 时用表里的）
 knowledge:
   guest-limit:
     chat-per-minute: 10

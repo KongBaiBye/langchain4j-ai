@@ -207,3 +207,55 @@ export interface MenuPayload {
   status: string
   perms: string
 }
+
+export interface DictTypeItem {
+  dictId: string
+  dictName: string
+  dictType: string
+  status: string
+  remark: string
+  createTime: string
+}
+
+export interface DictDataItem {
+  dictCode: string
+  dictSort: number
+  dictLabel: string
+  dictValue: string
+  dictType: string
+  status: string
+  remark: string
+}
+
+export interface DictTypePayload {
+  dictName: string
+  dictType: string
+  status: string
+  remark: string
+}
+
+export interface DictDataPayload {
+  dictSort: number
+  dictLabel: string
+  dictValue: string
+  dictType: string
+  status: string
+  remark: string
+}
+
+export interface ConfigItem {
+  configId: string
+  configName: string
+  configKey: string
+  configValue: string
+  configType: string
+  remark: string
+  createTime: string
+}
+
+export interface ConfigPayload {
+  configName: string
+  configKey: string
+  configValue: string
+  remark: string
+}
