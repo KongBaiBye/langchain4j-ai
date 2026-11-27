@@ -21,15 +21,10 @@ interface MenuForm {
   perms: string
 }
 
-interface FlatMenu extends MenuNode {
-  depth: number
-}
-
 const router = useRouter()
 const menuTree = ref<MenuNode[]>([])
 const form = ref<MenuForm | null>(null)
 const pending = ref(false)
-const flatMenus = computed(() => flatten(menuTree.value, 0))
 const parentOptions = computed(() => {
   const excluded = new Set<string>()
   if (form.value?.menuId != null) {
@@ -38,7 +33,7 @@ const parentOptions = computed(() => {
       collect(current, excluded)
     }
   }
-  return flatMenus.value.filter((menu) => {
+  return flatten(menuTree.value).filter((menu) => {
     if (excluded.has(menu.menuId) || menu.menuType === 'F') {
       return false
     }
@@ -49,12 +44,8 @@ const parentOptions = computed(() => {
   })
 })
 
-function flatten(nodes: MenuNode[], depth: number): FlatMenu[] {
-  return nodes.flatMap((node) => {
-    const { children, ...rest } = node
-    const row: FlatMenu = { ...rest, children: [], depth }
-    return [row, ...flatten(children ?? [], depth + 1)]
-  })
+function flatten(nodes: MenuNode[]): MenuNode[] {
+  return nodes.flatMap((node) => [node, ...flatten(node.children ?? [])])
 }
 
 function find(nodes: MenuNode[], menuId: string): MenuNode | null {
@@ -187,12 +178,13 @@ onMounted(() => {
       <h1>菜单管理</h1>
       <el-button v-if="hasPerm('system:menu:add')" type="primary" @click="form = blankForm()">新增</el-button>
     </div>
-    <el-table :data="flatMenus" row-key="menuId" empty-text="还没有菜单">
-      <el-table-column label="名称" min-width="180">
-        <template #default="{ row }">
-          <span class="tree-label" :style="{ '--depth': row.depth }">{{ row.menuName }}</span>
-        </template>
-      </el-table-column>
+    <el-table
+      :data="menuTree"
+      row-key="menuId"
+      :tree-props="{ children: 'children' }"
+      empty-text="还没有菜单"
+    >
+      <el-table-column prop="menuName" label="名称" min-width="180" />
       <el-table-column label="类型" width="90">
         <template #default="{ row }">{{ menuTypeName(row.menuType) }}</template>
       </el-table-column>
