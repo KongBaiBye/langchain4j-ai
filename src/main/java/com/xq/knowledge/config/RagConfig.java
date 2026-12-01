@@ -38,7 +38,7 @@ public class RagConfig {
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
                 .maxResults(3)
-                .minScore(0.8)
+                .minScore(0.85)
                 .build();
         return query -> {
             List<Content> contents = delegate.retrieve(query);
