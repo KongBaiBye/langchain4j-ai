@@ -1,13 +1,19 @@
 package com.xq.knowledge.aiservice;
 
+import com.xq.knowledge.config.NoCompetitorOutputGuardrail;
+import com.xq.knowledge.config.PromptInjectionInputGuardrail;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
+import dev.langchain4j.service.guardrail.InputGuardrails;
+import dev.langchain4j.service.guardrail.OutputGuardrails;
 import dev.langchain4j.service.spring.AiService;
 import dev.langchain4j.service.spring.AiServiceWiringMode;
 import reactor.core.publisher.Flux;
 
 /** 流式知识库助手，绑定记忆、检索与人工跟进工具。 */
+@InputGuardrails({ PromptInjectionInputGuardrail.class })
+@OutputGuardrails(value = { NoCompetitorOutputGuardrail.class }, maxRetries = 2)
 @AiService(
         // 只装配下面写了名字的 Bean，没写的不自动选
         wiringMode = AiServiceWiringMode.EXPLICIT,

@@ -1,10 +1,12 @@
 package com.xq.knowledge.controller;
 
+import com.sun.source.tree.TryTree;
 import com.xq.knowledge.aiservice.StreamAssistant;
 import com.xq.knowledge.auth.AuthContext;
 import com.xq.knowledge.domain.bo.ChatBo;
 import com.xq.knowledge.service.ChatFigureService;
 import com.xq.knowledge.service.ChatSessionService;
+import dev.langchain4j.guardrail.InputGuardrailException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -28,8 +30,12 @@ public class ChatController {
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> chat(@Valid @RequestBody ChatBo request) {
         chatSessionService.touch(AuthContext.get().userId(), request.memoryId(), request.message());
-        return chatFigureService.attach(
-                request.memoryId(),
-                streamAssistant.chat(request.memoryId(), request.message()));
+        Flux<String> tokens;
+        try {
+            tokens = streamAssistant.chat(request.memoryId(), request.message());
+        } catch (InputGuardrailException e) {
+            tokens = Flux.just("我无法回答");
+        }
+        return chatFigureService.attach(request.memoryId(), tokens);
     }
 }
