@@ -8,9 +8,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
+
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 应用启动完成后，从字典类型 sensitive_word 拉取启用词，编进 AC（{@link SensitiveWordMatcher}）。
+ * 只负责启动时加载；后台改词后若要生效，需另外调用 matcher.rebuild。
+ */
 @Component
 @RequiredArgsConstructor
 public class SensitiveWordLoader implements ApplicationRunner {
@@ -29,6 +34,7 @@ public class SensitiveWordLoader implements ApplicationRunner {
                 matcher.rebuild(Collections.emptyList());
                 return;
             }
+            // status = "0" 表示启用；dictValue 才是真正用来匹配的词
             List<String> sensitiveWords = dictList.stream()
                     .filter(item -> "0".equals(item.status()))
                     .map(DictDataVo::dictValue)
@@ -37,6 +43,7 @@ public class SensitiveWordLoader implements ApplicationRunner {
                     .toList();
             matcher.rebuild(sensitiveWords);
         } catch (Exception e) {
+            // 启动加载失败时先空词库，避免拖垮整个应用启动
             matcher.rebuild(Collections.emptyList());
         }
     }

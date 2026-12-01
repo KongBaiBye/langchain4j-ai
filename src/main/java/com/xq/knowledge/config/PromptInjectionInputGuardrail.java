@@ -1,18 +1,18 @@
 package com.xq.knowledge.config;
 
-import com.xq.knowledge.domain.vo.DictDataVo;
-import com.xq.knowledge.service.DictService;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.guardrail.InputGuardrail;
 import dev.langchain4j.guardrail.InputGuardrailResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/** 按字典 sensitive_word 校验用户输入。 */
+/** 输入护栏：用 AC 匹配器扫用户消息，命中敏感词则 fatal，不调用 LLM。 */
 @Component
 @RequiredArgsConstructor
 public class PromptInjectionInputGuardrail implements InputGuardrail {
+
     private final SensitiveWordMatcher sensitiveWordMatcher;
+
     @Override
     public InputGuardrailResult validate(UserMessage userMessage) {
         String text = userMessage.singleText();
