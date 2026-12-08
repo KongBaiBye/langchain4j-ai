@@ -1,10 +1,15 @@
 package com.xq.knowledge.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xq.knowledge.rag.CitationSource;
 import com.xq.knowledge.rag.RetrievedFigureHolder;
+import com.xq.knowledge.rag.RetrievedSourceHolder;
 import com.xq.knowledge.repository.RedisChatMemoryStore;
+import com.xq.knowledge.utils.SourceMarkers;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -13,22 +18,26 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** 把检索命中的图片附到流式回答末尾，并写进会话记忆。 */
+/** 流式回答结束后补图片与来源引用，并写进会话记忆。 */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ChatFigureService {
 
+    private static final ObjectMapper JSON = new ObjectMapper();
+
     private final RetrievedFigureHolder figureHolder;
+    private final RetrievedSourceHolder sourceHolder;
     private final RedisChatMemoryStore chatMemoryStore;
-    /** 同一会话记忆回写串行化 */
     private final ConcurrentHashMap<String, Object> memoryLocks = new ConcurrentHashMap<>();
 
-    /** 透传模型输出，结束时补上回答里还没有的图片 */
+    /** 透传模型输出，结束时补图片，再带上来源片段 */
     public Flux<String> attach(String memoryId, Flux<String> tokens) {
         String requestId = UUID.randomUUID().toString();
         StringBuilder answered = new StringBuilder();
         return Flux.defer(() -> {
                     figureHolder.open(memoryId, requestId);
+                    sourceHolder.open(memoryId, requestId);
                     return tokens
                             .doOnNext(answered::append)
                             .concatWith(Flux.defer(() -> {
@@ -37,14 +46,33 @@ public class ChatFigureService {
                                 if (extra.isEmpty()) {
                                     return Flux.empty();
                                 }
+                                answered.append(extra);
                                 appendToLastAiMessage(memoryId, extra);
                                 return Flux.just(extra);
-                            }));
+                            }))
+                            .concatWith(Flux.defer(() -> emitSources(memoryId, requestId)));
                 })
-                .doFinally(signal -> figureHolder.close(memoryId, requestId));
+                .doFinally(signal -> {
+                    figureHolder.close(memoryId, requestId);
+                    sourceHolder.close(memoryId, requestId);
+                });
     }
 
-    /** 把补上的图片写进最后一条助手消息，刷新历史也能看到 */
+    private Flux<String> emitSources(String memoryId, String requestId) {
+        List<CitationSource> citations = sourceHolder.take(memoryId, requestId);
+        if (citations.isEmpty()) {
+            return Flux.empty();
+        }
+        try {
+            String payload = SourceMarkers.PREFIX + JSON.writeValueAsString(citations);
+            appendToLastAiMessage(memoryId, payload);
+            return Flux.just(payload);
+        } catch (Exception exception) {
+            log.warn("序列化回答来源失败: {}", exception.getMessage());
+            return Flux.empty();
+        }
+    }
+
     private void appendToLastAiMessage(String memoryId, String extra) {
         Object lock = memoryLocks.computeIfAbsent(memoryId, key -> new Object());
         synchronized (lock) {

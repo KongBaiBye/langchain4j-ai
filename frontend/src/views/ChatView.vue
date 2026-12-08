@@ -9,11 +9,13 @@ import { safePath } from '../auth/path'
 import { loadProfile, login, logout, profile } from '../auth/session'
 import { token } from '../auth/token'
 import { renderMarkdown } from '../lib/markdown'
+import { groupSources, parseSourcesToken, splitSources, type ChatSource } from '../lib/sources'
 import { errorText, formatShortTime } from '../lib/text'
 
 interface Turn {
   role: 'user' | 'assistant'
   text: string
+  sources?: ChatSource[]
 }
 
 const GUEST_KEY = 'guest-chat-id'
@@ -134,7 +136,7 @@ async function loadGuestTurns() {
     if (seq !== loadSeq) {
       return
     }
-    turns.value = history.map((item) => ({ role: item.role, text: item.text }))
+    turns.value = history.map((item) => toTurn(item.role, item.text))
     await scrollToEnd()
   } catch (exception) {
     if (seq === loadSeq) {
@@ -215,13 +217,21 @@ async function openSession(memoryId: string) {
     if (seq !== loadSeq) {
       return
     }
-    turns.value = history.map((item) => ({ role: item.role, text: item.text }))
+    turns.value = history.map((item) => toTurn(item.role, item.text))
     await scrollToEnd()
   } catch (exception) {
     if (seq === loadSeq) {
       ElMessage.error(errorText(exception, '历史消息加载失败'))
     }
   }
+}
+
+function toTurn(role: 'user' | 'assistant', text: string): Turn {
+  if (role !== 'assistant') {
+    return { role, text }
+  }
+  const split = splitSources(text)
+  return { role, text: split.text, sources: split.sources }
 }
 
 async function send() {
@@ -238,7 +248,7 @@ async function send() {
     sessions.value = [current, ...sessions.value.filter((item) => item.memoryId !== current.memoryId)]
   }
   turns.value.push({ role: 'user', text })
-  turns.value.push({ role: 'assistant', text: '' })
+  turns.value.push({ role: 'assistant', text: '', sources: [] })
   const answerIndex = turns.value.length - 1
   message.value = ''
   pending.value = true
@@ -246,7 +256,13 @@ async function send() {
   try {
     await streamQuestion(text, activeId.value, (tokenPart) => {
       const current = turns.value[answerIndex]
-      if (current) {
+      if (!current) {
+        return
+      }
+      const sources = parseSourcesToken(tokenPart)
+      if (sources) {
+        current.sources = sources
+      } else {
         current.text += tokenPart
       }
       void scrollToEnd()
@@ -380,7 +396,30 @@ function onKeydown(event: KeyboardEvent) {
                 </span>
                 <span>正在查阅资料</span>
               </div>
-              <div v-else class="markdown-body" v-html="renderMarkdown(turn.text)"></div>
+              <template v-else>
+                <div class="markdown-body" v-html="renderMarkdown(turn.text)"></div>
+                <div v-if="turn.sources?.length" class="chat-sources">
+                  <div class="chat-sources-title">来源</div>
+                  <details
+                    v-for="(source, sourceIndex) in groupSources(turn.sources)"
+                    :key="sourceIndex"
+                    class="chat-source"
+                  >
+                    <summary>
+                      {{ source.title }}
+                      <span v-if="source.snippets.length > 1" class="chat-source-count">
+                        {{ source.snippets.length }} 段
+                      </span>
+                    </summary>
+                    <div class="chat-source-snips">
+                      <p v-for="(snippet, snippetIndex) in source.snippets" :key="snippetIndex">
+                        <span class="chat-source-index">{{ snippetIndex + 1 }}</span>
+                        {{ snippet }}
+                      </p>
+                    </div>
+                  </details>
+                </div>
+              </template>
             </div>
             <p v-else class="bubble">{{ turn.text }}</p>
             <span v-if="turn.role === 'user'" class="turn-mark">{{ displayName.slice(0, 1) || '我' }}</span>

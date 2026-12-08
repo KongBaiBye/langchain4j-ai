@@ -55,6 +55,11 @@ public final class TokenEstimate {
                     continue;
                 }
                 questions++;
+            } else if (message instanceof AiMessage) {
+                text = SourceMarkers.strip(text);
+                if (text.isBlank()) {
+                    continue;
+                }
             } else if (text.isBlank()) {
                 continue;
             }
