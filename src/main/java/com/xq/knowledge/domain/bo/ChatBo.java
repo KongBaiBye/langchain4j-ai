@@ -13,6 +13,4 @@ public record ChatBo(
          * 会话编号
          */
         @NotBlank(message = "会话不能为空")
-        String memoryId
-) {
-}
+        String memoryId) {}

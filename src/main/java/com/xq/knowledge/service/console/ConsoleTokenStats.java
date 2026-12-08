@@ -187,8 +187,7 @@ public class ConsoleTokenStats {
             long monthTotal,
             long monthInput,
             long monthOutput,
-            long monthCacheHit
-    ) {
+            long monthCacheHit) {
         static final Parts EMPTY = new Parts(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 }

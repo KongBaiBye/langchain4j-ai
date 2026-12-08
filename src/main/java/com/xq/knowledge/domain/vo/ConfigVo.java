@@ -10,6 +10,4 @@ public record ConfigVo(
         String configValue,
         String configType,
         String remark,
-        LocalDateTime createTime
-) {
-}
+        LocalDateTime createTime) {}

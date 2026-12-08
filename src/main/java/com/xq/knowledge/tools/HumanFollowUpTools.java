@@ -20,8 +20,7 @@ public class HumanFollowUpTools {
             @ToolMemoryId String memoryId,
             @P("用户姓名") String contactName,
             @P("用户11位手机号") String phone,
-            @P("知识库未能解决、需要人工协助的问题") String question
-    ) {
+            @P("知识库未能解决、需要人工协助的问题") String question) {
         return chatFollowUpService.record(memoryId, contactName, phone, question);
     }
 }

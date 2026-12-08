@@ -29,6 +29,7 @@ public class ChatFigureService {
     private final RetrievedFigureHolder figureHolder;
     private final RetrievedSourceHolder sourceHolder;
     private final RedisChatMemoryStore chatMemoryStore;
+    /** 同一会话记忆回写串行化 */
     private final ConcurrentHashMap<String, Object> memoryLocks = new ConcurrentHashMap<>();
 
     /** 透传模型输出，结束时补图片，再带上来源片段 */
@@ -58,6 +59,7 @@ public class ChatFigureService {
                 });
     }
 
+    /** 把本轮来源序列化成 SSE token，并追加到最后一条助手消息 */
     private Flux<String> emitSources(String memoryId, String requestId) {
         List<CitationSource> citations = sourceHolder.take(memoryId, requestId);
         if (citations.isEmpty()) {
@@ -73,6 +75,7 @@ public class ChatFigureService {
         }
     }
 
+    /** 把补上的图片或来源写进最后一条助手消息，刷新历史也能看到 */
     private void appendToLastAiMessage(String memoryId, String extra) {
         Object lock = memoryLocks.computeIfAbsent(memoryId, key -> new Object());
         synchronized (lock) {

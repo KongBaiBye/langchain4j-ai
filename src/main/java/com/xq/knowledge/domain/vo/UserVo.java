@@ -31,6 +31,4 @@ public record UserVo(
         /**
          * 角色名称
          */
-        List<String> roleNames
-) {
-}
+        List<String> roleNames) {}

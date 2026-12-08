@@ -15,6 +15,4 @@ public record DictDataSaveBo(
         String dictType,
         @NotBlank(message = "请选择状态")
         String status,
-        String remark
-) {
-}
+        String remark) {}

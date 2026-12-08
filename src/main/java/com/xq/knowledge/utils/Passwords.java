@@ -3,6 +3,7 @@ package com.xq.knowledge.utils;
 /** 密码强度校验 */
 public final class Passwords {
 
+    /** 禁止实例化 */
     private Passwords() {
     }
 

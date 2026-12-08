@@ -13,6 +13,4 @@ public record KbChunkVo(
         /**
          * 切片正文
          */
-        String content
-) {
-}
+        String content) {}

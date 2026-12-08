@@ -10,6 +10,4 @@ public record ConfigSaveBo(
         String configKey,
         @NotBlank(message = "请填写参数键值")
         String configValue,
-        String remark
-) {
-}
+        String remark) {}

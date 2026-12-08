@@ -33,10 +33,7 @@ public class SysUserController {
     /** 用户列表 */
     @GetMapping
     @RequiresPerm("system:user:list")
-    public ApiResponse<PageResult<UserVo>> list(
-            @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+    public ApiResponse<PageResult<UserVo>> list(@RequestParam(required = false) Long page, @RequestParam(required = false) Long size) {
         return ApiResponse.ok(userService.list(page, size));
     }
 

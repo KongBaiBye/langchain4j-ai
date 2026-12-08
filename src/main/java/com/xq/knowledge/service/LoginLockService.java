@@ -11,7 +11,9 @@ import java.time.Duration;
 @RequiredArgsConstructor
 public class LoginLockService {
 
+    /** 连续失败次数上限的参数键 */
     public static final String KEY_MAX_FAILURES = "login.lock.max-failures";
+    /** 锁定分钟数的参数键 */
     public static final String KEY_MINUTES = "login.lock.minutes";
 
     private static final int DEFAULT_MAX = 5;
@@ -64,14 +66,17 @@ public class LoginLockService {
         redisTemplate.delete(lockKey(account));
     }
 
+    /** 失败计数 Redis 键 */
     private static String failKey(String userName) {
         return "login:fail:" + userName;
     }
 
+    /** 锁定标记 Redis 键 */
     private static String lockKey(String userName) {
         return "login:lock:" + userName;
     }
 
+    /** 账号规范化：去空白并转小写 */
     private static String normalize(String userName) {
         return userName == null ? "" : userName.trim().toLowerCase();
     }

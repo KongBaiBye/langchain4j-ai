@@ -116,10 +116,7 @@ public final class PptxSlides {
     }
 
     /** 按关系表抽出本页引用的嵌入图 */
-    private static List<DocumentEmbeddedImages.EmbeddedImage> extractImages(
-            Map<String, byte[]> entries,
-            SlideRef slide,
-            String xml) {
+    private static List<DocumentEmbeddedImages.EmbeddedImage> extractImages(Map<String, byte[]> entries, SlideRef slide, String xml) {
         Map<String, String> rels = relationships(entries, slide.number());
         LinkedHashSet<String> mediaPaths = new LinkedHashSet<>();
         Matcher matcher = BLIP_EMBED.matcher(xml == null ? "" : xml);

@@ -20,9 +20,7 @@ public final class TokenEstimate {
             /**
              * 用户提问条数
              */
-            long questions
-    ) {
-    }
+            long questions) {}
 
     /** 禁止实例化 */
     private TokenEstimate() {

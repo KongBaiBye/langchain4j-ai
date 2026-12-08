@@ -1,3 +1,4 @@
+/** 单条检索来源 */
 export interface ChatSource {
   title: string
   snippet: string
@@ -9,6 +10,7 @@ export interface GroupedSource {
   snippets: string[]
 }
 
+/** 与后端 SourceMarkers.PREFIX 保持一致 */
 const PREFIX = '[[SOURCES]]'
 
 /** 按文档名归并，避免同一 PDF 重复占多行 */
@@ -43,6 +45,7 @@ export function splitSources(raw: string): { text: string; sources: ChatSource[]
   return { text: body, sources: parseSourcesJson(json) }
 }
 
+/** 识别并解析 SSE 里的来源专用 token；不是来源 token 时返回 null */
 export function parseSourcesToken(token: string): ChatSource[] | null {
   if (!token.startsWith(PREFIX)) {
     return null
@@ -50,6 +53,7 @@ export function parseSourcesToken(token: string): ChatSource[] | null {
   return parseSourcesJson(token.slice(PREFIX.length))
 }
 
+/** 解析来源 JSON 数组 */
 function parseSourcesJson(json: string): ChatSource[] {
   if (!json) {
     return []

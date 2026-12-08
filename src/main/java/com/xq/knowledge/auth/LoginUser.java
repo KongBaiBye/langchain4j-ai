@@ -23,6 +23,4 @@ public record LoginUser(
         /**
          * 权限标识
          */
-        List<String> permissions
-) {
-}
+        List<String> permissions) {}

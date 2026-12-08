@@ -78,8 +78,7 @@ public class OperLogAspect {
             String httpMethod,
             long start,
             Object result,
-            Throwable error
-    ) {
+            Throwable error) {
         try {
             String perms = permission.value();
             MethodSignature signature = (MethodSignature) point.getSignature();

@@ -124,6 +124,4 @@ public record ConsoleOverviewVo(
         /**
          * 当前知识库中切片量最多的文档，最多 6 条
          */
-        List<ConsoleDocumentVo> documents
-) {
-}
+        List<ConsoleDocumentVo> documents) {}

@@ -23,10 +23,9 @@ public class OperLogServiceImpl implements OperLogService {
 
     private final SysOperLogMapper operLogMapper;
 
+    /** 分页条件查询操作日志 */
     @Override
-    public PageResult<OperLogVo> list(
-            Long page, Long size, String title, String operName, Integer businessType, Integer status
-    ) {
+    public PageResult<OperLogVo> list(Long page, Long size, String title, String operName, Integer businessType, Integer status) {
         String keyword = title == null ? null : title.trim();
         Page<SysOperLog> result = operLogMapper.selectPage(
                 Pages.of(page, size),
@@ -42,6 +41,7 @@ public class OperLogServiceImpl implements OperLogService {
         return PageResult.of(result, this::toVo);
     }
 
+    /** 清空操作日志；beforeDays 为空清全部 */
     @Override
     public void clear(Integer beforeDays) {
         if (beforeDays == null) {
@@ -55,6 +55,7 @@ public class OperLogServiceImpl implements OperLogService {
                 .lt(SysOperLog::getOperTime, LocalDateTime.now().minusDays(beforeDays)));
     }
 
+    /** 导出最近最多 1 万条操作日志为 CSV */
     @Override
     public void export(Writer writer) throws Exception {
         writer.write('\ufeff');
@@ -79,6 +80,7 @@ public class OperLogServiceImpl implements OperLogService {
         writer.flush();
     }
 
+    /** 实体转列表 VO */
     private OperLogVo toVo(SysOperLog row) {
         return new OperLogVo(
                 row.getOperId(),
@@ -98,6 +100,7 @@ public class OperLogServiceImpl implements OperLogService {
                 row.getCostTime());
     }
 
+    /** CSV 字段转义 */
     private static String csv(String... values) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < values.length; i++) {

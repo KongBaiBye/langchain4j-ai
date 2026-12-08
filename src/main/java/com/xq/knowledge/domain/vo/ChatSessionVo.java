@@ -15,6 +15,4 @@ public record ChatSessionVo(
         /**
          * 最后活动时间
          */
-        LocalDateTime updateTime
-) {
-}
+        LocalDateTime updateTime) {}

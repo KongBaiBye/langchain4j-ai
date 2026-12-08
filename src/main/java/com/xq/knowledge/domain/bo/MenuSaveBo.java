@@ -51,6 +51,4 @@ public record MenuSaveBo(
          * 权限标识
          */
         @Size(max = 100, message = "权限标识不能超过 100 个字符")
-        String perms
-) {
-}
+        String perms) {}

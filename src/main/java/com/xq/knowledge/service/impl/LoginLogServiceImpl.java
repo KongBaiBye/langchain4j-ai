@@ -29,6 +29,7 @@ public class LoginLogServiceImpl implements LoginLogService {
     private final SysLogininforMapper logininforMapper;
     private final LogAsyncWriter logAsyncWriter;
 
+    /** 组装登录日志并异步落库 */
     @Override
     public void record(String userName, String nickName, boolean success, String message) {
         try {
@@ -46,10 +47,9 @@ public class LoginLogServiceImpl implements LoginLogService {
         }
     }
 
+    /** 分页条件查询登录日志 */
     @Override
-    public PageResult<LoginLogVo> list(
-            Long page, Long size, String userName, String nickName, String status, String deviceType
-    ) {
+    public PageResult<LoginLogVo> list(Long page, Long size, String userName, String nickName, String status, String deviceType) {
         Page<SysLogininfor> result = logininforMapper.selectPage(
                 Pages.of(page, size),
                 Wrappers.<SysLogininfor>lambdaQuery()
@@ -61,6 +61,7 @@ public class LoginLogServiceImpl implements LoginLogService {
         return PageResult.of(result, this::toVo);
     }
 
+    /** 清空登录日志；beforeDays 为空清全部 */
     @Override
     public void clear(Integer beforeDays) {
         if (beforeDays == null) {
@@ -74,6 +75,7 @@ public class LoginLogServiceImpl implements LoginLogService {
                 .lt(SysLogininfor::getLoginTime, LocalDateTime.now().minusDays(beforeDays)));
     }
 
+    /** 导出最近最多 1 万条登录日志为 CSV */
     @Override
     public void export(Writer writer) throws Exception {
         writer.write('\ufeff');
@@ -94,6 +96,7 @@ public class LoginLogServiceImpl implements LoginLogService {
         writer.flush();
     }
 
+    /** 实体转列表 VO */
     private LoginLogVo toVo(SysLogininfor row) {
         return new LoginLogVo(
                 row.getInfoId(),
@@ -110,6 +113,7 @@ public class LoginLogServiceImpl implements LoginLogService {
         return value == null ? null : value.trim();
     }
 
+    /** CSV 字段转义 */
     private static String csv(String... values) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < values.length; i++) {

@@ -28,10 +28,7 @@ public class SysConfigController {
 
     @GetMapping
     @RequiresPerm("system:config:list")
-    public ApiResponse<PageResult<ConfigVo>> list(
-            @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+    public ApiResponse<PageResult<ConfigVo>> list(@RequestParam(required = false) Long page, @RequestParam(required = false) Long size) {
         return ApiResponse.ok(configService.list(page, size));
     }
 

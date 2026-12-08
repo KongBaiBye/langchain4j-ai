@@ -25,6 +25,7 @@ import reactor.core.publisher.Flux;
 )
 public interface StreamAssistant {
 
+    /** 流式对话；需要资料时由模型自行调用知识库检索工具 */
     @SystemMessage("""
             你是企业知识库助手。先理解用户问题，再决定要不要查知识库。
             寒暄、闲聊、与内部资料无关的问题：直接回答，不要调用知识库检索。

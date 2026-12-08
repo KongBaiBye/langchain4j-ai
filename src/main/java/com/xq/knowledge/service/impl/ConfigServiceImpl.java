@@ -117,6 +117,7 @@ public class ConfigServiceImpl implements ConfigService {
         }
     }
 
+    /** 按键读取浮点数，解析失败或没有时用默认值 */
     @Override
     public double doubleValue(String configKey, double defaultValue) {
         String raw = value(configKey);

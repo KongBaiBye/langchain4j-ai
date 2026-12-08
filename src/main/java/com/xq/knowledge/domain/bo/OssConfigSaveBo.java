@@ -28,6 +28,4 @@ public record OssConfigSaveBo(
          * 是否 HTTPS：Y 是，N 否
          */
         @NotBlank(message = "请选择是否 HTTPS")
-        String https
-) {
-}
+        String https) {}

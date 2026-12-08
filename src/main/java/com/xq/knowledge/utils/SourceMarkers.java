@@ -3,8 +3,10 @@ package com.xq.knowledge.utils;
 /** 流式通道与会话记忆里的来源标记 */
 public final class SourceMarkers {
 
+    /** SSE / 记忆正文中来源 JSON 的前缀 */
     public static final String PREFIX = "[[SOURCES]]";
 
+    /** 禁止实例化 */
     private SourceMarkers() {
     }
 

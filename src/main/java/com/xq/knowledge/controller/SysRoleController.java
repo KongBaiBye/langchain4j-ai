@@ -29,10 +29,7 @@ public class SysRoleController {
     /** 角色列表 */
     @GetMapping
     @RequiresPerm("system:role:list")
-    public ApiResponse<PageResult<RoleVo>> list(
-            @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+    public ApiResponse<PageResult<RoleVo>> list(@RequestParam(required = false) Long page, @RequestParam(required = false) Long size) {
         return ApiResponse.ok(roleService.list(page, size));
     }
 

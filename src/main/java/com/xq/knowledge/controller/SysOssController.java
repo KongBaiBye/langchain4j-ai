@@ -56,8 +56,7 @@ public class SysOssController {
     public ApiResponse<PageResult<OssVo>> list(
             @RequestParam(required = false) String originalName,
             @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+            @RequestParam(required = false) Long size) {
         return ApiResponse.ok(ossService.list(originalName, page, size));
     }
 

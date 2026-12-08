@@ -39,6 +39,4 @@ public record OssVo(
         /**
          * 上传时间
          */
-        LocalDateTime createTime
-) {
-}
+        LocalDateTime createTime) {}

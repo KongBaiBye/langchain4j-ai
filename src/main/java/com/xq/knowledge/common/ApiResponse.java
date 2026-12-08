@@ -13,8 +13,7 @@ public record ApiResponse<T>(
         /**
          * 响应数据
          */
-        T data
-) {
+        T data) {
 
     /** 成功响应 */
     public static <T> ApiResponse<T> ok(T data) {

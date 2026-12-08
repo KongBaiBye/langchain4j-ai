@@ -31,6 +31,4 @@ public record ConsoleDayVo(
         /**
          * 当天登记的待人工解答数
          */
-        long followUps
-) {
-}
+        long followUps) {}

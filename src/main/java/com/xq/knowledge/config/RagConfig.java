@@ -8,8 +8,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RagConfig {
 
+    /** 向量检索最多返回条数 */
     public static final String KEY_MAX_RESULTS = "rag.max-results";
+    /** 最低相似度阈值 */
     public static final String KEY_MIN_SCORE = "rag.min-score";
+    /** 文档切段最大字符数 */
     public static final String KEY_CHUNK_SIZE = "rag.chunk-size";
+    /** 相邻切段重叠字符数 */
     public static final String KEY_CHUNK_OVERLAP = "rag.chunk-overlap";
 }

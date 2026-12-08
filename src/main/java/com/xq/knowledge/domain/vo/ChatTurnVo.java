@@ -9,6 +9,4 @@ public record ChatTurnVo(
         /**
          * 发言内容
          */
-        String text
-) {
-}
+        String text) {}

@@ -8,6 +8,4 @@ public record DictDataVo(
         String dictValue,
         String dictType,
         String status,
-        String remark
-) {
-}
+        String remark) {}

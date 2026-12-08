@@ -226,6 +226,7 @@ async function openSession(memoryId: string) {
   }
 }
 
+/** 历史消息转成气泡；助手消息拆出「来源」标记 */
 function toTurn(role: 'user' | 'assistant', text: string): Turn {
   if (role !== 'assistant') {
     return { role, text }

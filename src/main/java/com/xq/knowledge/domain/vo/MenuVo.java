@@ -47,6 +47,4 @@ public record MenuVo(
         /**
          * 子菜单
          */
-        List<MenuVo> children
-) {
-}
+        List<MenuVo> children) {}

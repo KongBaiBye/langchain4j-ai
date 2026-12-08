@@ -40,6 +40,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class KnowledgeSearchTools {
 
+    /** 来源摘要最大字符数 */
     private static final int SNIPPET_LIMIT = 160;
 
     private final ObjectProvider<EmbeddingModel> embeddingModels;
@@ -50,15 +51,13 @@ public class KnowledgeSearchTools {
     private final KbChunkMapper chunkMapper;
     private final KbDocumentMapper documentMapper;
 
+    /** 向量检索知识库，并把命中片段留给回答末尾的「来源」展示 */
     @Tool("""
             查询企业知识库，返回相关资料片段供你参考。
             仅在回答需要内部文档、产品说明、规范或业务知识时调用；寒暄、闲聊、与知识库无关的问题不要调用。
             可用关键词改写用户问题后再查。
             """)
-    public String searchKnowledge(
-            @ToolMemoryId String memoryId,
-            @P("检索用的查询语句，提炼用户问题中的关键信息") String query
-    ) {
+    public String searchKnowledge(@ToolMemoryId String memoryId, @P("检索用的查询语句，提炼用户问题中的关键信息") String query) {
         String text = query == null ? "" : query.trim();
         if (text.isEmpty()) {
             return "未提供检索语句";
@@ -104,6 +103,7 @@ public class KnowledgeSearchTools {
         return body.isEmpty() ? "未检索到相关资料" : body.toString();
     }
 
+    /** 把检索结果转成带来源标题的摘要列表 */
     private List<CitationSource> toCitations(List<Content> contents) {
         if (contents == null || contents.isEmpty()) {
             return List.of();
@@ -131,6 +131,7 @@ public class KnowledgeSearchTools {
         return rows;
     }
 
+    /** 用向量编号反查文档原始文件名 */
     private Map<String, String> titlesByEmbeddingId(Set<String> embeddingIds) {
         if (embeddingIds.isEmpty()) {
             return Map.of();
@@ -165,6 +166,7 @@ public class KnowledgeSearchTools {
         return titles;
     }
 
+    /** 从检索元数据取出向量编号 */
     private static String embeddingIdOf(Content content) {
         if (content == null || content.metadata() == null) {
             return null;
@@ -177,6 +179,7 @@ public class KnowledgeSearchTools {
         return id.isEmpty() ? null : id;
     }
 
+    /** 去掉图片 Markdown 后截成短摘要 */
     private static String snippetOf(String text) {
         String plain = text
                 .replaceAll("!\\[[^\\]]*\\]\\([^)]*\\)", " ")

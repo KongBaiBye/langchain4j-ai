@@ -13,6 +13,4 @@ public record LoginBo(
          * 登录密码
          */
         @NotBlank(message = "请填写密码")
-        String password
-) {
-}
+        String password) {}

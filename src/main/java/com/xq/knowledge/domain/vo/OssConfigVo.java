@@ -29,6 +29,4 @@ public record OssConfigVo(
         /**
          * 是否 HTTPS：Y 是，N 否
          */
-        String https
-) {
-}
+        String https) {}

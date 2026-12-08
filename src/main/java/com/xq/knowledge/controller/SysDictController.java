@@ -30,10 +30,7 @@ public class SysDictController {
 
     @GetMapping("/types")
     @RequiresPerm("system:dict:list")
-    public ApiResponse<PageResult<DictTypeVo>> listTypes(
-            @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+    public ApiResponse<PageResult<DictTypeVo>> listTypes(@RequestParam(required = false) Long page, @RequestParam(required = false) Long size) {
         return ApiResponse.ok(dictService.listTypes(page, size));
     }
 
@@ -63,8 +60,7 @@ public class SysDictController {
     public ApiResponse<PageResult<DictDataVo>> listData(
             @RequestParam String dictType,
             @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+            @RequestParam(required = false) Long size) {
         return ApiResponse.ok(dictService.listData(dictType, page, size));
     }
 

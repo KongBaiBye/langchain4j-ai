@@ -1,12 +1,7 @@
 import { failureMessage } from './http'
 import { expireLogin, token } from '../auth/token'
 
-export async function streamQuestion(
-  message: string,
-  memoryId: string,
-  onToken: (token: string) => void,
-  path = '/api/chat',
-) {
+export async function streamQuestion(message: string, memoryId: string, onToken: (token: string) => void, path = '/api/chat') {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'text/event-stream',

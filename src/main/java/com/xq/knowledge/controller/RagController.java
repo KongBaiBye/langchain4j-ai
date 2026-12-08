@@ -29,10 +29,7 @@ public class RagController {
     /** 知识库文档列表 */
     @GetMapping
     @RequiresPerm("rag:document:list")
-    public ApiResponse<PageResult<KbDocumentVo>> list(
-            @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+    public ApiResponse<PageResult<KbDocumentVo>> list(@RequestParam(required = false) Long page, @RequestParam(required = false) Long size) {
         return ApiResponse.ok(ragService.list(page, size));
     }
 
@@ -58,8 +55,7 @@ public class RagController {
             @PathVariable Long docId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+            @RequestParam(required = false) Long size) {
         return ApiResponse.ok(ragService.chunks(docId, keyword, page, size));
     }
 }

@@ -18,6 +18,4 @@ public record OperLogVo(
         Integer status,
         String errorMsg,
         LocalDateTime operTime,
-        Long costTime
-) {
-}
+        Long costTime) {}

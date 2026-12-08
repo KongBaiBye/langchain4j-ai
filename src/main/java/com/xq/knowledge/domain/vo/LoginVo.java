@@ -13,6 +13,4 @@ public record LoginVo(
         /**
          * 显示名称
          */
-        String nickName
-) {
-}
+        String nickName) {}

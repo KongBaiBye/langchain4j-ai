@@ -38,6 +38,4 @@ public record RoleSaveBo(
         /**
          * 菜单主键
          */
-        List<Long> menuIds
-) {
-}
+        List<Long> menuIds) {}

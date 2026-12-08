@@ -9,12 +9,7 @@ import java.util.function.Function;
  * 统一分页结果。
  * page/size/total 用 int：全局 Long→字符串序列化会让前端 el-pagination 当成缺省直接不渲染。
  */
-public record PageResult<T>(
-        List<T> records,
-        int total,
-        int page,
-        int size
-) {
+public record PageResult<T>(List<T> records, int total, int page, int size) {
 
     /** 从 MyBatis-Plus 分页结果转换 */
     public static <E, T> PageResult<T> of(Page<E> page, Function<E, T> mapper) {

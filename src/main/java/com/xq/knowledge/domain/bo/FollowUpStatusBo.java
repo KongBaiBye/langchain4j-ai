@@ -10,6 +10,4 @@ public record FollowUpStatusBo(
          */
         @NotBlank(message = "请选择状态")
         @Pattern(regexp = "[01]", message = "状态无效")
-        String status
-) {
-}
+        String status) {}

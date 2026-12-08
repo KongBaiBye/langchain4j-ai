@@ -11,6 +11,4 @@ public record LoginLogVo(
         String deviceType,
         String status,
         String msg,
-        LocalDateTime loginTime
-) {
-}
+        LocalDateTime loginTime) {}

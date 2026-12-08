@@ -9,6 +9,4 @@ public record DictTypeVo(
         String dictType,
         String status,
         String remark,
-        LocalDateTime createTime
-) {
-}
+        LocalDateTime createTime) {}

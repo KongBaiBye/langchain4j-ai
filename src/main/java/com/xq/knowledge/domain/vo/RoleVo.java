@@ -31,6 +31,4 @@ public record RoleVo(
         /**
          * 菜单主键
          */
-        List<Long> menuIds
-) {
-}
+        List<Long> menuIds) {}

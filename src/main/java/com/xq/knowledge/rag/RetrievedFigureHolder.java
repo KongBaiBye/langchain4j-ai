@@ -56,6 +56,7 @@ public class RetrievedFigureHolder {
         currentKey.remove();
     }
 
+    /** 优先用本线程绑定的请求键，否则退回会话编号 */
     private String storageKey(String memoryId) {
         String bound = currentKey.get();
         if (bound != null && !bound.isBlank()) {
@@ -67,6 +68,7 @@ public class RetrievedFigureHolder {
         return memoryId;
     }
 
+    /** 拼出 memoryId:requestId 形式的缓存键 */
     private static String key(String memoryId, String requestId) {
         return memoryId + ":" + requestId;
     }

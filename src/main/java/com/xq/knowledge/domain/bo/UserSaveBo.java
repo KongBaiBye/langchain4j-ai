@@ -37,6 +37,4 @@ public record UserSaveBo(
         /**
          * 角色主键
          */
-        List<Long> roleIds
-) {
-}
+        List<Long> roleIds) {}

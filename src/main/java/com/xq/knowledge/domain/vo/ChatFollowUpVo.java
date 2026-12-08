@@ -31,6 +31,4 @@ public record ChatFollowUpVo(
         /**
          * 登记时间
          */
-        LocalDateTime createTime
-) {
-}
+        LocalDateTime createTime) {}

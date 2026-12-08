@@ -10,9 +10,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class RetrievedSourceHolder {
 
+    /** 按缓存键保存的来源列表 */
     private final ConcurrentHashMap<String, List<CitationSource>> sources = new ConcurrentHashMap<>();
+    /** 当前线程正在处理的缓存键（memoryId:requestId） */
     private final ThreadLocal<String> currentKey = new ThreadLocal<>();
 
+    /** 开始一轮提问，绑定本线程的缓存键 */
     public void open(String memoryId, String requestId) {
         if (memoryId == null || memoryId.isBlank() || requestId == null || requestId.isBlank()) {
             return;
@@ -20,6 +23,7 @@ public class RetrievedSourceHolder {
         currentKey.set(key(memoryId, requestId));
     }
 
+    /** 记下本轮检索到的来源；多次调用会按 snippet 去重合并 */
     public void remember(String memoryId, List<CitationSource> citations) {
         String storageKey = storageKey(memoryId);
         if (storageKey == null || citations == null || citations.isEmpty()) {
@@ -40,6 +44,7 @@ public class RetrievedSourceHolder {
         return rows == null ? List.of() : rows;
     }
 
+    /** 结束本轮，清掉缓存键与 ThreadLocal */
     public void close(String memoryId, String requestId) {
         if (memoryId != null && !memoryId.isBlank() && requestId != null && !requestId.isBlank()) {
             sources.remove(key(memoryId, requestId));
@@ -47,6 +52,7 @@ public class RetrievedSourceHolder {
         currentKey.remove();
     }
 
+    /** 优先用本线程绑定的请求键，否则退回会话编号 */
     private String storageKey(String memoryId) {
         String bound = currentKey.get();
         if (bound != null && !bound.isBlank()) {
@@ -58,6 +64,7 @@ public class RetrievedSourceHolder {
         return memoryId;
     }
 
+    /** 拼出 memoryId:requestId 形式的缓存键 */
     private static String key(String memoryId, String requestId) {
         return memoryId + ":" + requestId;
     }
@@ -74,6 +81,7 @@ public class RetrievedSourceHolder {
         return List.copyOf(merged);
     }
 
+    /** 摘要为空或已存在时跳过 */
     private static void addIfNew(List<CitationSource> rows, CitationSource row) {
         if (row == null || row.snippet() == null || row.snippet().isBlank()) {
             return;

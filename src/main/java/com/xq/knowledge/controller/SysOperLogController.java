@@ -23,6 +23,7 @@ public class SysOperLogController {
 
     private final OperLogService operLogService;
 
+    /** 分页查询操作日志 */
     @GetMapping
     @RequiresPerm("monitor:oper:list")
     public ApiResponse<PageResult<OperLogVo>> list(
@@ -31,11 +32,11 @@ public class SysOperLogController {
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String operName,
             @RequestParam(required = false) Integer businessType,
-            @RequestParam(required = false) Integer status
-    ) {
+            @RequestParam(required = false) Integer status) {
         return ApiResponse.ok(operLogService.list(page, size, title, operName, businessType, status));
     }
 
+    /** 清空操作日志；beforeDays 为空清全部，否则清 N 天前 */
     @DeleteMapping
     @RequiresPerm("monitor:oper:remove")
     public ApiResponse<Void> clear(@RequestParam(required = false) Integer beforeDays) {
@@ -43,6 +44,7 @@ public class SysOperLogController {
         return ApiResponse.ok(null);
     }
 
+    /** 导出操作日志 CSV */
     @GetMapping("/export")
     @RequiresPerm("monitor:oper:export")
     public void export(HttpServletResponse response) throws Exception {

@@ -18,6 +18,7 @@ public class LogAsyncWriter {
     private final SysLogininforMapper logininforMapper;
     private final SysOperLogMapper operLogMapper;
 
+    /** 异步写入登录日志 */
     @Async
     public void saveLogin(SysLogininfor row) {
         try {
@@ -27,6 +28,7 @@ public class LogAsyncWriter {
         }
     }
 
+    /** 异步写入操作日志 */
     @Async
     public void saveOper(SysOperLog row) {
         try {

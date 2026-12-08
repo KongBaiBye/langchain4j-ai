@@ -23,6 +23,7 @@ public class SysLoginLogController {
 
     private final LoginLogService loginLogService;
 
+    /** 分页查询登录日志 */
     @GetMapping
     @RequiresPerm("monitor:login:list")
     public ApiResponse<PageResult<LoginLogVo>> list(
@@ -31,11 +32,11 @@ public class SysLoginLogController {
             @RequestParam(required = false) String userName,
             @RequestParam(required = false) String nickName,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String deviceType
-    ) {
+            @RequestParam(required = false) String deviceType) {
         return ApiResponse.ok(loginLogService.list(page, size, userName, nickName, status, deviceType));
     }
 
+    /** 清空登录日志；beforeDays 为空清全部，否则清 N 天前 */
     @DeleteMapping
     @RequiresPerm("monitor:login:remove")
     public ApiResponse<Void> clear(@RequestParam(required = false) Integer beforeDays) {
@@ -43,6 +44,7 @@ public class SysLoginLogController {
         return ApiResponse.ok(null);
     }
 
+    /** 导出登录日志 CSV */
     @GetMapping("/export")
     @RequiresPerm("monitor:login:export")
     public void export(HttpServletResponse response) throws Exception {

@@ -27,10 +27,7 @@ public class ChatFollowUpController {
     /** 待人工解答列表 */
     @GetMapping
     @RequiresPerm("chat:followUp:list")
-    public ApiResponse<PageResult<ChatFollowUpVo>> list(
-            @RequestParam(required = false) Long page,
-            @RequestParam(required = false) Long size
-    ) {
+    public ApiResponse<PageResult<ChatFollowUpVo>> list(@RequestParam(required = false) Long page, @RequestParam(required = false) Long size) {
         return ApiResponse.ok(chatFollowUpService.list(page, size));
     }
 

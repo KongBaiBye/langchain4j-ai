@@ -9,6 +9,4 @@ public record RoleOptionVo(
         /**
          * 角色名称
          */
-        String roleName
-) {
-}
+        String roleName) {}
