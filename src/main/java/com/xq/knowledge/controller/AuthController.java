@@ -1,13 +1,11 @@
 package com.xq.knowledge.controller;
 
-import com.xq.knowledge.utils.AuthHeader;
 import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.domain.bo.LoginBo;
 import com.xq.knowledge.domain.vo.LoginVo;
 import com.xq.knowledge.domain.vo.MenuVo;
 import com.xq.knowledge.domain.vo.ProfileVo;
 import com.xq.knowledge.service.AuthService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,8 +31,8 @@ public class AuthController {
 
     /** 退出登录 */
     @PostMapping("/logout")
-    public ApiResponse<Void> logout(HttpServletRequest request) {
-        authService.logout(AuthHeader.token(request));
+    public ApiResponse<Void> logout() {
+        authService.logout();
         return ApiResponse.ok(null);
     }
 

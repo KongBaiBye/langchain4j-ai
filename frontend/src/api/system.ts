@@ -11,8 +11,12 @@ import type {
   DictTypePayload,
   KbChunkPage,
   KbDocument,
+  LoginLogItem,
+  LoginLogQuery,
   MenuNode,
   MenuPayload,
+  OperLogItem,
+  OperLogQuery,
   OssConfig,
   OssItem,
   PageResult,
@@ -279,4 +283,38 @@ export function updateConfig(configId: string, payload: ConfigPayload) {
 
 export function deleteConfig(configId: string) {
   return request<void>(`/api/system/configs/${configId}`, { method: 'DELETE' })
+}
+
+export function listLoginLogs(page = 1, size = 10, query: LoginLogQuery = {}) {
+  const extra: Record<string, string> = {}
+  if (query.userName) {
+    extra.userName = query.userName
+  }
+  if (query.nickName) {
+    extra.nickName = query.nickName
+  }
+  if (query.status) {
+    extra.status = query.status
+  }
+  if (query.deviceType) {
+    extra.deviceType = query.deviceType
+  }
+  return requestPage<LoginLogItem>(`/api/system/login-logs${pageQuery(page, size, extra)}`)
+}
+
+export function listOperLogs(page = 1, size = 10, query: OperLogQuery = {}) {
+  const extra: Record<string, string> = {}
+  if (query.title) {
+    extra.title = query.title
+  }
+  if (query.operName) {
+    extra.operName = query.operName
+  }
+  if (query.businessType != null) {
+    extra.businessType = String(query.businessType)
+  }
+  if (query.status != null) {
+    extra.status = String(query.status)
+  }
+  return requestPage<OperLogItem>(`/api/system/oper-logs${pageQuery(page, size, extra)}`)
 }

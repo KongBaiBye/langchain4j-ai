@@ -14,11 +14,8 @@ public interface AuthService {
     /** 校验账号密码并签发登录令牌 */
     LoginVo login(LoginBo request);
 
-    /** 使登录令牌失效 */
-    void logout(String token);
-
-    /** 根据令牌取出用户主键，失效或不存在时返回空 */
-    Long userIdOf(String token);
+    /** 使当前登录令牌失效 */
+    void logout();
 
     /** 装载登录用户及其角色、权限 */
     LoginUser loadUser(Long userId);

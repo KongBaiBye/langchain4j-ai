@@ -1,5 +1,6 @@
 package com.xq.knowledge.common;
 
+import cn.dev33.satoken.exception.NotLoginException;
 import com.xq.knowledge.auth.ForbiddenException;
 import com.xq.knowledge.auth.UnauthorizedException;
 import lombok.extern.slf4j.Slf4j;
@@ -22,9 +23,9 @@ public class GlobalExceptionHandler {
     }
 
     /** 未登录 */
-    @ExceptionHandler(UnauthorizedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleUnauthorized(UnauthorizedException exception) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.fail(exception.getMessage()));
+    @ExceptionHandler({UnauthorizedException.class, NotLoginException.class})
+    public ResponseEntity<ApiResponse<Void>> handleUnauthorized(Exception exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.fail("请先登录"));
     }
 
     /** 没有权限 */

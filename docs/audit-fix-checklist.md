@@ -31,7 +31,7 @@
 ## 2. 控制台概览接口补权限
 
 - **状态：** 已改
-- **已落地：** 菜单 `console:overview`；`ConsoleController` 加 `@RequiresPerm`；管理员 `*:*:*` 可访问。已有库执行 auth-schema 里的 `update sys_menu ...`。
+- **已落地：** 菜单 `console:overview`；`ConsoleController` 加 `@RequiresPerm`；管理员 `*:*:*` 可访问。建表见 `db/schema.sql`。
 - **你的决定：** 改。控制台只有管理员可以看。
 
 ---

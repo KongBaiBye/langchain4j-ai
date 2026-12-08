@@ -39,6 +39,49 @@ export interface LoginResult {
   nickName: string
 }
 
+export interface LoginLogItem {
+  infoId: string
+  userName: string
+  nickName: string
+  ipaddr: string
+  deviceType: string
+  status: string
+  msg: string
+  loginTime: string
+}
+
+export interface LoginLogQuery {
+  userName?: string
+  nickName?: string
+  status?: string
+  deviceType?: string
+}
+
+export interface OperLogItem {
+  operId: string
+  title: string
+  operPerms: string
+  businessType: number
+  method: string
+  requestMethod: string
+  operUrl: string
+  operIp: string
+  operName: string
+  operParam: string
+  jsonResult: string
+  status: number
+  errorMsg: string
+  operTime: string
+  costTime: number
+}
+
+export interface OperLogQuery {
+  title?: string
+  operName?: string
+  businessType?: number
+  status?: number
+}
+
 export interface UserItem {
   userId: string
   userName: string

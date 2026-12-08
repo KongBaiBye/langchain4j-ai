@@ -19,6 +19,20 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
 
+# Sa-Token：登录态存 Redis，请求头 Authorization: Bearer <token>
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: 43200
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-read-header: true
+  is-read-cookie: false
+  is-read-body: false
+  is-log: false
+
 # 游客限流默认值（参数设置表优先；表里有 guest.limit.* 时用表里的）
 knowledge:
   guest-limit:

@@ -1,6 +1,6 @@
 # AI 知识库
 
-Spring Boot + LangChain4j 后端，Vue 3 前端放在 `frontend/`。对话使用 `@AiService` 流式返回，会话记忆存在本机 Redis `16379`。MySQL 库 `langchain4j-ai` 使用 MyBatis-Plus。建表顺序：`auth-schema.sql` → `chat-schema.sql` → `rag-schema.sql` → `system-config-schema.sql`（字典与参数）。
+Spring Boot + LangChain4j 后端，Vue 3 前端放在 `frontend/`。对话使用 `@AiService` 流式返回，会话记忆存在本机 Redis `16379`。MySQL 库 `langchain4j-ai` 使用 MyBatis-Plus。先执行 `db/schema.sql` 建表，再执行 `db/init.sql` 初始化管理员、菜单、角色与配置（默认账号 `admin` / `admin123`）。
 
 ## 环境
 
