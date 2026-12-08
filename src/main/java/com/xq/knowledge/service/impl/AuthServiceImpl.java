@@ -11,6 +11,7 @@ import com.xq.knowledge.domain.vo.MenuVo;
 import com.xq.knowledge.domain.vo.ProfileVo;
 import com.xq.knowledge.mapper.SysUserMapper;
 import com.xq.knowledge.service.AuthService;
+import com.xq.knowledge.service.LoginLockService;
 import com.xq.knowledge.service.LoginLogService;
 import com.xq.knowledge.service.MenuService;
 import lombok.RequiredArgsConstructor;
@@ -30,14 +31,17 @@ public class AuthServiceImpl implements AuthService {
     private final JdbcTemplate jdbc;
     private final MenuService menuService;
     private final LoginLogService loginLogService;
+    private final LoginLockService loginLockService;
 
     /** 校验账号密码并用 Sa-Token 签发登录令牌 */
     @Override
     public LoginVo login(LoginBo request) {
         String userName = request.userName() == null ? "" : request.userName().trim();
+        loginLockService.assertNotLocked(userName);
         SysUser user = userMapper.selectByUserName(userName);
         if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
             String nick = user == null || user.getNickName() == null ? "" : user.getNickName();
+            loginLockService.onFailure(userName);
             loginLogService.record(userName, nick, false, "账号或密码错误");
             throw new IllegalArgumentException("账号或密码错误");
         }
@@ -45,6 +49,7 @@ public class AuthServiceImpl implements AuthService {
             loginLogService.record(userName, user.getNickName(), false, "账号已停用");
             throw new IllegalArgumentException("账号已停用");
         }
+        loginLockService.onSuccess(userName);
         StpUtil.login(user.getUserId());
         loginLogService.record(user.getUserName(), user.getNickName(), true, "登录成功");
         return new LoginVo(StpUtil.getTokenValue(), user.getUserName(), user.getNickName());

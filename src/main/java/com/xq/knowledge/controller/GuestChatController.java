@@ -10,6 +10,7 @@ import com.xq.knowledge.service.ChatFigureService;
 import com.xq.knowledge.service.ChatSessionService;
 import com.xq.knowledge.service.GuestRateLimiter;
 import com.xq.knowledge.service.console.ConsoleQuestionStats;
+import dev.langchain4j.guardrail.InputGuardrailException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,9 +45,13 @@ public class GuestChatController {
         }
         guestRateLimiter.checkChat(ClientIp.of(httpRequest));
         questionStats.incrementGuest();
-        return chatFigureService.attach(
-                request.memoryId(),
-                streamAssistant.chat(request.memoryId(), request.message()));
+        Flux<String> tokens;
+        try {
+            tokens = streamAssistant.chat(request.memoryId(), request.message());
+        } catch (InputGuardrailException e) {
+            tokens = Flux.just("我无法回答");
+        }
+        return chatFigureService.attach(request.memoryId(), tokens);
     }
 
     /** 读取这个浏览器临时会话里的对话 */

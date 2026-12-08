@@ -76,6 +76,10 @@ export function deleteUser(userId: string) {
   return request<void>(`/api/system/users/${userId}`, { method: 'DELETE' })
 }
 
+export function kickUser(userId: string) {
+  return request<void>(`/api/system/users/${userId}/kick`, { method: 'POST' })
+}
+
 export function listRoles(page = 1, size = 10) {
   return requestPage<RoleItem>(`/api/system/roles${pageQuery(page, size)}`)
 }
@@ -302,6 +306,15 @@ export function listLoginLogs(page = 1, size = 10, query: LoginLogQuery = {}) {
   return requestPage<LoginLogItem>(`/api/system/login-logs${pageQuery(page, size, extra)}`)
 }
 
+export function clearLoginLogs(beforeDays?: number) {
+  const query = beforeDays == null ? '' : `?beforeDays=${beforeDays}`
+  return request<void>(`/api/system/login-logs${query}`, { method: 'DELETE' })
+}
+
+export function exportLoginLogs() {
+  return downloadFile('/api/system/login-logs/export', 'login-logs.csv')
+}
+
 export function listOperLogs(page = 1, size = 10, query: OperLogQuery = {}) {
   const extra: Record<string, string> = {}
   if (query.title) {
@@ -317,4 +330,34 @@ export function listOperLogs(page = 1, size = 10, query: OperLogQuery = {}) {
     extra.status = String(query.status)
   }
   return requestPage<OperLogItem>(`/api/system/oper-logs${pageQuery(page, size, extra)}`)
+}
+
+export function clearOperLogs(beforeDays?: number) {
+  const query = beforeDays == null ? '' : `?beforeDays=${beforeDays}`
+  return request<void>(`/api/system/oper-logs${query}`, { method: 'DELETE' })
+}
+
+export function exportOperLogs() {
+  return downloadFile('/api/system/oper-logs/export', 'oper-logs.csv')
+}
+
+async function downloadFile(path: string, filename: string) {
+  const headers = new Headers()
+  if (token.value) {
+    headers.set('Authorization', `Bearer ${token.value}`)
+  }
+  const response = await fetch(path, { headers })
+  if (response.status === 401) {
+    expireLogin(await failureMessage(response, '请先登录'))
+  }
+  if (!response.ok) {
+    throw new Error(await failureMessage(response, '导出失败'))
+  }
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
 }

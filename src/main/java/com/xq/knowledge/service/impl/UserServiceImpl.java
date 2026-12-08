@@ -7,7 +7,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xq.knowledge.auth.AuthContext;
 import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.common.Pages;
+import com.xq.knowledge.utils.Passwords;
 import com.xq.knowledge.utils.Text;
+import cn.dev33.satoken.stp.StpUtil;
 import com.xq.knowledge.domain.bo.UserSaveBo;
 import com.xq.knowledge.domain.SysRole;
 import com.xq.knowledge.domain.SysUser;
@@ -159,6 +161,17 @@ public class UserServiceImpl implements UserService {
         }
         jdbc.update("delete from sys_user_role where user_id = ?", userId);
         userMapper.deleteById(userId);
+        StpUtil.logout(userId);
+    }
+
+    /** 强制下线：踢掉该账号全部登录态 */
+    @Override
+    public void kick(Long userId) {
+        required(userId);
+        if (AuthContext.get().userId().equals(userId)) {
+            throw new IllegalArgumentException("不能踢出当前登录用户");
+        }
+        StpUtil.logout(userId);
     }
 
     /** 覆盖用户的角色关系 */
@@ -202,10 +215,7 @@ public class UserServiceImpl implements UserService {
         return value;
     }
 
-    /** 校验密码至少 6 位 */
     private void assertPassword(String password) {
-        if (password.length() < 6) {
-            throw new IllegalArgumentException("密码至少 6 位");
-        }
+        Passwords.assertStrong(password);
     }
 }

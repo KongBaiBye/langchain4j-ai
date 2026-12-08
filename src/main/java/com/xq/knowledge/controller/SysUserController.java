@@ -78,4 +78,12 @@ public class SysUserController {
         userService.delete(userId);
         return ApiResponse.ok(null);
     }
+
+    /** 强制下线 */
+    @PostMapping("/{userId}/kick")
+    @RequiresPerm("system:user:kick")
+    public ApiResponse<Void> kick(@PathVariable Long userId) {
+        userService.kick(userId);
+        return ApiResponse.ok(null);
+    }
 }

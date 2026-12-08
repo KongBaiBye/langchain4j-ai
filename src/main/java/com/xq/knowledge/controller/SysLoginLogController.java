@@ -5,11 +5,15 @@ import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.vo.LoginLogVo;
 import com.xq.knowledge.service.LoginLogService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.nio.charset.StandardCharsets;
 
 /** 登录日志接口 */
 @RestController
@@ -30,5 +34,21 @@ public class SysLoginLogController {
             @RequestParam(required = false) String deviceType
     ) {
         return ApiResponse.ok(loginLogService.list(page, size, userName, nickName, status, deviceType));
+    }
+
+    @DeleteMapping
+    @RequiresPerm("monitor:login:remove")
+    public ApiResponse<Void> clear(@RequestParam(required = false) Integer beforeDays) {
+        loginLogService.clear(beforeDays);
+        return ApiResponse.ok(null);
+    }
+
+    @GetMapping("/export")
+    @RequiresPerm("monitor:login:export")
+    public void export(HttpServletResponse response) throws Exception {
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=login-logs.csv");
+        loginLogService.export(response.getWriter());
     }
 }

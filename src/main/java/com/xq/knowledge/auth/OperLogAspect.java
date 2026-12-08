@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xq.knowledge.domain.SysMenu;
 import com.xq.knowledge.domain.SysOperLog;
 import com.xq.knowledge.mapper.SysMenuMapper;
-import com.xq.knowledge.mapper.SysOperLogMapper;
+import com.xq.knowledge.service.LogAsyncWriter;
 import com.xq.knowledge.utils.ClientIp;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -41,7 +41,7 @@ public class OperLogAspect {
     private static final int TEXT_LIMIT = 2000;
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    private final SysOperLogMapper operLogMapper;
+    private final LogAsyncWriter logAsyncWriter;
     private final SysMenuMapper menuMapper;
     private final Map<String, String> titleCache = new ConcurrentHashMap<>();
 
@@ -99,7 +99,7 @@ public class OperLogAspect {
             row.setErrorMsg(error == null ? "" : truncate(error.getMessage(), TEXT_LIMIT));
             row.setOperTime(LocalDateTime.now());
             row.setCostTime(System.currentTimeMillis() - start);
-            operLogMapper.insert(row);
+            logAsyncWriter.saveOper(row);
         } catch (Exception exception) {
             log.warn("写入操作日志失败: {}", exception.getMessage());
         }

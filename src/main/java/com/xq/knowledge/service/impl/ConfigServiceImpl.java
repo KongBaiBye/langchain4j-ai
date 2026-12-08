@@ -117,6 +117,19 @@ public class ConfigServiceImpl implements ConfigService {
         }
     }
 
+    @Override
+    public double doubleValue(String configKey, double defaultValue) {
+        String raw = value(configKey);
+        if (raw == null || raw.isBlank()) {
+            return defaultValue;
+        }
+        try {
+            return Double.parseDouble(raw.trim());
+        } catch (NumberFormatException exception) {
+            return defaultValue;
+        }
+    }
+
     private void reload() {
         cache.clear();
         for (SysConfig row : configMapper.selectList(null)) {

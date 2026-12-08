@@ -27,4 +27,7 @@ public interface UserService {
 
     /** 删除用户及其角色关系 */
     void delete(Long userId);
+
+    /** 强制下线 */
+    void kick(Long userId);
 }

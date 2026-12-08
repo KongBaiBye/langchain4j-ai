@@ -1,5 +1,7 @@
 package com.xq.knowledge.service.impl;
 
+import com.xq.knowledge.config.RagConfig;
+import com.xq.knowledge.service.ConfigService;
 import com.xq.knowledge.service.OssService;
 import com.xq.knowledge.service.RagService;
 
@@ -61,10 +63,6 @@ public class RagServiceImpl implements RagService {
     /** 允许入库的文件后缀 */
     private static final Set<String> SUFFIXES = Set.of(
             ".txt", ".md", ".markdown", ".pdf", ".doc", ".docx", ".ppt", ".pptx", ".html", ".htm");
-    /** 切片最大字符数 */
-    private static final int CHUNK_SIZE = 300;
-    /** 相邻切片重叠字符数 */
-    private static final int CHUNK_OVERLAP = 50;
     /** Tika 抽 PPT/DOC 时留下的嵌入图文件名，不参与向量化 */
     private static final Pattern MEDIA_FILE_NAME = Pattern.compile(
             "(?i)^(?:image|picture|media|img|pic|slide|对象|图片)\\d*\\.(?:png|jpe?g|gif|bmp|emf|wmf|svg|tiff?|bin)$");
@@ -77,10 +75,10 @@ public class RagServiceImpl implements RagService {
     private final KbChunkImageMapper chunkImageMapper;
     private final SysOssMapper ossMapper;
     private final OssService ossService;
+    private final ConfigService configService;
     private final ObjectProvider<EmbeddingModel> embeddingModels;
     private final ObjectProvider<EmbeddingStore<TextSegment>> embeddingStores;
     private final ApacheTikaDocumentParser parser = new ApacheTikaDocumentParser();
-    private final DocumentSplitter splitter = DocumentSplitters.recursive(CHUNK_SIZE, CHUNK_OVERLAP);
 
     /** 分页查询知识库文档 */
     public PageResult<KbDocumentVo> list(Long page, Long size) {
@@ -488,8 +486,12 @@ public class RagServiceImpl implements RagService {
         }
     }
 
-    /** 按固定长度切出非空切片，并丢掉纯图片名片段 */
+    /** 按参数设置切出非空切片，并丢掉纯图片名片段 */
     private List<String> split(Document document) {
+        int chunkSize = Math.max(50, configService.intValue(RagConfig.KEY_CHUNK_SIZE, 300));
+        int overlap = Math.max(0, Math.min(chunkSize - 1,
+                configService.intValue(RagConfig.KEY_CHUNK_OVERLAP, 50)));
+        DocumentSplitter splitter = DocumentSplitters.recursive(chunkSize, overlap);
         List<String> texts = splitter.split(document).stream()
                 .map(TextSegment::text)
                 .map(this::stripMediaFileNames)

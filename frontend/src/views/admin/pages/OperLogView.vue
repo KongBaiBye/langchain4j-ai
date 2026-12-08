@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
-import { listOperLogs } from '../../../api/system'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { clearOperLogs, exportOperLogs, listOperLogs } from '../../../api/system'
 import type { OperLogItem } from '../../../api/types'
+import { hasPerm } from '../../../auth/session'
 import { errorText, formatDateTime } from '../../../lib/text'
 
 const rows = ref<OperLogItem[]>([])
@@ -84,6 +85,30 @@ function changeSize(value: number) {
   void load()
 }
 
+async function clearAll() {
+  try {
+    await ElMessageBox.confirm('确定清空全部操作日志？', '提示', { type: 'warning' })
+  } catch {
+    return
+  }
+  try {
+    await clearOperLogs()
+    ElMessage.success('已清空')
+    page.value = 1
+    await load()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '清空失败'))
+  }
+}
+
+async function exportCsv() {
+  try {
+    await exportOperLogs()
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '导出失败'))
+  }
+}
+
 onMounted(() => {
   void load()
 })
@@ -93,7 +118,11 @@ onMounted(() => {
   <el-card shadow="never">
     <div class="page-bar">
       <h1>操作日志</h1>
-      <el-button :loading="loading" @click="load">刷新</el-button>
+      <div>
+        <el-button v-if="hasPerm('monitor:oper:export')" @click="exportCsv">导出</el-button>
+        <el-button v-if="hasPerm('monitor:oper:remove')" type="danger" plain @click="clearAll">清空</el-button>
+        <el-button :loading="loading" @click="load">刷新</el-button>
+      </div>
     </div>
 
     <el-form class="query-bar" :inline="true" @submit.prevent="search">

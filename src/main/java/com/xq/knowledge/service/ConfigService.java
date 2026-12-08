@@ -20,4 +20,7 @@ public interface ConfigService {
 
     /** 按键读取整数，解析失败或没有时用默认值 */
     int intValue(String configKey, int defaultValue);
+
+    /** 按键读取浮点数，解析失败或没有时用默认值 */
+    double doubleValue(String configKey, double defaultValue);
 }

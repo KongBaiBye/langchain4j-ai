@@ -5,11 +5,15 @@ import com.xq.knowledge.common.ApiResponse;
 import com.xq.knowledge.common.PageResult;
 import com.xq.knowledge.domain.vo.OperLogVo;
 import com.xq.knowledge.service.OperLogService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.nio.charset.StandardCharsets;
 
 /** 操作日志接口 */
 @RestController
@@ -30,5 +34,21 @@ public class SysOperLogController {
             @RequestParam(required = false) Integer status
     ) {
         return ApiResponse.ok(operLogService.list(page, size, title, operName, businessType, status));
+    }
+
+    @DeleteMapping
+    @RequiresPerm("monitor:oper:remove")
+    public ApiResponse<Void> clear(@RequestParam(required = false) Integer beforeDays) {
+        operLogService.clear(beforeDays);
+        return ApiResponse.ok(null);
+    }
+
+    @GetMapping("/export")
+    @RequiresPerm("monitor:oper:export")
+    public void export(HttpServletResponse response) throws Exception {
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=oper-logs.csv");
+        operLogService.export(response.getWriter());
     }
 }

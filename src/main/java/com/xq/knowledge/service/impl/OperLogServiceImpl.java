@@ -12,6 +12,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.io.Writer;
+import java.time.LocalDateTime;
+import java.util.List;
+
 /** 操作日志查询 */
 @Service
 @RequiredArgsConstructor
@@ -35,7 +39,48 @@ public class OperLogServiceImpl implements OperLogService {
                         .eq(businessType != null, SysOperLog::getBusinessType, businessType)
                         .eq(status != null, SysOperLog::getStatus, status)
                         .orderByDesc(SysOperLog::getOperId));
-        return PageResult.of(result, row -> new OperLogVo(
+        return PageResult.of(result, this::toVo);
+    }
+
+    @Override
+    public void clear(Integer beforeDays) {
+        if (beforeDays == null) {
+            operLogMapper.delete(Wrappers.lambdaQuery());
+            return;
+        }
+        if (beforeDays < 0) {
+            throw new IllegalArgumentException("天数不能为负");
+        }
+        operLogMapper.delete(Wrappers.<SysOperLog>lambdaQuery()
+                .lt(SysOperLog::getOperTime, LocalDateTime.now().minusDays(beforeDays)));
+    }
+
+    @Override
+    public void export(Writer writer) throws Exception {
+        writer.write('\ufeff');
+        writer.write("模块,权限,操作人,方法,URL,IP,状态,耗时ms,时间,参数,返回\n");
+        List<SysOperLog> rows = operLogMapper.selectList(
+                Wrappers.<SysOperLog>lambdaQuery().orderByDesc(SysOperLog::getOperId).last("limit 10000"));
+        for (SysOperLog row : rows) {
+            writer.write(csv(
+                    row.getTitle(),
+                    row.getOperPerms(),
+                    row.getOperName(),
+                    row.getRequestMethod(),
+                    row.getOperUrl(),
+                    row.getOperIp(),
+                    row.getStatus() != null && row.getStatus() == 0 ? "成功" : "失败",
+                    row.getCostTime() == null ? "" : String.valueOf(row.getCostTime()),
+                    row.getOperTime() == null ? "" : row.getOperTime().toString(),
+                    row.getOperParam(),
+                    row.getJsonResult()));
+            writer.write('\n');
+        }
+        writer.flush();
+    }
+
+    private OperLogVo toVo(SysOperLog row) {
+        return new OperLogVo(
                 row.getOperId(),
                 row.getTitle(),
                 row.getOperPerms(),
@@ -50,6 +95,22 @@ public class OperLogServiceImpl implements OperLogService {
                 row.getStatus(),
                 row.getErrorMsg(),
                 row.getOperTime(),
-                row.getCostTime()));
+                row.getCostTime());
+    }
+
+    private static String csv(String... values) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            String value = values[i] == null ? "" : values[i];
+            if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
+                sb.append('"').append(value.replace("\"", "\"\"")).append('"');
+            } else {
+                sb.append(value);
+            }
+        }
+        return sb.toString();
     }
 }

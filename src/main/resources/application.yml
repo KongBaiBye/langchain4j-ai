@@ -5,9 +5,9 @@ spring:
   application:
     name: langchain4j-ai
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/langchain4j-ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: root
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/langchain4j-ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     redis:
@@ -32,6 +32,15 @@ sa-token:
   is-read-cookie: false
   is-read-body: false
   is-log: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
 
 # 游客限流默认值（参数设置表优先；表里有 guest.limit.* 时用表里的）
 knowledge:

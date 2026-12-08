@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { createUser, deleteUser, listRoleOptions, listUsers, resetPassword, updateUser } from '../../../api/system'
+import { createUser, deleteUser, kickUser, listRoleOptions, listUsers, resetPassword, updateUser } from '../../../api/system'
 import type { RoleOption, UserItem } from '../../../api/types'
 import { hasPerm } from '../../../auth/session'
 import { errorText, statusName } from '../../../lib/text'
@@ -113,6 +113,20 @@ async function remove(user: UserItem) {
   }
 }
 
+async function kick(user: UserItem) {
+  try {
+    await ElMessageBox.confirm(`强制下线用户 ${user.userName}？`, '提示', { type: 'warning' })
+  } catch {
+    return
+  }
+  try {
+    await kickUser(user.userId)
+    ElMessage.success('已下线')
+  } catch (exception) {
+    ElMessage.error(errorText(exception, '下线失败'))
+  }
+}
+
 onMounted(() => {
   void reload()
 })
@@ -135,9 +149,10 @@ onMounted(() => {
           <el-tag :type="row.status === '0' ? 'success' : 'info'">{{ statusName(row.status) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" width="220">
         <template #default="{ row }">
           <el-button v-if="hasPerm('system:user:edit')" link type="primary" @click="edit(row)">修改</el-button>
+          <el-button v-if="hasPerm('system:user:kick')" link type="warning" @click="kick(row)">下线</el-button>
           <el-button v-if="hasPerm('system:user:remove')" link type="danger" @click="remove(row)">删除</el-button>
         </template>
       </el-table-column>
