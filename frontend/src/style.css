@@ -779,32 +779,44 @@ textarea {
 .markdown-body h2,
 .markdown-body h3,
 .markdown-body h4 {
-  margin: 1em 0 0.45em;
-  color: #1f2937;
-  font-weight: 650;
+  margin: 1.15em 0 0.55em;
+  color: #111827;
+  font-weight: 700;
   line-height: 1.35;
+  letter-spacing: 0.01em;
 }
 
 .markdown-body h1 {
-  font-size: 1.28em;
+  font-size: 1.45em;
 }
 
 .markdown-body h2 {
-  font-size: 1.16em;
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid #e8ebf2;
+  font-size: 1.28em;
 }
 
 .markdown-body h3,
 .markdown-body h4 {
-  font-size: 1.05em;
+  font-size: 1.12em;
 }
 
 .markdown-body ul,
 .markdown-body ol {
-  padding-left: 1.35em;
+  padding-left: 1.5em;
+}
+
+.markdown-body li {
+  margin: 0.35em 0;
 }
 
 .markdown-body li + li {
-  margin-top: 0.2em;
+  margin-top: 0.35em;
+}
+
+.markdown-body li > ul,
+.markdown-body li > ol {
+  margin-top: 0.35em;
 }
 
 .markdown-body code {

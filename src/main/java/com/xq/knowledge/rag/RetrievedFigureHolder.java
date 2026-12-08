@@ -40,7 +40,11 @@ public class RetrievedFigureHolder {
         if (memoryId == null || memoryId.isBlank() || requestId == null || requestId.isBlank()) {
             return "";
         }
+        // 工具可能在别的线程执行，remember 会落到 memoryId；优先取本轮键
         List<String> markdown = figures.remove(key(memoryId, requestId));
+        if (markdown == null) {
+            markdown = figures.remove(memoryId);
+        }
         return FigureMarkdown.unusedBlock(markdown, answer);
     }
 
