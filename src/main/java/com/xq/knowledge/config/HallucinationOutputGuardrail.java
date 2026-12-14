@@ -19,6 +19,9 @@ public class HallucinationOutputGuardrail implements OutputGuardrail {
     public HallucinationOutputGuardrail(DecisionModel decisionModel) {
         this.delegate = DecisionModelOutputGuardrail.builder()
                 .decisionModel(decisionModel)
+                // nimble 上下文约 8k；检索 tool 结果很长时会超限，截短后再判定
+                .maxMessages(6)
+                .maxMessageLength(3000)
                 .check(
                         "hallucination",
                         "Does the last assistant message invent facts that are not supported by the tool results "
