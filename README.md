@@ -54,8 +54,6 @@ src/main/resources/db/schema.sql   # 建表
 src/main/resources/db/init.sql     # 管理员、菜单、角色、默认配置
 ```
 
-已有旧库、缺优化项菜单/配置时，再执行 `src/main/resources/db/patch-opt.sql`。
-
 ### 2. 配置后端
 
 编辑 `src/main/resources/application.yml`，或用环境变量覆盖：

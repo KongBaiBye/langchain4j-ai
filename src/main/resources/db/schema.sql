@@ -175,9 +175,14 @@ create table if not exists chat_token_usage (
     output_tokens int not null comment '输出 token',
     cache_hit_tokens int not null default 0 comment '缓存命中 token',
     total_tokens int not null comment '本次合计 token',
+    model_name varchar(128) null comment '模型名称',
+    stream char(1) not null default '0' comment '是否流式 0否 1是',
+    first_token_ms bigint null comment '首字耗时毫秒',
+    duration_ms bigint null comment '总耗时毫秒',
     create_time datetime not null comment '记录时间',
-    primary key (usage_id)
-) engine=innodb comment='提问 token 用量';
+    primary key (usage_id),
+    key idx_token_usage_time (create_time)
+) engine=innodb comment='模型使用 / token 用量';
 
 create table if not exists chat_follow_up (
     follow_up_id bigint not null comment '登记主键',

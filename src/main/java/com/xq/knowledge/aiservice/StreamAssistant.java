@@ -18,7 +18,8 @@ import reactor.core.publisher.Flux;
 @AiService(
         wiringMode = AiServiceWiringMode.EXPLICIT,
         chatModel = "openAiChatModel",
-        streamingChatModel = "openAiStreamingChatModel",
+        // 带首字计时的包装 Bean，见 StreamingTimingConfig
+        streamingChatModel = "timingStreamingChatModel",
         chatMemoryProvider = "chatMemoryProvider",
         tools = { "knowledgeSearchTools", "humanFollowUpTools" },
         toolArgumentsErrorHandler = "toolArgumentsErrorHandler",

@@ -25,6 +25,14 @@ public class ChatTokenUsage {
     private Integer cacheHitTokens;
     /** 本次合计 token */
     private Integer totalTokens;
+    /** 模型名称 */
+    private String modelName;
+    /** 是否流式：0 否，1 是 */
+    private String stream;
+    /** 首字耗时（毫秒）；非流式时与总耗时相同 */
+    private Long firstTokenMs;
+    /** 总耗时（毫秒） */
+    private Long durationMs;
     /** 记录时间 */
     private LocalDateTime createTime;
 }

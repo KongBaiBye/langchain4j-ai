@@ -1,27 +1,34 @@
 package com.xq.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.xq.knowledge.common.PageResult;
+import com.xq.knowledge.common.Pages;
 import com.xq.knowledge.domain.ChatTokenUsage;
+import com.xq.knowledge.domain.vo.ModelUsageLogVo;
 import com.xq.knowledge.mapper.ChatTokenUsageMapper;
 import com.xq.knowledge.service.ChatTokenUsageService;
 import dev.langchain4j.model.openai.OpenAiTokenUsage;
 import dev.langchain4j.model.output.TokenUsage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** 聊天 token 用量的记录与汇总。 */
+/** 聊天 token 用量与模型使用日志。 */
 @Service
 @RequiredArgsConstructor
 public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
 
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
     private final ChatTokenUsageMapper usageMapper;
 
-    /** 记下模型这次返回的用量 */
     @Override
-    public void record(TokenUsage usage) {
+    public void record(TokenUsage usage, String modelName, boolean stream, Long firstTokenMs, Long durationMs) {
         int input = count(usage == null ? null : usage.inputTokenCount());
         int output = count(usage == null ? null : usage.outputTokenCount());
         int cacheHit = cacheHit(usage, input);
@@ -34,11 +41,14 @@ public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
         row.setOutputTokens(output);
         row.setCacheHitTokens(cacheHit);
         row.setTotalTokens(Math.max(total, input + output));
+        row.setModelName(StringUtils.hasText(modelName) ? modelName.trim() : null);
+        row.setStream(stream ? "1" : "0");
+        row.setFirstTokenMs(firstTokenMs);
+        row.setDurationMs(durationMs);
         row.setCreateTime(LocalDateTime.now());
         usageMapper.insert(row);
     }
 
-    /** 全部已记录提问的 token 合计 */
     @Override
     public long total() {
         List<Object> rows = usageMapper.selectObjs(Wrappers.<ChatTokenUsage>query().select("ifnull(sum(total_tokens), 0)"));
@@ -48,7 +58,34 @@ public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
         return ((Number) rows.get(0)).longValue();
     }
 
-    /** 缓存命中是输入的一部分，不超过本次输入 */
+    @Override
+    public PageResult<ModelUsageLogVo> list(Long page, Long size, String modelName, Boolean stream) {
+        Page<ChatTokenUsage> result = usageMapper.selectPage(
+                Pages.of(page, size),
+                Wrappers.<ChatTokenUsage>lambdaQuery()
+                        .like(StringUtils.hasText(modelName), ChatTokenUsage::getModelName, modelName == null ? null : modelName.trim())
+                        .eq(stream != null, ChatTokenUsage::getStream, stream == null ? null : (stream ? "1" : "0"))
+                        .orderByDesc(ChatTokenUsage::getCreateTime));
+        return PageResult.of(result, this::toVo);
+    }
+
+    private ModelUsageLogVo toVo(ChatTokenUsage row) {
+        Double tokensPerSecond = null;
+        if (row.getDurationMs() != null && row.getDurationMs() > 0 && row.getOutputTokens() != null) {
+            tokensPerSecond = row.getOutputTokens() * 1000.0 / row.getDurationMs();
+        }
+        return new ModelUsageLogVo(
+                String.valueOf(row.getUsageId()),
+                row.getCreateTime() == null ? null : TIME.format(row.getCreateTime()),
+                row.getModelName(),
+                "1".equals(row.getStream()),
+                row.getInputTokens(),
+                row.getOutputTokens(),
+                row.getFirstTokenMs(),
+                row.getDurationMs(),
+                tokensPerSecond);
+    }
+
     private static int cacheHit(TokenUsage usage, int input) {
         if (!(usage instanceof OpenAiTokenUsage openAi) || openAi.inputTokensDetails() == null) {
             return 0;
@@ -56,7 +93,6 @@ public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
         return Math.min(count(openAi.inputTokensDetails().cachedTokens()), input);
     }
 
-    /** 空或负数按 0 计 */
     private static int count(Integer value) {
         return value == null || value < 0 ? 0 : value;
     }

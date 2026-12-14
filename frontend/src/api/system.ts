@@ -15,6 +15,8 @@ import type {
   LoginLogQuery,
   MenuNode,
   MenuPayload,
+  ModelUsageLogItem,
+  ModelUsageLogQuery,
   OperLogItem,
   OperLogQuery,
   OssConfig,
@@ -339,6 +341,17 @@ export function clearOperLogs(beforeDays?: number) {
 
 export function exportOperLogs() {
   return downloadFile('/api/system/oper-logs/export', 'oper-logs.csv')
+}
+
+export function listModelUsageLogs(page = 1, size = 10, query: ModelUsageLogQuery = {}) {
+  const extra: Record<string, string> = {}
+  if (query.modelName) {
+    extra.modelName = query.modelName
+  }
+  if (query.stream != null) {
+    extra.stream = String(query.stream)
+  }
+  return requestPage<ModelUsageLogItem>(`/api/system/model-usage-logs${pageQuery(page, size, extra)}`)
 }
 
 async function downloadFile(path: string, filename: string) {

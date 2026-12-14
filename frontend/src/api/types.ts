@@ -82,6 +82,23 @@ export interface OperLogQuery {
   status?: number
 }
 
+export interface ModelUsageLogItem {
+  usageId: string
+  createTime: string
+  modelName: string | null
+  stream: boolean
+  inputTokens: number
+  outputTokens: number
+  firstTokenMs: number | null
+  durationMs: number | null
+  tokensPerSecond: number | null
+}
+
+export interface ModelUsageLogQuery {
+  modelName?: string
+  stream?: boolean
+}
+
 export interface UserItem {
   userId: string
   userName: string

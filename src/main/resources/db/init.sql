@@ -52,7 +52,8 @@ insert ignore into sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (37, '导出登录日志', 34, 2, '', null, 'F', '0', '0', 'monitor:login:export'),
 (35, '操作日志', 2, 8, 'oper-log', 'OperLogView', 'C', '0', '0', 'monitor:oper:list'),
 (38, '清空操作日志', 35, 1, '', null, 'F', '0', '0', 'monitor:oper:remove'),
-(39, '导出操作日志', 35, 2, '', null, 'F', '0', '0', 'monitor:oper:export');
+(39, '导出操作日志', 35, 2, '', null, 'F', '0', '0', 'monitor:oper:export'),
+(41, '模型使用日志', 2, 9, 'model-usage-log', 'ModelUsageLogView', 'C', '0', '0', 'monitor:model:list');
 
 -- 管理员拥有全部菜单
 insert ignore into sys_role_menu (role_id, menu_id) values
@@ -61,7 +62,7 @@ insert ignore into sys_role_menu (role_id, menu_id) values
 (1, 16), (1, 17), (1, 18), (1, 19), (1, 20),
 (1, 21), (1, 22), (1, 23), (1, 24), (1, 25),
 (1, 26), (1, 27), (1, 28), (1, 29), (1, 30), (1, 31), (1, 32), (1, 33),
-(1, 34), (1, 35), (1, 36), (1, 37), (1, 38), (1, 39);
+(1, 34), (1, 35), (1, 36), (1, 37), (1, 38), (1, 39), (1, 41);
 
 -- MinIO 存储配置
 insert ignore into sys_oss_config (oss_config_id, config_key, access_key, secret_key, bucket_name, endpoint, is_https, status)
