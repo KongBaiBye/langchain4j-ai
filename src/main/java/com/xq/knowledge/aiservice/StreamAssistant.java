@@ -1,5 +1,6 @@
 package com.xq.knowledge.aiservice;
 
+import com.xq.knowledge.config.HallucinationOutputGuardrail;
 import com.xq.knowledge.config.NoCompetitorOutputGuardrail;
 import com.xq.knowledge.config.PromptInjectionInputGuardrail;
 import dev.langchain4j.service.MemoryId;
@@ -13,7 +14,7 @@ import reactor.core.publisher.Flux;
 
 /** 流式知识库助手：先判断是否需要查库，再按需调用检索与人工跟进工具。 */
 @InputGuardrails({ PromptInjectionInputGuardrail.class })
-@OutputGuardrails(value = { NoCompetitorOutputGuardrail.class }, maxRetries = 2)
+@OutputGuardrails(value = { NoCompetitorOutputGuardrail.class, HallucinationOutputGuardrail.class }, maxRetries = 2)
 @AiService(
         wiringMode = AiServiceWiringMode.EXPLICIT,
         chatModel = "openAiChatModel",

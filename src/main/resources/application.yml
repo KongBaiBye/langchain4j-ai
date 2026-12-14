@@ -43,12 +43,16 @@ management:
       show-details: never
 
 # 游客限流默认值（参数设置表优先；表里有 guest.limit.* 时用表里的）
+# decision-model：本地 Ollama 决策模型，输出护栏查幻觉（当前测试 tev1:0.8b）
 knowledge:
   guest-limit:
     chat-per-minute: 10
     chat-per-day: 200
     follow-up-per-phone-per-day: 5
     follow-up-per-ip-per-day: 10
+  decision-model:
+    base-url: http://localhost:11434
+    model-name: tev1:0.8b
 
 langchain4j:
   community:

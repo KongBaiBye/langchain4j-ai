@@ -15,4 +15,5 @@ public class NoCompetitorOutputGuardrail implements OutputGuardrail {
         }
         return success();
     }
+
 }
