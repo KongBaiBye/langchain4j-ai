@@ -10,7 +10,7 @@ import { loadProfile, login, logout, profile } from '../auth/session'
 import { token } from '../auth/token'
 import { renderMarkdown } from '../lib/markdown'
 import { groupSources, parseSourcesToken, splitSources, type ChatSource } from '../lib/sources'
-import { errorText, formatShortTime } from '../lib/text'
+import { errorText } from '../lib/text'
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -36,8 +36,19 @@ const sessions = ref<ChatSession[]>([])
 const turns = ref<Turn[]>([])
 const scroller = ref<HTMLElement | null>(null)
 const historyReady = ref(Boolean(token.value))
+const suggestions = ['Java 命名规范是什么', 'JDK 最低版本要求', '如何配置知识库检索', '这条会话会留在哪里']
 let loadSeq = 0
 let loginRedirect = ''
+
+const isEmpty = computed(() => turns.value.length === 0)
+
+function useSuggestion(text: string) {
+  if (!activeId.value || pending.value || !historyReady.value) {
+    return
+  }
+  message.value = text
+  void send()
+}
 
 onMounted(() => {
   if (route.query.login === '1' && !token.value) {
@@ -314,11 +325,11 @@ function onKeydown(event: KeyboardEvent) {
               <div class="session-item" :class="{ active: session.memoryId === activeId }">
                 <button type="button" class="session-open" @click="openSession(session.memoryId)">
                   <svg class="side-icon" viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M3 3.5h10v7H6.2L3 12.8z" />
+                    <path d="M5.5 3h6.2A1.8 1.8 0 0 1 13.5 4.8v3.4A1.8 1.8 0 0 1 11.7 10H11" />
+                    <path d="M2.5 5.8h6.2A1.8 1.8 0 0 1 10.5 7.6v3.4A1.8 1.8 0 0 1 8.7 12.8H5.2L2.5 14.8V7.6A1.8 1.8 0 0 1 4.3 5.8Z" />
                   </svg>
                   <span class="session-copy">
                     <strong>{{ session.title }}</strong>
-                    <span>{{ formatShortTime(session.updateTime) }}</span>
                   </span>
                 </button>
                 <button type="button" class="session-delete" :aria-label="`删除${session.title}`" @click="removeSession(session)">
@@ -374,11 +385,11 @@ function onKeydown(event: KeyboardEvent) {
         </el-form>
       </el-dialog>
     </aside>
-    <section class="chat-stage">
+    <section class="chat-stage" :class="{ empty: isEmpty }">
       <div ref="scroller" class="transcript">
         <div class="transcript-inner">
-          <div v-if="turns.length === 0" class="welcome">
-            <h1>有什么想问的</h1>
+          <div v-if="isEmpty" class="welcome">
+            <h1>有什么我能帮你的吗？</h1>
             <p v-if="token">新建会话后提问，这条会话会留在左侧。</p>
             <p v-else>可以直接提问。这次聊天只留在这个浏览器里，1 小时后会清除。</p>
           </div>
@@ -428,13 +439,25 @@ function onKeydown(event: KeyboardEvent) {
         </div>
       </div>
       <div class="composer-bar">
+        <div v-if="isEmpty" class="suggest-row">
+          <button
+            v-for="item in suggestions"
+            :key="item"
+            type="button"
+            class="suggest-chip"
+            :disabled="!activeId || !historyReady || pending"
+            @click="useSuggestion(item)"
+          >
+            {{ item }}
+          </button>
+        </div>
         <div class="composer">
           <el-input
             v-model="message"
             type="textarea"
             :autosize="{ minRows: 1, maxRows: 4 }"
             resize="none"
-            :placeholder="activeId ? '输入问题，Enter 发送' : '先新建一个会话'"
+            :placeholder="activeId ? '发送消息，Enter 发送' : '先新建一个会话'"
             :disabled="!activeId || !historyReady"
             @keydown="onKeydown"
           />
