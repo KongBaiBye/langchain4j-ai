@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.xq.knowledge.domain.vo.DictDataVo;
 import com.xq.knowledge.service.DictService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -13,37 +13,48 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 应用启动完成后，从字典类型 sensitive_word 拉取启用词，编进 AC（{@link SensitiveWordMatcher}）。
- * 只负责启动时加载；后台改词后若要生效，需另外调用 matcher.rebuild。
+ * 启动后从字典加载词表并编进对应 AC：
+ * sensitive_word → 输入护栏；competitor_word → 输出竞品护栏。
+ * 后台改词后若要即时生效，需再调对应 matcher.rebuild。
  */
 @Component
-@RequiredArgsConstructor
 public class SensitiveWordLoader implements ApplicationRunner {
 
     private final DictService dictService;
-    private final SensitiveWordMatcher matcher;
+    private final SensitiveWordMatcher sensitiveWordMatcher;
+    private final SensitiveWordMatcher competitorWordMatcher;
+
+    public SensitiveWordLoader(
+            DictService dictService,
+            SensitiveWordMatcher sensitiveWordMatcher,
+            @Qualifier("competitorWordMatcher") SensitiveWordMatcher competitorWordMatcher) {
+        this.dictService = dictService;
+        this.sensitiveWordMatcher = sensitiveWordMatcher;
+        this.competitorWordMatcher = competitorWordMatcher;
+    }
 
     @Override
     public void run(ApplicationArguments args) {
-        try {
-            // PageResult / DictDataVo 都是 record：用 records()、dictValue()、status()，不要 getXxx
-            var page = dictService.listData("sensitive_word", 1L, 10000L);
-            List<DictDataVo> dictList = page.records();
+        load("sensitive_word", sensitiveWordMatcher);
+        load("competitor_word", competitorWordMatcher);
+    }
 
+    private void load(String dictType, SensitiveWordMatcher matcher) {
+        try {
+            var page = dictService.listData(dictType, 1L, 10000L);
+            List<DictDataVo> dictList = page.records();
             if (CollectionUtils.isEmpty(dictList)) {
                 matcher.rebuild(Collections.emptyList());
                 return;
             }
-            // status = "0" 表示启用；dictValue 才是真正用来匹配的词
-            List<String> sensitiveWords = dictList.stream()
+            List<String> words = dictList.stream()
                     .filter(item -> "0".equals(item.status()))
                     .map(DictDataVo::dictValue)
                     .filter(StringUtils::isNotBlank)
                     .distinct()
                     .toList();
-            matcher.rebuild(sensitiveWords);
+            matcher.rebuild(words);
         } catch (Exception e) {
-            // 启动加载失败时先空词库，避免拖垮整个应用启动
             matcher.rebuild(Collections.emptyList());
         }
     }

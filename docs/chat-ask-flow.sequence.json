@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "用户提问到回答输出",
+    "subtitle": "登录会话主路径：护栏 → 按需 RAG → 流式 SSE → 使用日志",
+    "output": "docs/chat-ask-flow.html",
+    "viewBox": [920, 840],
+    "animation": "none",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "ingress",
+        "label": "提问与护栏",
+        "focus": ["user", "web", "api", "ai", "guard"],
+        "note": "前端 SSE 进 ChatController，输入护栏拦敏感词与注入。"
+      },
+      {
+        "id": "rag",
+        "label": "按需检索",
+        "focus": ["ai", "llm", "rag"],
+        "note": "模型自行决定是否调用 searchKnowledge；寒暄则跳过此段。"
+      },
+      {
+        "id": "stream-out",
+        "label": "流式输出与记账",
+        "focus": ["ai", "guard", "api", "web", "user", "mysql"],
+        "note": "输出护栏通过后 SSE 推送；Listener 异步记 token/首字/耗时。"
+      }
+    ]
+  },
+  "participants": [
+    { "id": "user", "type": "external", "label": "用户", "sublabel": "浏览器" },
+    { "id": "web", "type": "frontend", "label": "Vue 前端", "sublabel": "聊天页" },
+    { "id": "api", "type": "backend", "label": "Chat API", "sublabel": "POST /api/chat" },
+    { "id": "ai", "type": "backend", "label": "AiService", "sublabel": "StreamAssistant" },
+    { "id": "guard", "type": "security", "label": "护栏", "sublabel": "输入 / 输出" },
+    { "id": "llm", "type": "external", "label": "Chat 模型", "sublabel": "流式 API" },
+    { "id": "rag", "type": "database", "label": "知识库", "sublabel": "向量检索" },
+    { "id": "mysql", "type": "database", "label": "MySQL", "sublabel": "使用日志" }
+  ],
+  "segments": [
+    { "from": 160, "to": 295, "label": "接入" },
+    { "from": 315, "to": 555, "label": "生成与按需 RAG" },
+    { "from": 575, "to": 790, "label": "输出与记账" }
+  ],
+  "messages": [
+    { "id": "ask", "from": "user", "to": "web", "y": 185, "label": "输入问题", "variant": "default" },
+    { "id": "sse-post", "from": "web", "to": "api", "y": 225, "label": "POST /api/chat (SSE)", "variant": "emphasis" },
+    { "id": "touch-chat", "from": "api", "to": "ai", "y": 265, "label": "touch 会话 + chat()", "variant": "default" },
+    { "id": "input-guard", "from": "ai", "to": "guard", "y": 305, "label": "输入护栏（敏感词）", "variant": "security" },
+    { "id": "input-ok", "from": "guard", "to": "ai", "y": 340, "label": "通过", "variant": "return" },
+    { "id": "stream-req", "from": "ai", "to": "llm", "y": 380, "label": "流式生成（含记忆）", "variant": "emphasis" },
+    { "id": "tool-call", "from": "llm", "to": "ai", "y": 420, "label": "tool: searchKnowledge", "variant": "default" },
+    { "id": "retrieve", "from": "ai", "to": "rag", "y": 460, "label": "向量检索", "variant": "emphasis" },
+    { "id": "snippets", "from": "rag", "to": "ai", "y": 500, "label": "资料片段 + 来源", "variant": "return" },
+    { "id": "continue", "from": "ai", "to": "llm", "y": 535, "label": "带资料续写", "variant": "default" },
+    { "id": "tokens-done", "from": "llm", "to": "ai", "y": 590, "label": "token 流结束", "variant": "return" },
+    { "id": "output-guard", "from": "ai", "to": "guard", "y": 625, "label": "输出护栏（幻觉等）", "variant": "security" },
+    { "id": "output-ok", "from": "guard", "to": "ai", "y": 655, "label": "通过（可重试≤2）", "variant": "return" },
+    { "id": "sse-out", "from": "api", "to": "web", "y": 690, "label": "SSE 正文 + 图片/来源", "variant": "return" },
+    { "id": "usage-log", "from": "ai", "to": "mysql", "y": 725, "label": "写 token / 首字 / 耗时", "variant": "dashed" },
+    { "id": "render", "from": "web", "to": "user", "y": 750, "label": "Markdown 渲染", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "web", "from": 215, "to": 755, "type": "frontend" },
+    { "participant": "api", "from": 225, "to": 700, "type": "backend" },
+    { "participant": "ai", "from": 260, "to": 735, "type": "backend" },
+    { "participant": "guard", "from": 300, "to": 660, "type": "security" },
+    { "participant": "llm", "from": 375, "to": 595, "type": "external" },
+    { "participant": "rag", "from": 455, "to": 508, "type": "database" },
+    { "participant": "mysql", "from": 720, "to": 740, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "主路径",
+      "items": [
+        "ChatController 开 SSE，StreamAssistant 驱动整轮对话",
+        "需要内部资料时模型才调 searchKnowledge",
+        "流结束后 ChatFigureService 补未引用图与来源标记"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "护栏",
+      "items": [
+        "输入失败直接返回「我无法回答」",
+        "输出含竞品词与幻觉决策（本地 tev1），最多重试 2 次"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "旁路记账",
+      "items": [
+        "ChatTokenUsageListener 在模型 onResponse 写库",
+        "流式首字由 FirstTokenTracking 包装模型打点"
+      ]
+    }
+  ]
+}

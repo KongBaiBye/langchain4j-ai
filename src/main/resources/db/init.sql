@@ -69,12 +69,15 @@ insert ignore into sys_oss_config (oss_config_id, config_key, access_key, secret
 values (1, 'minio', 'Rf7ZW78xFRO37iznXrrR', 'N2IJVi9ZCHLBcWwAGXgB5dhS0TOc0txt0L3rgo8D', 'langchain4j-ai', '127.0.0.1:9000', 'N', 'Y');
 
 -- 字典
-insert ignore into sys_dict_type (dict_id, dict_name, dict_type, status, remark, create_time)
-values (1, '系统状态', 'sys_normal_disable', '0', '通用启用停用', now());
+insert ignore into sys_dict_type (dict_id, dict_name, dict_type, status, remark, create_time) values
+(1, '系统状态', 'sys_normal_disable', '0', '通用启用停用', now()),
+(2, '输入敏感词', 'sensitive_word', '0', '输入护栏过滤', now()),
+(3, '竞品敏感词', 'competitor_word', '0', '输出护栏过滤竞品名称', now());
 
 insert ignore into sys_dict_data (dict_code, dict_sort, dict_label, dict_value, dict_type, status, remark, create_time) values
 (1, 1, '正常', '0', 'sys_normal_disable', '0', null, now()),
-(2, 2, '停用', '1', 'sys_normal_disable', '0', null, now());
+(2, 2, '停用', '1', 'sys_normal_disable', '0', null, now()),
+(3, 1, '竞品Y', '竞品Y', 'competitor_word', '0', '示例竞品词，可在字典管理增删', now());
 
 -- 参数配置（游客限流、登录锁定、RAG 等）
 insert ignore into sys_config (config_id, config_name, config_key, config_value, config_type, remark, create_time) values
