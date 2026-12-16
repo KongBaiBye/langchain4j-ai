@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
-/** 输入敏感词与输出竞品词各一份 AC 匹配器。 */
+/** 输入敏感词与输出敏感词各一份 AC 匹配器。 */
 @Configuration
 public class SensitiveWordConfig {
 
@@ -15,9 +15,9 @@ public class SensitiveWordConfig {
         return new SensitiveWordMatcher();
     }
 
-    /** 输出竞品护栏：字典 competitor_word */
+    /** 输出敏感词护栏：字典 output_sensitive_word */
     @Bean
-    public SensitiveWordMatcher competitorWordMatcher() {
+    public SensitiveWordMatcher outputSensitiveWordMatcher() {
         return new SensitiveWordMatcher();
     }
 }

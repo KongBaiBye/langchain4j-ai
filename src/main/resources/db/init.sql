@@ -72,19 +72,19 @@ values (1, 'minio', 'Rf7ZW78xFRO37iznXrrR', 'N2IJVi9ZCHLBcWwAGXgB5dhS0TOc0txt0L3
 insert ignore into sys_dict_type (dict_id, dict_name, dict_type, status, remark, create_time) values
 (1, '系统状态', 'sys_normal_disable', '0', '通用启用停用', now()),
 (2, '输入敏感词', 'sensitive_word', '0', '输入护栏过滤', now()),
-(3, '输出敏感词', 'competitor_word', '0', '输出护栏过滤回答中的敏感词', now());
+(3, '输出敏感词', 'output_sensitive_word', '0', '输出护栏过滤回答中的敏感词', now());
 
 insert ignore into sys_dict_data (dict_code, dict_sort, dict_label, dict_value, dict_type, status, remark, create_time) values
 (1, 1, '正常', '0', 'sys_normal_disable', '0', null, now()),
 (2, 2, '停用', '1', 'sys_normal_disable', '0', null, now()),
-(3, 1, '傻逼', '傻逼', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now()),
-(4, 2, '他妈的', '他妈的', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now()),
-(5, 3, '操你妈', '操你妈', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now()),
-(6, 4, '白痴', '白痴', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now()),
-(7, 5, '滚蛋', '滚蛋', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now()),
-(8, 6, '垃圾产品', '垃圾产品', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now()),
-(9, 7, '赌博', '赌博', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now()),
-(10, 8, '色情', '色情', 'competitor_word', '0', '示例输出敏感词，可在字典管理增删', now());
+(3, 1, '傻逼', '傻逼', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now()),
+(4, 2, '他妈的', '他妈的', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now()),
+(5, 3, '操你妈', '操你妈', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now()),
+(6, 4, '白痴', '白痴', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now()),
+(7, 5, '滚蛋', '滚蛋', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now()),
+(8, 6, '垃圾产品', '垃圾产品', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now()),
+(9, 7, '赌博', '赌博', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now()),
+(10, 8, '色情', '色情', 'output_sensitive_word', '0', '示例输出敏感词，可在字典管理增删', now());
 
 -- 参数配置（游客限流、登录锁定、RAG 等）
 insert ignore into sys_config (config_id, config_name, config_key, config_value, config_type, config_sort, remark, create_time) values

@@ -6,21 +6,21 @@ import dev.langchain4j.guardrail.OutputGuardrailResult;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
-/** 输出护栏：用字典 competitor_word 扫回答敏感词，命中则 reprompt。 */
+/** 输出护栏：用字典 output_sensitive_word 扫回答敏感词，命中则 reprompt。 */
 @Component
-public class NoCompetitorOutputGuardrail implements OutputGuardrail {
+public class OutputSensitiveWordGuardrail implements OutputGuardrail {
 
-    private final SensitiveWordMatcher competitorWordMatcher;
+    private final SensitiveWordMatcher outputSensitiveWordMatcher;
 
-    public NoCompetitorOutputGuardrail(
-            @Qualifier("competitorWordMatcher") SensitiveWordMatcher competitorWordMatcher) {
-        this.competitorWordMatcher = competitorWordMatcher;
+    public OutputSensitiveWordGuardrail(
+            @Qualifier("outputSensitiveWordMatcher") SensitiveWordMatcher outputSensitiveWordMatcher) {
+        this.outputSensitiveWordMatcher = outputSensitiveWordMatcher;
     }
 
     @Override
     public OutputGuardrailResult validate(AiMessage responseFromLLM) {
         String text = responseFromLLM.text();
-        if (text != null && competitorWordMatcher.contains(text)) {
+        if (text != null && outputSensitiveWordMatcher.contains(text)) {
             // 失败后用新提示让模型重答（可配 maxRetries）
             return reprompt("回答包含敏感词", "请去掉敏感或不当表述后重新回答。");
         }

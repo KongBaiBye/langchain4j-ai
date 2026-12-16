@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 启动后从字典加载词表并编进对应 AC：
- * sensitive_word → 输入护栏；competitor_word → 输出竞品护栏。
+ * sensitive_word → 输入护栏；output_sensitive_word → 输出敏感词护栏。
  * 后台改词后若要即时生效，需再调对应 matcher.rebuild。
  */
 @Component
@@ -22,21 +22,21 @@ public class SensitiveWordLoader implements ApplicationRunner {
 
     private final DictService dictService;
     private final SensitiveWordMatcher sensitiveWordMatcher;
-    private final SensitiveWordMatcher competitorWordMatcher;
+    private final SensitiveWordMatcher outputSensitiveWordMatcher;
 
     public SensitiveWordLoader(
             DictService dictService,
             SensitiveWordMatcher sensitiveWordMatcher,
-            @Qualifier("competitorWordMatcher") SensitiveWordMatcher competitorWordMatcher) {
+            @Qualifier("outputSensitiveWordMatcher") SensitiveWordMatcher outputSensitiveWordMatcher) {
         this.dictService = dictService;
         this.sensitiveWordMatcher = sensitiveWordMatcher;
-        this.competitorWordMatcher = competitorWordMatcher;
+        this.outputSensitiveWordMatcher = outputSensitiveWordMatcher;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         load("sensitive_word", sensitiveWordMatcher);
-        load("competitor_word", competitorWordMatcher);
+        load("output_sensitive_word", outputSensitiveWordMatcher);
     }
 
     private void load(String dictType, SensitiveWordMatcher matcher) {

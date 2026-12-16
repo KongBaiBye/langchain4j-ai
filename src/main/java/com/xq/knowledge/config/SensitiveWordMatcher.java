@@ -8,7 +8,7 @@ import java.util.List;
  * 敏感词匹配器。内部用 toolgood-words 的 {@link StringSearch}（Aho-Corasick / AC 自动机）：
  * 词库编成 Trie + 失败指针后，一次扫描文本即可匹配全部词，不必对每个词做 contains。
  * 词库变更时调用 {@link #rebuild}；请求路径只调用 {@link #contains}。
- * 由 {@link SensitiveWordConfig} 注册多份 Bean（输入 / 竞品等），词来源不由本类查库。
+ * 由 {@link SensitiveWordConfig} 注册多份 Bean（输入 / 输出），词来源不由本类查库。
  */
 public class SensitiveWordMatcher {
 
