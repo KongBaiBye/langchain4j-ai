@@ -89,6 +89,8 @@ export interface ModelUsageLogItem {
   stream: boolean
   inputTokens: number
   outputTokens: number
+  /** 输入 token 中命中缓存的部分 */
+  cacheHitTokens: number
   firstTokenMs: number | null
   durationMs: number | null
   tokensPerSecond: number | null

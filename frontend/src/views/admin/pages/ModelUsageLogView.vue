@@ -117,7 +117,11 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="Token" width="140">
-        <template #default="{ row }">{{ row.inputTokens }} / {{ row.outputTokens }}</template>
+        <template #default="{ row }">
+          <div>{{ row.inputTokens }} / {{ row.outputTokens }}</div>
+          <!-- 缓存命中占输入的比例，没有命中时显示 0 -->
+          <div class="sub">缓存 {{ row.cacheHitTokens }}<template v-if="row.inputTokens > 0"> ({{ ((row.cacheHitTokens / row.inputTokens) * 100).toFixed(0) }}%)</template></div>
+        </template>
       </el-table-column>
       <el-table-column label="耗时" width="160">
         <template #default="{ row }">

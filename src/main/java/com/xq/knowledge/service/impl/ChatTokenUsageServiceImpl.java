@@ -81,6 +81,7 @@ public class ChatTokenUsageServiceImpl implements ChatTokenUsageService {
                 "1".equals(row.getStream()),
                 row.getInputTokens(),
                 row.getOutputTokens(),
+                row.getCacheHitTokens(),
                 row.getFirstTokenMs(),
                 row.getDurationMs(),
                 tokensPerSecond);
