@@ -143,6 +143,7 @@ create table if not exists sys_config (
     config_key varchar(100) not null comment '参数键名',
     config_value varchar(500) not null comment '参数键值',
     config_type char(1) not null default 'N' comment '是否系统内置：Y是 N否',
+    config_sort int not null default 0 comment '显示顺序',
     remark varchar(500) default null comment '备注',
     create_time datetime default null comment '创建时间',
     update_time datetime default null comment '更新时间',
@@ -220,7 +221,8 @@ create table if not exists kb_chunk (
     embedding mediumtext null comment '向量，JSON数组',
     create_time datetime default null comment '创建时间',
     primary key (chunk_id),
-    key idx_kb_chunk_doc (doc_id, chunk_index)
+    key idx_kb_chunk_doc (doc_id, chunk_index),
+    fulltext key ft_kb_chunk_content (content) with parser ngram
 ) engine=innodb comment='知识库切片';
 
 create table if not exists kb_document_image (

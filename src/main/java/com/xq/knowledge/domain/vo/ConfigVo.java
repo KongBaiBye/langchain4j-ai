@@ -9,5 +9,6 @@ public record ConfigVo(
         String configKey,
         String configValue,
         String configType,
+        Integer configSort,
         String remark,
         LocalDateTime createTime) {}

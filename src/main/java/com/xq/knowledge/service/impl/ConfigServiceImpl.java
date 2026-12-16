@@ -36,7 +36,9 @@ public class ConfigServiceImpl implements ConfigService {
     public PageResult<ConfigVo> list(Long page, Long size) {
         Page<SysConfig> result = configMapper.selectPage(
                 Pages.of(page, size),
-                Wrappers.<SysConfig>lambdaQuery().orderByAsc(SysConfig::getConfigId));
+                Wrappers.<SysConfig>lambdaQuery()
+                        .orderByAsc(SysConfig::getConfigSort)
+                        .orderByAsc(SysConfig::getConfigId));
         return PageResult.of(result, this::toVo);
     }
 
@@ -50,6 +52,7 @@ public class ConfigServiceImpl implements ConfigService {
         row.setConfigKey(key);
         row.setConfigValue(request.configValue().trim());
         row.setConfigType("N");
+        row.setConfigSort(request.configSort());
         row.setRemark(Text.blankToEmpty(request.remark()));
         row.setCreateTime(LocalDateTime.now());
         configMapper.insert(row);
@@ -66,6 +69,7 @@ public class ConfigServiceImpl implements ConfigService {
         existing.setConfigName(request.configName().trim());
         existing.setConfigKey(key);
         existing.setConfigValue(request.configValue().trim());
+        existing.setConfigSort(request.configSort());
         existing.setRemark(Text.blankToEmpty(request.remark()));
         existing.setUpdateTime(LocalDateTime.now());
         configMapper.updateById(existing);
@@ -171,6 +175,7 @@ public class ConfigServiceImpl implements ConfigService {
                 row.getConfigKey(),
                 row.getConfigValue(),
                 row.getConfigType(),
+                row.getConfigSort(),
                 row.getRemark(),
                 row.getCreateTime());
     }

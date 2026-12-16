@@ -21,6 +21,8 @@ public class SysConfig {
     private String configValue;
     /** 是否系统内置：Y 是，N 否 */
     private String configType;
+    /** 显示顺序，越小越靠前 */
+    private Integer configSort;
     private String remark;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;

@@ -80,14 +80,16 @@ insert ignore into sys_dict_data (dict_code, dict_sort, dict_label, dict_value, 
 (3, 1, '竞品Y', '竞品Y', 'competitor_word', '0', '示例竞品词，可在字典管理增删', now());
 
 -- 参数配置（游客限流、登录锁定、RAG 等）
-insert ignore into sys_config (config_id, config_name, config_key, config_value, config_type, remark, create_time) values
-(1, '游客每分钟提问上限', 'guest.limit.chat-per-minute', '10', 'Y', '同一 IP 每分钟最多提问次数', now()),
-(2, '游客每天提问上限', 'guest.limit.chat-per-day', '200', 'Y', '同一 IP 每天最多提问次数', now()),
-(3, '游客跟进手机号每天上限', 'guest.limit.follow-up-per-phone-per-day', '5', 'Y', '同一手机号每天最多登记人工跟进', now()),
-(4, '游客跟进IP每天上限', 'guest.limit.follow-up-per-ip-per-day', '10', 'Y', '同一 IP 每天最多登记人工跟进', now()),
-(5, '登录失败锁定次数', 'login.lock.max-failures', '5', 'Y', '同一账号连续失败达到次数后锁定', now()),
-(6, '登录锁定分钟数', 'login.lock.minutes', '15', 'Y', '登录失败锁定时长（分钟）', now()),
-(7, 'RAG 检索条数', 'rag.max-results', '3', 'Y', '向量检索最多返回几段', now()),
-(8, 'RAG 最低相似度', 'rag.min-score', '0.85', 'Y', '低于该分数的切片丢弃', now()),
-(9, 'RAG 切片长度', 'rag.chunk-size', '300', 'Y', '文档切段最大字符数', now()),
-(10, 'RAG 切片重叠', 'rag.chunk-overlap', '50', 'Y', '相邻切段重叠字符数', now());
+insert ignore into sys_config (config_id, config_name, config_key, config_value, config_type, config_sort, remark, create_time) values
+(1, '游客每分钟提问上限', 'guest.limit.chat-per-minute', '10', 'Y', 1, '同一 IP 每分钟最多提问次数', now()),
+(2, '游客每天提问上限', 'guest.limit.chat-per-day', '200', 'Y', 2, '同一 IP 每天最多提问次数', now()),
+(3, '游客跟进手机号每天上限', 'guest.limit.follow-up-per-phone-per-day', '5', 'Y', 3, '同一手机号每天最多登记人工跟进', now()),
+(4, '游客跟进IP每天上限', 'guest.limit.follow-up-per-ip-per-day', '10', 'Y', 4, '同一 IP 每天最多登记人工跟进', now()),
+(5, '登录失败锁定次数', 'login.lock.max-failures', '5', 'Y', 5, '同一账号连续失败达到次数后锁定', now()),
+(6, '登录锁定分钟数', 'login.lock.minutes', '15', 'Y', 6, '登录失败锁定时长（分钟）', now()),
+(7, 'RAG 向量检索条数', 'rag.max-results', '10', 'Y', 7, '向量检索（Redis）最多返回几段', now()),
+(8, 'RAG 最低相似度', 'rag.min-score', '0.6', 'Y', 8, '低于该分数的切片丢弃', now()),
+(9, 'RAG 切片长度', 'rag.chunk-size', '300', 'Y', 9, '文档切段最大字符数', now()),
+(10, 'RAG 切片重叠', 'rag.chunk-overlap', '50', 'Y', 10, '相邻切段重叠字符数', now()),
+(11, 'RAG 关键词检索条数', 'rag.keyword-results', '10', 'Y', 11, '关键词检索（MySQL 全文索引）最多返回几段', now()),
+(12, 'RAG 重排保留条数', 'rag.rerank-top-n', '3', 'Y', 12, '向量与关键词结果合并重排后，保留前几段给大模型', now());

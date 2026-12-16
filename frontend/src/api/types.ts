@@ -318,6 +318,7 @@ export interface ConfigItem {
   configKey: string
   configValue: string
   configType: string
+  configSort: number
   remark: string
   createTime: string
 }
@@ -326,5 +327,6 @@ export interface ConfigPayload {
   configName: string
   configKey: string
   configValue: string
+  configSort: number
   remark: string
 }

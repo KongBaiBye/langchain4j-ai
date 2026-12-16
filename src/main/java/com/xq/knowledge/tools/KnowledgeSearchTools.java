@@ -7,6 +7,7 @@ import com.xq.knowledge.domain.KbDocument;
 import com.xq.knowledge.mapper.KbChunkMapper;
 import com.xq.knowledge.mapper.KbDocumentMapper;
 import com.xq.knowledge.rag.CitationSource;
+import com.xq.knowledge.rag.RerankClient;
 import com.xq.knowledge.rag.RetrievedFigureHolder;
 import com.xq.knowledge.rag.RetrievedSourceHolder;
 import com.xq.knowledge.service.ConfigService;
@@ -25,17 +26,20 @@ import dev.langchain4j.rag.query.Metadata;
 import dev.langchain4j.rag.query.Query;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /** 供模型按需调用的知识库检索工具。 */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class KnowledgeSearchTools {
@@ -50,8 +54,9 @@ public class KnowledgeSearchTools {
     private final RetrievedSourceHolder sourceHolder;
     private final KbChunkMapper chunkMapper;
     private final KbDocumentMapper documentMapper;
+    private final RerankClient rerankClient;
 
-    /** 向量检索知识库，并把命中片段留给回答末尾的「来源」展示 */
+    /** 向量 + 关键词两路检索，合并后重排，并把命中片段留给回答末尾的「来源」展示 */
     @Tool("""
             查询企业知识库，返回相关资料片段供你参考。
             仅在回答需要内部文档、产品说明、规范或业务知识时调用；寒暄、闲聊、与知识库无关的问题不要调用。
@@ -67,17 +72,24 @@ public class KnowledgeSearchTools {
         if (embeddingModel == null || embeddingStore == null) {
             return "知识库检索暂不可用";
         }
-        int maxResults = Math.max(1, configService.intValue(RagConfig.KEY_MAX_RESULTS, 3));
-        double minScore = configService.doubleValue(RagConfig.KEY_MIN_SCORE, 0.85);
+        int vectorResults = Math.max(1, configService.intValue(RagConfig.KEY_MAX_RESULTS, 10));
+        int keywordResults = Math.max(1, configService.intValue(RagConfig.KEY_KEYWORD_RESULTS, 10));
+        int rerankTopN = Math.max(1, configService.intValue(RagConfig.KEY_RERANK_TOP_N, 3));
+        double minScore = configService.doubleValue(RagConfig.KEY_MIN_SCORE, 0.6);
         ContentRetriever retriever = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
-                .maxResults(maxResults)
+                .maxResults(vectorResults)
                 .minScore(minScore)
                 .build();
-        List<Content> contents = retriever.retrieve(Query.from(
+        List<Content> vectorHits = retriever.retrieve(Query.from(
                 text,
                 Metadata.from(UserMessage.from(text), memoryId, List.of())));
+        List<Content> keywordHits = keywordHits(text, keywordResults);
+        List<Content> merged = merge(vectorHits, keywordHits);
+        log.info("检索候选 query=[{}] 向量{}条 关键词{}条 合并去重后{}条",
+                text, vectorHits.size(), keywordHits.size(), merged.size());
+        List<Content> contents = rerank(text, merged, rerankTopN);
         figureHolder.remember(memoryId, FigureMarkdown.fromContents(contents));
         List<CitationSource> citations = toCitations(contents);
         sourceHolder.remember(memoryId, citations);
@@ -101,6 +113,60 @@ public class KnowledgeSearchTools {
             body.append("资料").append(i + 1).append("（").append(title).append("）：\n").append(segment.trim());
         }
         return body.isEmpty() ? "未检索到相关资料" : body.toString();
+    }
+
+    /** 关键词一路：MySQL 全文索引命中的切片；索引不可用时只记日志，不影响向量一路 */
+    private List<Content> keywordHits(String text, int limit) {
+        try {
+            List<Content> hits = new ArrayList<>();
+            for (KbChunk chunk : chunkMapper.searchByKeyword(text, limit)) {
+                hits.add(Content.from(
+                        TextSegment.from(chunk.getContent()),
+                        Map.of(ContentMetadata.EMBEDDING_ID, chunk.getEmbeddingId())));
+            }
+            return hits;
+        } catch (Exception e) {
+            log.warn("关键词检索失败，仅使用向量结果：{}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    /** 向量与关键词结果合并，按向量编号去重，向量结果在前 */
+    private static List<Content> merge(List<Content> vectorHits, List<Content> keywordHits) {
+        Map<String, Content> merged = new LinkedHashMap<>();
+        for (List<Content> hits : List.of(vectorHits, keywordHits)) {
+            for (Content content : hits) {
+                if (content == null || content.textSegment() == null) {
+                    continue;
+                }
+                String id = embeddingIdOf(content);
+                merged.putIfAbsent(id != null ? id : content.textSegment().text(), content);
+            }
+        }
+        return new ArrayList<>(merged.values());
+    }
+
+    /** 调 rerank 服务重排并取前 maxResults 条；服务不可用时退回合并顺序 */
+    private List<Content> rerank(String query, List<Content> candidates, int maxResults) {
+        if (candidates.size() <= 1) {
+            return candidates;
+        }
+        try {
+            List<String> documents = candidates.stream().map(c -> c.textSegment().text()).toList();
+            List<Content> ranked = new ArrayList<>();
+            StringBuilder trace = new StringBuilder();
+            for (RerankClient.Ranked row : rerankClient.rank(query, documents, maxResults)) {
+                ranked.add(candidates.get(row.index()));
+                trace.append(String.format("%n  第%d名 分数=%.4f（重排前第%d位） %s",
+                        ranked.size(), row.score(), row.index() + 1,
+                        snippetOf(documents.get(row.index()))));
+            }
+            log.info("重排完成 query=[{}] 候选{}条 → 保留{}条：{}", query, candidates.size(), ranked.size(), trace);
+            return ranked;
+        } catch (Exception e) {
+            log.warn("重排失败，按合并顺序取前 {} 条：{}", maxResults, e.getMessage());
+            return candidates.subList(0, Math.min(maxResults, candidates.size()));
+        }
     }
 
     /** 把检索结果转成带来源标题的摘要列表 */

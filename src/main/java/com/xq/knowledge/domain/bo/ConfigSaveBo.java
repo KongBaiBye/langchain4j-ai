@@ -1,6 +1,7 @@
 package com.xq.knowledge.domain.bo;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /** 参数配置保存入参 */
 public record ConfigSaveBo(
@@ -10,4 +11,6 @@ public record ConfigSaveBo(
         String configKey,
         @NotBlank(message = "请填写参数键值")
         String configValue,
+        @NotNull(message = "请填写排序")
+        Integer configSort,
         String remark) {}
