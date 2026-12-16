@@ -11,6 +11,7 @@ public record ConfigSaveBo(
         String configKey,
         @NotBlank(message = "请填写参数键值")
         String configValue,
+        /** 显示顺序，越小越靠前 */
         @NotNull(message = "请填写排序")
         Integer configSort,
         String remark) {}

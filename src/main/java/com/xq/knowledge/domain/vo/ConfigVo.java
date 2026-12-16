@@ -9,6 +9,7 @@ public record ConfigVo(
         String configKey,
         String configValue,
         String configType,
+        /** 显示顺序，越小越靠前 */
         Integer configSort,
         String remark,
         LocalDateTime createTime) {}

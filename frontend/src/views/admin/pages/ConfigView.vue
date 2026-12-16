@@ -124,6 +124,7 @@ onMounted(() => {
     </div>
     <p class="page-hint">游客限流等运行参数在这里改；保存后立即生效。内置参数可改值，不能删。</p>
     <el-table :data="rows" row-key="configId" empty-text="还没有参数" max-height="calc(100vh - 380px)">
+      <!-- 列表按这一列升序排列 -->
       <el-table-column prop="configSort" label="排序" width="80" />
       <el-table-column prop="configName" label="名称" min-width="160" />
       <el-table-column prop="configKey" label="键名" min-width="220" />
@@ -170,6 +171,7 @@ onMounted(() => {
         <el-form-item label="键值">
           <el-input v-model="form.configValue" />
         </el-form-item>
+        <!-- 数字越小越靠前 -->
         <el-form-item label="排序">
           <el-input-number v-model="form.configSort" :min="0" />
         </el-form-item>

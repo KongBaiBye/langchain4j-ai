@@ -36,6 +36,7 @@ public class ConfigServiceImpl implements ConfigService {
     public PageResult<ConfigVo> list(Long page, Long size) {
         Page<SysConfig> result = configMapper.selectPage(
                 Pages.of(page, size),
+                // 先按排序列，排序相同再按主键，保证顺序稳定
                 Wrappers.<SysConfig>lambdaQuery()
                         .orderByAsc(SysConfig::getConfigSort)
                         .orderByAsc(SysConfig::getConfigId));

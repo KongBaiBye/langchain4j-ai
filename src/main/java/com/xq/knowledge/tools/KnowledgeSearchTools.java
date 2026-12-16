@@ -54,9 +54,13 @@ public class KnowledgeSearchTools {
     private final RetrievedSourceHolder sourceHolder;
     private final KbChunkMapper chunkMapper;
     private final KbDocumentMapper documentMapper;
+    /** 本地 rerank 服务客户端 */
     private final RerankClient rerankClient;
 
-    /** 向量 + 关键词两路检索，合并后重排，并把命中片段留给回答末尾的「来源」展示 */
+    /**
+     * 向量 + 关键词两路检索，合并后重排，并把命中片段留给回答末尾的「来源」展示。
+     * 流程：向量(Redis) 与关键词(MySQL 全文索引) 各取一批 → 按向量编号去重合并 → rerank 取前几条。
+     */
     @Tool("""
             查询企业知识库，返回相关资料片段供你参考。
             仅在回答需要内部文档、产品说明、规范或业务知识时调用；寒暄、闲聊、与知识库无关的问题不要调用。
@@ -72,10 +76,12 @@ public class KnowledgeSearchTools {
         if (embeddingModel == null || embeddingStore == null) {
             return "知识库检索暂不可用";
         }
+        // 三个条数互相独立：向量取几条、关键词取几条、重排后留几条；min-score 只过滤向量这一路
         int vectorResults = Math.max(1, configService.intValue(RagConfig.KEY_MAX_RESULTS, 10));
         int keywordResults = Math.max(1, configService.intValue(RagConfig.KEY_KEYWORD_RESULTS, 10));
         int rerankTopN = Math.max(1, configService.intValue(RagConfig.KEY_RERANK_TOP_N, 3));
         double minScore = configService.doubleValue(RagConfig.KEY_MIN_SCORE, 0.6);
+        // 第一路：向量检索
         ContentRetriever retriever = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
@@ -85,10 +91,13 @@ public class KnowledgeSearchTools {
         List<Content> vectorHits = retriever.retrieve(Query.from(
                 text,
                 Metadata.from(UserMessage.from(text), memoryId, List.of())));
+        // 第二路：关键词检索，补足向量不擅长的编号、专有名词
         List<Content> keywordHits = keywordHits(text, keywordResults);
         List<Content> merged = merge(vectorHits, keywordHits);
+        // 打印各路命中数，用来判断关键词一路有没有生效
         log.info("检索候选 query=[{}] 向量{}条 关键词{}条 合并去重后{}条",
                 text, vectorHits.size(), keywordHits.size(), merged.size());
+        // 重排后的结果才是最终交给模型、并用于「来源」和图片的内容
         List<Content> contents = rerank(text, merged, rerankTopN);
         figureHolder.remember(memoryId, FigureMarkdown.fromContents(contents));
         List<CitationSource> citations = toCitations(contents);
@@ -120,6 +129,7 @@ public class KnowledgeSearchTools {
         try {
             List<Content> hits = new ArrayList<>();
             for (KbChunk chunk : chunkMapper.searchByKeyword(text, limit)) {
+                // 带上向量编号，后面才能和向量结果去重、反查来源文件名
                 hits.add(Content.from(
                         TextSegment.from(chunk.getContent()),
                         Map.of(ContentMetadata.EMBEDDING_ID, chunk.getEmbeddingId())));
@@ -139,6 +149,7 @@ public class KnowledgeSearchTools {
                 if (content == null || content.textSegment() == null) {
                     continue;
                 }
+                // 没有向量编号时退回用正文去重；putIfAbsent 保证重复项保留先出现的（向量那条）
                 String id = embeddingIdOf(content);
                 merged.putIfAbsent(id != null ? id : content.textSegment().text(), content);
             }
@@ -148,12 +159,14 @@ public class KnowledgeSearchTools {
 
     /** 调 rerank 服务重排并取前 maxResults 条；服务不可用时退回合并顺序 */
     private List<Content> rerank(String query, List<Content> candidates, int maxResults) {
+        // 0 或 1 条没有重排的必要
         if (candidates.size() <= 1) {
             return candidates;
         }
         try {
             List<String> documents = candidates.stream().map(c -> c.textSegment().text()).toList();
             List<Content> ranked = new ArrayList<>();
+            // trace 只用来拼日志：名次、分数、重排前的位置、片段开头
             StringBuilder trace = new StringBuilder();
             for (RerankClient.Ranked row : rerankClient.rank(query, documents, maxResults)) {
                 ranked.add(candidates.get(row.index()));

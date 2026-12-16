@@ -318,6 +318,7 @@ export interface ConfigItem {
   configKey: string
   configValue: string
   configType: string
+  /** 显示顺序，越小越靠前 */
   configSort: number
   remark: string
   createTime: string
@@ -327,6 +328,7 @@ export interface ConfigPayload {
   configName: string
   configKey: string
   configValue: string
+  /** 显示顺序，越小越靠前 */
   configSort: number
   remark: string
 }

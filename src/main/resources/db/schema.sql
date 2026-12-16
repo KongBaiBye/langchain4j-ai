@@ -222,6 +222,7 @@ create table if not exists kb_chunk (
     create_time datetime default null comment '创建时间',
     primary key (chunk_id),
     key idx_kb_chunk_doc (doc_id, chunk_index),
+    -- 关键词检索用：ngram 分词，中文按 2 个字一组切词；已有旧库需手动 ALTER TABLE 补上
     fulltext key ft_kb_chunk_content (content) with parser ngram
 ) engine=innodb comment='知识库切片';
 

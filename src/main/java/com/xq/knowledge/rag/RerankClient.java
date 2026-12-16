@@ -15,9 +15,12 @@ import org.springframework.web.client.RestClient;
 @Component
 public class RerankClient {
 
+    /** 调 rerank 服务的 HTTP 客户端，已设置超时 */
     private final RestClient restClient;
+    /** rerank 接口地址，取自 knowledge.rerank.url */
     private final String url;
 
+    /** 连接超时 3 秒、读取超时 30 秒；rerank 在 CPU 上较慢，读取时间放宽 */
     public RerankClient(@Value("${knowledge.rerank.url}") String url) {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build());
@@ -29,7 +32,10 @@ public class RerankClient {
     /** 重排结果：documents 下标和相关度分数（原始 logit，可为负） */
     public record Ranked(int index, double score) {}
 
-    /** 按相关度从高到低，最多返回 topN 个 */
+    /**
+     * 按相关度从高到低，最多返回 topN 个。
+     * 请求体是 Jina 风格的 query / documents / top_n；服务不通或返回格式不对时抛异常，由调用方决定怎么降级。
+     */
     public List<Ranked> rank(String query, List<String> documents, int topN) {
         Map<String, Object> response = restClient.post()
                 .uri(url)
@@ -39,6 +45,7 @@ public class RerankClient {
         if (response == null || !(response.get("results") instanceof List<?> results)) {
             throw new IllegalStateException("rerank 返回格式不对");
         }
+        // 返回的 results 已按分数从高到低排好，index 对应请求里 documents 的下标
         List<Ranked> ranked = new ArrayList<>();
         for (Object item : results) {
             if (item instanceof Map<?, ?> row
